@@ -113,7 +113,7 @@ describe('HTML overlay contracts', () => {
     await mount(
       `<aesir-popover>
         <button type="button">Open details</button>
-        <div slot="content">Deployment details</div>
+        <div slot="content"><p>Deployment details</p><button type="button">Next step</button></div>
       </aesir-popover>`
     );
     const popover = document.querySelector('aesir-popover');
@@ -123,6 +123,7 @@ describe('HTML overlay contracts', () => {
     expect(popover.open).toBe(true);
     await expect.element(trigger).toHaveAttribute('aria-expanded', 'true');
     await expect.element(page.getByText('Deployment details', { exact: true })).toBeInTheDocument();
+    page.getByRole('button', { name: 'Next step' }).element().focus();
     await userEvent.keyboard('{Escape}');
 
     expect(popover.open).toBe(false);

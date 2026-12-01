@@ -21,4 +21,6 @@ Use `size="sm"` for smaller tabs, `variant="line"` for navigation, and `width="f
 
 Use `variant="badge"` for separate, fully rounded tabs on a transparent list. Badge tabs support both sizes, `width="full"`, and `orientation="vertical"`. The `border` prop only affects the default and line variants.
 
+When using `<aesir-tabs>` with external panels, listen for `change` and read the selected tab from `event.detail.value`. The event fires when the user changes tabs with the mouse or keyboard. Set `value` to change the selection from JavaScript.
+
 <DocsExample title="Tabs" source={tabsExampleSource} htmlSource={tabsExampleHtmlSource}><TabsExample /></DocsExample>

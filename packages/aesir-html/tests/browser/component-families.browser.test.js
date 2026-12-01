@@ -29,6 +29,37 @@ describe('HTML component family contracts', () => {
     expect(tabs.value).toBe('activity');
   });
 
+  test('tabs notify external panels about mouse and keyboard selection', async () => {
+    await mount(`<div id="machine">
+      <aesir-tabs value="overview" items='[{"value":"overview","label":"Overview"},{"value":"logs","label":"Logs"}]'></aesir-tabs>
+      <section id="logs" hidden>Log entries</section>
+    </div>`);
+    const machine = document.querySelector('#machine');
+    const tabs = machine.querySelector('aesir-tabs');
+    const panel = machine.querySelector('#logs');
+    const changes = [];
+    machine.addEventListener('change', (event) => {
+      changes.push({ value: tabs.value, detail: event.detail, composed: event.composed });
+      panel.hidden = event.detail.value !== 'logs';
+    });
+
+    const logs = page.getByRole('tab', { name: 'Logs' });
+    await logs.click();
+    await expect.element(logs).toHaveAttribute('aria-selected', 'true');
+    expect(panel.hidden).toBe(false);
+    await logs.click();
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect.element(page.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
+    expect(panel.hidden).toBe(true);
+
+    tabs.value = 'logs';
+    await expect.element(logs).toHaveAttribute('aria-selected', 'true');
+    expect(changes).toEqual([
+      { value: 'logs', detail: { value: 'logs' }, composed: true },
+      { value: 'overview', detail: { value: 'overview' }, composed: true }
+    ]);
+  });
+
   test.each(['{Enter}', ' '])('tabs expose manual activation with %j, vertical navigation, and root disabled state', async (activationKey) => {
     await mount('<aesir-tabs activation-mode="manual" orientation="vertical" loop="false"></aesir-tabs>');
     const tabs = document.querySelector('aesir-tabs');

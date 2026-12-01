@@ -75,6 +75,16 @@ describe('component API platform views', () => {
     expect(names).toContain('sortchange');
   });
 
+  test('documents the calendar predicate only for Svelte and the select event for Custom Elements', () => {
+    const route = '/docs/components/calendar/';
+    const svelte = componentApiForPlatform(route, 'svelte').flatMap((group) => group.rows);
+    const html = componentApiForPlatform(route, 'html').flatMap((group) => group.rows);
+
+    expect(svelte.find((entry) => entry.name === 'isDateUnavailable')).toBeDefined();
+    expect(html.find((entry) => entry.name === 'is-date-unavailable')).toBeUndefined();
+    expect(html.find((entry) => entry.name === 'select')).toMatchObject({ type: 'CustomEvent', description: expect.stringContaining('event.detail') });
+  });
+
   test('documents the distinct Svelte and Custom Elements icon contracts', () => {
     const svelteGroups = componentApiForPlatform('/docs/icons/', 'svelte');
     const htmlGroups = componentApiForPlatform('/docs/icons/', 'html');

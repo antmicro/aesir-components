@@ -3,6 +3,8 @@
     tag: 'aesir-popover',
     props: {
       open: { type: 'Boolean', reflect: true },
+      contentLabel: { attribute: 'content-label' },
+      contentStyle: { attribute: 'content-style' },
       offset: { type: 'Number' },
       openOnHover: { type: 'Boolean' },
       openDelay: { type: 'Number' },
@@ -15,10 +17,10 @@
   import { AesirPopover } from '@aesir/svelte/components/aesir-popover';
   import { connectSlottedTrigger } from '../trigger-attributes.js';
 
-  let { open = $bindable(false), placement = 'bottom', align = 'center', offset = 8, openOnHover = false, openDelay = 700, closeDelay = 300 } = $props();
+  let { open = $bindable(false), placement = 'bottom', align = 'center', offset = 8, openOnHover = false, openDelay = 700, closeDelay = 300, contentLabel, contentStyle } = $props();
 </script>
 
-<AesirPopover bind:open {placement} {align} {offset} {openOnHover} {openDelay} {closeDelay}>
+<AesirPopover bind:open {placement} {align} {offset} {openOnHover} {openDelay} {closeDelay} {contentLabel} {contentStyle}>
   {#snippet trigger(props)}
     <span use:connectSlottedTrigger={props}><slot></slot></span>
   {/snippet}

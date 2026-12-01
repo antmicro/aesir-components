@@ -11,6 +11,7 @@ import './elements/aesir-badge.svelte';
 import './elements/aesir-breadcrumb.svelte';
 import './elements/aesir-button.svelte';
 import './elements/aesir-button-group.svelte';
+import './elements/aesir-calendar.svelte';
 import './elements/aesir-card.svelte';
 import './elements/aesir-checkbox.svelte';
 import './elements/aesir-code-window.svelte';
@@ -82,6 +83,7 @@ aesir-badge,
 aesir-breadcrumb,
 aesir-button,
 aesir-button-group,
+aesir-calendar,
 aesir-card,
 aesir-checkbox,
 aesir-code-window,
@@ -143,6 +145,7 @@ aesir-annotation,
 aesir-accordion,
 aesir-animate,
 aesir-breadcrumb,
+aesir-calendar,
 aesir-card,
 aesir-code-window,
 aesir-snippet,

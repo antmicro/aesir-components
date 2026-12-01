@@ -1,5 +1,5 @@
 import '../../dist/aesir-html.min.js';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { mount } from './test-utils.js';
 
@@ -21,6 +21,43 @@ describe('HTML date and upload contracts', () => {
     expect(picker.open).toBe(false);
     expect(onSelect).toHaveBeenCalledOnce();
     expect(onSelect.mock.calls[0][0].detail).toBe('2026-09-16');
+  });
+
+  test('one calendar selects a day in single mode and a sorted range in range mode', async () => {
+    await mount(`<aesir-calendar label="Log dates" value='{"start":"2026-09-16","end":"2026-09-16"}' min="2026-09-01" max="2026-10-10"></aesir-calendar>`);
+    const calendar = document.querySelector('aesir-calendar');
+    const first = page.getByRole('button', { name: 'Wednesday, September 16, 2026' });
+    const second = page.getByRole('button', { name: 'Thursday, September 17, 2026' });
+    const third = page.getByRole('button', { name: 'Friday, September 18, 2026' });
+    const onSelect = vi.fn();
+    calendar.addEventListener('select', onSelect);
+
+    await second.click();
+    expect(calendar.value).toEqual({ start: '2026-09-17', end: '2026-09-17' });
+    calendar.mode = 'range';
+    await third.click();
+    expect(calendar.value).toEqual({ start: '2026-09-18', end: '' });
+
+    await first.hover();
+    await expect.element(first).toHaveClass('in-preview');
+    await expect.element(second).toHaveClass('in-preview');
+    await expect.element(first).toHaveAttribute('aria-pressed', 'false');
+    expect(calendar.value).toEqual({ start: '2026-09-18', end: '' });
+    expect(onSelect).toHaveBeenCalledTimes(2);
+    await page.getByRole('button', { name: 'Previous month' }).hover();
+    await expect.element(first).not.toHaveClass('in-preview');
+
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+    await expect.element(first).toHaveClass('in-preview');
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(() => calendar.shadowRoot.activeElement).toBe(first.element());
+    await expect.element(second).toHaveAttribute('aria-pressed', 'true');
+    expect(calendar.value).toEqual({ start: '2026-09-16', end: '2026-09-18' });
+    expect(onSelect.mock.lastCall[0].detail).toEqual(calendar.value);
+
+    await third.dblClick();
+    expect(calendar.value).toEqual({ start: '2026-09-18', end: '2026-09-18' });
+    await expect.element(second).toHaveAttribute('aria-pressed', 'false');
   });
 
   test('file upload accepts valid files, rejects invalid files, and preserves its selection', async () => {

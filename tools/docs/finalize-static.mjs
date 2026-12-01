@@ -10,10 +10,12 @@ const assetDirectories = ['_app', 'assets', 'exports', 'images', 'vendor'];
 const walk = async (directory) => {
   const entries = await readdir(directory, { withFileTypes: true });
   const files = await Promise.all(
-    entries.map((entry) => {
-      const path = resolve(directory, entry.name);
-      return entry.isDirectory() ? walk(path) : path.endsWith('.html') ? [path] : [];
-    })
+    entries
+      .filter((entry) => directory !== buildDirectory || entry.name !== 'vendor')
+      .map((entry) => {
+        const path = resolve(directory, entry.name);
+        return entry.isDirectory() ? walk(path) : path.endsWith('.html') ? [path] : [];
+      })
   );
   return files.flat();
 };

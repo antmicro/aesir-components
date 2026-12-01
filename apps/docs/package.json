@@ -7,10 +7,10 @@
   "scripts": {
     "pretest": "svelte-kit sync",
     "test": "vitest run",
-    "predev": "npm run build --workspace @aesir/css && npm run build --workspace @aesir/svelte",
+    "predev": "npm --prefix ../.. run build:web && node ../../tools/docs/copy-html-examples.mjs",
     "dev": "vite dev",
     "check:types": "svelte-kit sync && svelte-check --tsconfig jsconfig.json",
-    "prebuild": "node ../../tools/docs/copy-token-exports.mjs && svelte-kit sync",
+    "prebuild": "node ../../tools/docs/copy-token-exports.mjs && node ../../tools/docs/copy-html-examples.mjs && svelte-kit sync",
     "build": "vite build && node ../../tools/docs/finalize-static.mjs build && node ../../tools/docs/check-static-pages.mjs apps/docs/build",
     "preview": "vite preview",
     "sync": "svelte-kit sync || echo ''"

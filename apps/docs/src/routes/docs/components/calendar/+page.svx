@@ -1,0 +1,21 @@
+---
+title: Calendar
+group: Components
+groupOrder: 4
+icon: calendar-range
+---
+
+<script>
+  import { DocsExample } from '$lib/components/docs';
+  import Example from '$lib/components/docs/examples/calendar-example.svelte';
+  import source from '$lib/components/docs/examples/calendar-example.svelte?example';
+  import htmlSource from '$lib/components/docs/examples/calendar-example.html?example';
+</script>
+
+# Calendar
+
+Calendar lets users pick a day or a range on one calendar. Single mode stores the same date in `start` and `end`. In range mode, select a start date and hover another day or move with the arrow keys to preview the range. Select a second date to confirm it. Select the same day twice for a one-day range.
+
+Use arrow keys to move between dates, Home and End to move within a week, and Page Up and Page Down to move between months. Use Shift with Page Up or Page Down to change years.
+
+<DocsExample title="Calendar" {source} {htmlSource}><Example /></DocsExample>

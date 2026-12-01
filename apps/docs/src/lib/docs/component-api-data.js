@@ -33,6 +33,17 @@ export const componentApiForPlatform = (route, platform) => {
   return platform === 'html' ? htmlGroups(api) : api;
 };
 
+const calendarProps = [
+  row('value', '{ start: string; end: string }', 'empty selection', 'Selected dates as YYYY-MM-DD values.', ['bindable']),
+  row('mode', "'single' | 'range'", "'single'", 'Select one date or two endpoints on one calendar.'),
+  row('label', 'string', "'Calendar'", 'Accessible name for the calendar.'),
+  row('locale', 'string', "'en-US'", 'Locale for date labels and weekday order.'),
+  row('min', 'string', '-', 'Earliest selectable date.'),
+  row('max', 'string', '-', 'Latest selectable date.'),
+  row('weekStartsOn', '0 | 1 | 2 | 3 | 4 | 5 | 6', 'locale default', 'Overrides the first weekday, starting with Sunday at 0.'),
+  row('disabled', 'boolean', 'false', 'Disables selection and month navigation.')
+];
+
 export const componentApiByRoute = {
   '/docs/components/alert-dialog/': {
     svelte: [
@@ -262,6 +273,16 @@ export const componentApiByRoute = {
       row('onchange', '(value) => void', '-', 'Runs after adding or removing a value.')
     ])
   ],
+  '/docs/components/calendar/': {
+    svelte: [
+      props([
+        ...calendarProps,
+        row('isDateUnavailable', '(date: string) => boolean', '-', 'Returns true for dates that cannot be selected.'),
+        row('onselect', '(value) => void', '-', 'Runs after selecting a day.')
+      ])
+    ],
+    html: [props([...calendarProps.map(htmlRow), row('select', 'CustomEvent', '-', 'Emits the selected start and end dates in event.detail.')])]
+  },
   '/docs/components/date-range-picker/': [
     props([
       row('value', '{ start: string; end: string }', 'empty range', 'Bindable ISO date endpoints.', ['bindable']),
@@ -928,6 +949,7 @@ export const componentApiByRoute = {
         row('closeDelay', 'number', '300', 'Delay before closing after leaving the hover grace area.'),
         row('contentClass', 'string', "''", 'Class applied to the portal popover panel.'),
         row('contentStyle', 'string', '-', 'Inline style applied to the portal popover panel.'),
+        row('contentLabel', 'string', '-', 'Accessible label for the popover dialog.'),
         row('trigger', 'Snippet<TriggerProps>', '-', 'Trigger receiving required interaction props.'),
         row('content', 'Snippet<{ close }>', '-', 'Popover content with a close callback.')
       ],

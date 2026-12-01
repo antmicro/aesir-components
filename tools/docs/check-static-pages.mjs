@@ -36,7 +36,7 @@ for (const path of htmlFiles) {
   const source = await readFile(path, 'utf8');
   if (!/^<!doctype html>/i.test(source)) throw new Error(`${pagePath} is missing a doctype`);
   if (!/<title>[^<]+<\/title>/i.test(source)) throw new Error(`${pagePath} is missing a title`);
-  if (!existsSync(`${path}__data.json`)) throw new Error(`${pagePath} is missing route data for client-side navigation`);
+  if (!pagePath.startsWith(`vendor${sep}`) && !existsSync(`${path}__data.json`)) throw new Error(`${pagePath} is missing route data for client-side navigation`);
 
   const references = [...source.matchAll(/\b(?:href|src)=(['"])(.*?)\1/gi)].map((match) => match[2]);
   for (const reference of references) {

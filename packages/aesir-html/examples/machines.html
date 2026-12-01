@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en" class="dark" data-theme="dark" data-aesir-theme="default" data-aesir-accent="blue">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Machines · Aesir HTML</title>
+    <link href="../dist/aesir-typography.css" rel="stylesheet" />
+    <link href="../../aesir-css/dist/aesir-themes.css" rel="stylesheet" />
+    <script type="module" src="../dist/aesir-icons.min.js"></script>
+    <script type="module" src="../dist/aesir-html.min.js"></script>
+  </head>
+  <body>
+    <div class="app" data-ui>
+      <aesir-sidebar
+        sidebar-title="Machines"
+        label="Machines"
+        value="render-01"
+        items='[{"value":"render-01","label":"render-01","description":"Rack A","status":"online","statusLabel":"Online"},{"value":"skyfall","label":"render-02","description":"Rack B","status":"online","statusLabel":"Online","disabled":true},{"value":"aurora","label":"build-01","description":"Rack C","status":"online","statusLabel":"Online","disabled":true},{"value":"atlas","label":"build-02","description":"Rack C","status":"offline","statusLabel":"Offline","disabled":true},{"value":"lab","label":"test-01","description":"Rack A","status":"offline","statusLabel":"Offline","disabled":true}]'
+      ></aesir-sidebar>
+      <main>
+        <div class="content">
+          <aesir-breadcrumb items='[{"label":"Machines","href":"#"},{"label":"render-01"},{"label":"Overview"}]'></aesir-breadcrumb>
+          <header class="hero">
+            <div class="title">
+              <h1>render-01.example</h1>
+              <aesir-badge variant="success">Online</aesir-badge>
+            </div>
+            <p class="summary">Debian 13 · Uptime 2d 14h</p>
+            <div class="actions">
+              <aesir-button-group class="ssh-group" aria-label="SSH connection">
+                <span class="ssh" data-slot="button-group-text">
+                  <aesir-icon name="terminal" size="16"></aesir-icon>
+                  <span class="ssh-label">operator@render-01.example</span>
+                </span>
+                <aesir-button id="copy-ssh" variant="outline"><aesir-icon name="copy" size="16"></aesir-icon><span class="sr-only">Copy SSH command</span></aesir-button>
+              </aesir-button-group>
+              <aesir-button id="webssh" variant="outline"><aesir-icon name="terminal" size="16"></aesir-icon>WebSSH</aesir-button>
+              <aesir-button id="reboot" variant="outline"><aesir-icon name="rotate-cw" size="16"></aesir-icon>Reboot</aesir-button>
+              <aesir-button id="shutdown" variant="outline"><aesir-icon name="power" size="16"></aesir-icon>Shutdown</aesir-button>
+              <aesir-button id="schedule-new" variant="outline"><aesir-icon name="calendar" size="16"></aesir-icon>Schedule action</aesir-button>
+            </div>
+          </header>
+
+          <aesir-tabs
+            id="machine-tabs"
+            variant="line"
+            label="Machine sections"
+            value="overview"
+            items='[{"value":"overview","label":"Overview"},{"value":"logs","label":"Logs"},{"value":"metrics","label":"Metrics","disabled":true}]'
+          ></aesir-tabs>
+
+          <div id="machine-overview" class="machine-overview" role="tabpanel" aria-label="Overview" tabindex="0">
+            <section aria-label="Status">
+              <aesir-status-bar id="machine-status" label="Status" total="60" interval="10000" default-status="outage" end-label="Live"></aesir-status-bar>
+            </section>
+            <section class="table-section">
+              <h3>Machine</h3>
+              <aesir-table
+                hide-header
+                variant="minimal"
+                copyable
+                copy-column="value"
+                copy-label="Copy machine value"
+                columns='[{"key":"label","label":"Property","rowHeader":true},{"key":"value","displayKey":"displayValue","label":"Value","linkKey":"href","avatarKey":"hasAvatar","avatarSrcKey":"avatarSrc","avatarAltKey":"avatarAlt","avatarFallbackKey":"avatarFallback"}]'
+                rows='[{"id":"hostname","label":"Host name","value":"render-01.example"},{"id":"ip","label":"IP address","value":"192.0.2.11"},{"id":"mac","label":"MAC address","value":"02:00:00:00:00:11"},{"id":"location","label":"Location","value":"Rack A"},{"id":"owner","label":"Owner","value":"Demo operator","hasAvatar":true,"avatarAlt":"Demo operator","avatarFallback":"DO"}]'
+              ></aesir-table>
+            </section>
+
+            <div class="details">
+              <section class="table-section">
+                <h3>Hardware</h3>
+                <aesir-table
+                  hide-header
+                  variant="minimal"
+                  columns='[{"key":"label","label":"Property","rowHeader":true},{"key":"value","label":"Value"}]'
+                  rows='[{"id":"cpu","label":"CPU","value":"16-core x86-64"},{"id":"memory","label":"Memory","value":"64 GB DDR5"},{"id":"gpu","label":"GPU","value":"24 GB GPU"},{"id":"storage","label":"Storage","value":"1 TB NVMe SSD"}]'
+                ></aesir-table>
+              </section>
+              <section class="table-section">
+                <h3>Software</h3>
+                <aesir-table
+                  hide-header
+                  variant="minimal"
+                  columns='[{"key":"label","label":"Property","rowHeader":true},{"key":"value","label":"Value"}]'
+                  rows='[{"id":"os","label":"OS","value":"Debian 13"},{"id":"kernel","label":"Kernel","value":"Linux 6.12"},{"id":"firmware","label":"Firmware","value":"1.14.2"},{"id":"updated","label":"Last update","value":"2 days ago"}]'
+                ></aesir-table>
+              </section>
+            </div>
+            <section id="scheduled-section" class="table-section" aria-labelledby="schedule-heading" hidden>
+              <div class="scheduled-header">
+                <h3 id="schedule-heading">Scheduled actions</h3>
+                <aesir-button-group size="sm" aria-label="Scheduled actions view" class="schedule-views">
+                  <aesir-button id="schedule-active" variant="outline" size="sm" aria-pressed="true"><aesir-icon name="clock" size="14"></aesir-icon>Scheduled</aesir-button>
+                  <aesir-button id="schedule-history" variant="outline" size="sm" aria-pressed="false"><aesir-icon name="rotate-ccw-clock" size="14"></aesir-icon>History</aesir-button>
+                </aesir-button-group>
+              </div>
+              <p id="schedule-empty" class="summary" hidden>No scheduled actions.</p>
+              <table id="schedule-table" class="schedule-table" aria-labelledby="schedule-heading">
+                <colgroup>
+                  <col style="width: 24%" />
+                  <col style="width: 14%" />
+                  <col style="width: 22%" />
+                  <col style="width: 22%" />
+                  <col style="width: 12%" />
+                  <col style="width: 6%" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col">Action</th>
+                    <th scope="col">Schedule</th>
+                    <th scope="col">Last run</th>
+                    <th scope="col">Next run</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="sr-only">Options</span></th>
+                  </tr>
+                </thead>
+                <tbody id="scheduled-list"></tbody>
+              </table>
+            </section>
+          </div>
+
+          <section id="machine-logs" role="tabpanel" aria-label="Logs" tabindex="0" hidden>
+            <div class="log-toolbar">
+              <div class="log-filters">
+                <aesir-button-group class="log-levels" aria-label="Log levels">
+                  <aesir-button size="sm" variant="outline" id="log-all" data-enabled><span class="log-level-dot" aria-hidden="true"></span>All</aesir-button>
+                  <aesir-button size="sm" variant="outline" data-level="ERROR" data-enabled><span class="log-level-dot" aria-hidden="true"></span>Error</aesir-button>
+                  <aesir-button size="sm" variant="outline" data-level="WARN" data-enabled><span class="log-level-dot" aria-hidden="true"></span>Warn</aesir-button>
+                  <aesir-button size="sm" variant="outline" data-level="INFO" data-enabled><span class="log-level-dot" aria-hidden="true"></span>Info</aesir-button>
+                  <aesir-button size="sm" variant="outline" data-level="DEBUG" data-enabled><span class="log-level-dot" aria-hidden="true"></span>Debug</aesir-button>
+                </aesir-button-group>
+                <aesir-input id="log-search" class="log-search" size="sm" name="log-search" placeholder="Search logs…">
+                  <aesir-icon slot="leading" name="search" size="16"></aesir-icon>
+                </aesir-input>
+                <div class="log-date-filter">
+                  <aesir-popover id="log-history" align="end" content-label="Log time range" content-style="width: min(var(--ds-sizing-xs), calc(100vw - var(--ds-spacing-8))); overflow: auto">
+                    <aesir-button id="log-history-trigger" variant="outline" size="sm" width="full">
+                      <aesir-icon name="calendar-range" size="16"></aesir-icon>
+                      <span id="log-period-label">Select period</span>
+                    </aesir-button>
+                    <div slot="content" class="log-range">
+                      <aesir-calendar id="log-calendar" mode="range" label="Log dates"></aesir-calendar>
+                      <span id="log-range-selection" class="sr-only" aria-live="polite"></span>
+                      <div class="log-range-fields">
+                        <fieldset class="log-range-boundary">
+                          <legend>Start (UTC)</legend>
+                          <aesir-input id="log-range-start-date" size="sm" placeholder="DD-MM-YYYY" autocomplete="off" required></aesir-input>
+                          <aesir-input id="log-range-start" size="sm" type="time" required></aesir-input>
+                        </fieldset>
+                        <fieldset class="log-range-boundary">
+                          <legend>End (UTC)</legend>
+                          <aesir-input id="log-range-end-date" size="sm" placeholder="DD-MM-YYYY" autocomplete="off"></aesir-input>
+                          <aesir-input id="log-range-end" size="sm" type="time" required></aesir-input>
+                        </fieldset>
+                      </div>
+                      <p id="log-range-error" role="alert" hidden></p>
+                      <div class="log-range-actions">
+                        <aesir-button id="log-range-reset" size="sm" variant="ghost">Reset</aesir-button>
+                        <aesir-button id="log-range-cancel" size="sm" variant="outline">Cancel</aesir-button>
+                        <aesir-button id="log-range-apply" size="sm" variant="accent">Apply</aesir-button>
+                      </div>
+                    </div>
+                  </aesir-popover>
+                  <aesir-button id="log-history-clear" size="icon-sm" variant="ghost" radius="full" hidden>
+                    <aesir-icon name="x" size="16"></aesir-icon><span class="sr-only">Clear date and time filter</span>
+                  </aesir-button>
+                </div>
+              </div>
+              <aesir-button id="log-pause" variant="accent" size="sm" width="full" title="Pause stream">
+                <aesir-icon name="pause" size="16"></aesir-icon>
+                <span id="log-pause-label">Live</span>
+              </aesir-button>
+            </div>
+            <div class="log-viewer">
+              <div id="log-scroll" class="log-scroll" role="region" aria-label="Log entries" tabindex="0">
+                <div class="log-columns" aria-hidden="true"><span>Time (UTC)</span><span>Level</span><span>Message</span></div>
+                <div id="log-lines"></div>
+                <p id="log-empty" class="log-empty" hidden>No logs match your filters.</p>
+              </div>
+              <footer class="log-footer">
+                <div class="log-controls">
+                  <span id="log-state" aria-live="polite">Simulated stream · Live</span>
+                  <aesir-switch id="log-follow" label="Follow latest" checked></aesir-switch>
+                </div>
+                <span id="log-count"></span>
+              </footer>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <aesir-dialog id="schedule-dialog" dialog-title="Schedule machine action" has-footer style="--aesir-overlay-z-popover: calc(var(--aesir-overlay-z-dialog, 70) + 1)">
+      <div class="schedule-form">
+        <p class="summary">Machine: render-01<br />Times use your local timezone: <span id="timezone"></span>.</p>
+        <aesir-input id="schedule-name" name="action-name" autocomplete="off" label="Action name (optional)" placeholder="e.g. Nightly restart"></aesir-input>
+        <div class="schedule-field">
+          <span>Action</span>
+          <aesir-dropdown id="schedule-action" label="Action" width="full" align="start" match-trigger-width content-style="z-index:calc(var(--aesir-overlay-z-dialog, 70) + 1)">
+            <aesir-button variant="outline" width="full"><span id="action-label">Reboot</span><aesir-icon name="chevron-down" size="16"></aesir-icon></aesir-button>
+          </aesir-dropdown>
+        </div>
+        <div class="schedule-field">
+          <span>Repeat</span>
+          <aesir-dropdown id="schedule-repeat" label="Repeat" width="full" align="start" match-trigger-width content-style="z-index:calc(var(--aesir-overlay-z-dialog, 70) + 1)">
+            <aesir-button variant="outline" width="full"><span id="repeat-label">Once</span><aesir-icon name="chevron-down" size="16"></aesir-icon></aesir-button>
+          </aesir-dropdown>
+        </div>
+        <div class="schedule-date-time">
+          <aesir-date-picker id="schedule-date" label="Date / first occurrence"></aesir-date-picker><aesir-input id="schedule-time" label="Time" type="time"></aesir-input>
+        </div>
+        <p id="schedule-preview" class="summary" aria-live="polite"></p>
+        <p id="schedule-error" role="alert" hidden></p>
+      </div>
+      <div slot="footer" class="schedule-footer">
+        <aesir-button id="schedule-close" variant="outline">Cancel</aesir-button><aesir-button id="schedule-save" variant="accent">Schedule action</aesir-button>
+      </div>
+    </aesir-dialog>
+    <aesir-toaster></aesir-toaster>
+
+    <style>
+      [hidden] {
+        display: none !important;
+      }
+      .schedule-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--ds-spacing-3);
+      }
+      .schedule-form {
+        display: grid;
+        gap: var(--ds-spacing-4);
+      }
+      .schedule-field {
+        display: grid;
+        gap: var(--ds-spacing-1-5);
+        font-size: var(--ds-font-size-sm);
+      }
+      .schedule-field > span {
+        font-weight: var(--ds-font-weight-medium);
+      }
+      .schedule-form aesir-dropdown[open],
+      .schedule-form aesir-date-picker[open] {
+        position: relative;
+        z-index: calc(var(--aesir-overlay-z-dialog, 70) + 2);
+      }
+      .schedule-field:has(aesir-dropdown[open]),
+      .schedule-date-time:has(aesir-date-picker[open]) {
+        position: relative;
+        z-index: calc(var(--aesir-overlay-z-dialog, 70) + 2);
+      }
+      .schedule-field aesir-button span {
+        flex: 1;
+        text-align: left;
+      }
+      .schedule-date-time {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--ds-spacing-3);
+      }
+      #scheduled-section {
+        background: var(--ds-background-secondary);
+        position: relative;
+        z-index: 0;
+        isolation: isolate;
+        border: var(--ds-spacing-px) solid var(--ds-border);
+        border-radius: var(--ds-radius-lg);
+      }
+      .scheduled-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--ds-spacing-3);
+        padding: var(--ds-spacing-2) var(--ds-spacing-4);
+      }
+      .schedule-views {
+        --ds-font-size-sm: var(--ds-font-size-xs);
+        flex-shrink: 0;
+      }
+      .schedule-views aesir-button:first-child {
+        border-radius: var(--ds-radius-md) 0 0 var(--ds-radius-md);
+      }
+      .schedule-views aesir-button:last-child {
+        border-radius: 0 var(--ds-radius-md) var(--ds-radius-md) 0;
+      }
+      #scheduled-section .scheduled-header h3 {
+        margin: 0;
+        font-size: var(--ds-font-size-sm);
+        font-weight: var(--ds-font-weight-regular);
+      }
+      #schedule-empty {
+        margin: 0;
+        padding: var(--ds-spacing-3) var(--ds-spacing-4);
+      }
+      .schedule-table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+        font-size: var(--ds-font-size-xs);
+      }
+      .schedule-table th,
+      .schedule-table td {
+        overflow-wrap: normal;
+        padding: var(--ds-spacing-2) var(--ds-spacing-4);
+        text-align: left;
+        border-top: var(--ds-spacing-px) solid var(--ds-border);
+      }
+      .schedule-table th,
+      .schedule-table td:not(:first-child) {
+        color: var(--ds-foreground-muted);
+        font-weight: var(--ds-font-weight-regular);
+      }
+      .schedule-table th {
+        padding-block: var(--ds-spacing-2);
+        white-space: nowrap;
+      }
+      .schedule-table td:nth-child(2),
+      .schedule-table td:nth-child(3),
+      .schedule-table td:nth-child(4) {
+        white-space: nowrap;
+      }
+      .schedule-table td:last-child {
+        text-align: right;
+      }
+      #scheduled-section.is-compact {
+        .schedule-table,
+        .schedule-table tbody {
+          display: block;
+          width: 100%;
+        }
+        .schedule-table thead,
+        .schedule-table colgroup {
+          display: none;
+        }
+        .schedule-row {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          padding: var(--ds-spacing-3);
+          border-top: var(--ds-spacing-px) solid var(--ds-border);
+        }
+        .schedule-table .schedule-row td {
+          border: 0;
+          padding: var(--ds-spacing-1);
+        }
+        .schedule-row td:not(:first-child):not(:last-child) {
+          grid-column: 1;
+        }
+        .schedule-row td[data-label]::before {
+          content: attr(data-label) ': ';
+        }
+        .schedule-table .schedule-row td:last-child {
+          grid-column: 2;
+          grid-row: 1 / 6;
+          width: auto;
+          align-self: center;
+        }
+      }
+      #scheduled-section.is-narrow {
+        .scheduled-header {
+          flex-wrap: wrap;
+        }
+        .schedule-views {
+          margin-left: auto;
+        }
+      }
+      .schedule-row {
+        position: relative;
+        z-index: 0;
+      }
+      .schedule-row:has(aesir-dropdown[open]) {
+        z-index: 1;
+      }
+      .schedule-row__info > aesir-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 0;
+        color: var(--ds-foreground-muted);
+        flex-shrink: 0;
+      }
+      .schedule-row__info {
+        display: flex;
+        align-items: center;
+        gap: var(--ds-spacing-3);
+        min-width: 0;
+        font-size: var(--ds-font-size-sm);
+        font-weight: var(--ds-font-weight-regular);
+      }
+      .schedule-status {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--ds-spacing-1-5);
+        white-space: nowrap;
+      }
+      .schedule-row__name {
+        display: block;
+        font-size: var(--ds-font-size-xs);
+        color: var(--ds-foreground-muted);
+        overflow-wrap: anywhere;
+      }
+      .schedule-status::before {
+        content: '';
+        width: var(--ds-spacing-1-5);
+        height: var(--ds-spacing-1-5);
+        border-radius: 50%;
+        background: var(--ds-foreground-muted);
+      }
+      .schedule-status[data-status='success']::before {
+        background: var(--ds-foreground-muted-green);
+      }
+      .schedule-status[data-status='running']::before {
+        background: var(--ds-accent);
+      }
+      .schedule-status[data-status='pending']::before {
+        background: var(--ds-foreground-muted-blue);
+      }
+      .schedule-status[data-status='failed']::before {
+        background: var(--ds-foreground-muted-red);
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      #schedule-error {
+        color: var(--ds-foreground-muted-red);
+        margin: 0;
+      }
+      @media (max-width: 600px) {
+        .schedule-date-time {
+          grid-template-columns: 1fr;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+
+      html:not(.aesir-html-ready) body {
+        visibility: hidden;
+      }
+
+      html {
+        scrollbar-gutter: stable;
+        background: var(--ds-background);
+        color-scheme: dark;
+        overscroll-behavior: none;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        background: var(--ds-background);
+        color: var(--ds-foreground);
+        font-family: var(--ds-font-family-sans);
+        overscroll-behavior: none;
+      }
+
+      .app {
+        display: grid;
+        min-height: 100vh;
+        grid-template-columns: var(--ds-sizing-3xs) minmax(0, 1fr);
+      }
+
+      .app > aesir-sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        min-width: 0;
+      }
+
+      main {
+        --machines-inline-padding: var(--ds-spacing-8);
+        min-width: 0;
+        overflow-x: clip;
+        padding: var(--ds-spacing-8) var(--machines-inline-padding);
+      }
+
+      #machine-tabs {
+        display: block;
+        margin-block-start: calc(-1 * var(--ds-spacing-4));
+        margin-inline: calc(-1 * var(--machines-inline-padding));
+        padding-inline: calc(var(--machines-inline-padding) + max(0px, (100% - var(--ds-sizing-5xl)) / 2));
+        border-bottom: var(--ds-spacing-px) solid var(--ds-border);
+      }
+
+      .content {
+        display: grid;
+        gap: var(--ds-spacing-7);
+      }
+
+      .content > :is(aesir-breadcrumb, .hero, .machine-overview) {
+        width: min(100%, var(--ds-sizing-5xl));
+        margin-inline: auto;
+      }
+
+      .app:has(#machine-logs:not([hidden])) {
+        height: 100dvh;
+        min-height: 0;
+        grid-template-rows: minmax(0, 1fr);
+      }
+
+      .app:has(#machine-logs:not([hidden])) main {
+        min-height: 0;
+        padding-block-end: 0;
+        overflow-y: auto;
+      }
+
+      .content:has(#machine-logs:not([hidden])) {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+
+      #machine-logs {
+        flex: 1;
+        min-height: 16rem;
+        grid-template-rows: auto minmax(0, 1fr);
+        margin-inline: calc(-1 * var(--machines-inline-padding));
+      }
+
+      .machine-overview,
+      #machine-logs {
+        display: grid;
+        min-width: 0;
+        gap: var(--ds-spacing-4);
+      }
+      .machine-overview {
+        gap: var(--ds-spacing-7);
+      }
+      .log-toolbar,
+      .log-filters,
+      .log-controls,
+      .log-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--ds-spacing-2);
+      }
+      .log-toolbar,
+      .log-filters {
+        align-items: flex-start;
+      }
+      .log-levels aesir-button {
+        --ds-spacing-8: var(--ds-spacing-9);
+        --ds-spacing-3: var(--ds-spacing-2);
+        --ds-font-size-sm: var(--ds-font-size-xs);
+      }
+      .log-levels aesir-button:not([data-enabled]) {
+        --ds-foreground: var(--ds-foreground-muted);
+      }
+      .log-level-dot {
+        flex: none;
+        width: var(--ds-spacing-1-5);
+        height: var(--ds-spacing-1-5);
+        border-radius: var(--ds-radius-full);
+        background: var(--ds-border-active);
+      }
+      .log-levels [data-enabled] > .log-level-dot {
+        background: var(--log-level-text);
+      }
+      #log-all {
+        --log-level-text: var(--ds-accent);
+      }
+      [data-level='ERROR'] {
+        --log-level-text: var(--ds-foreground-muted-red);
+      }
+      [data-level='WARN'] {
+        --log-level-text: var(--ds-foreground-muted-orange);
+      }
+      [data-level='INFO'] {
+        --log-level-text: var(--ds-foreground-muted-green);
+      }
+      [data-level='DEBUG'] {
+        --log-level-text: var(--ds-foreground-muted);
+      }
+      .log-toolbar {
+        column-gap: var(--ds-spacing-6);
+        row-gap: var(--ds-spacing-3);
+        padding-inline: var(--ds-spacing-3);
+      }
+      .log-filters {
+        flex: 1 1 28rem;
+        min-width: 0;
+      }
+      .log-toolbar :is(aesir-input, aesir-button) {
+        display: block;
+      }
+      .log-date-filter {
+        position: relative;
+        display: flex;
+        align-items: center;
+        max-width: 100%;
+      }
+      #log-pause,
+      #log-history-trigger {
+        --ds-spacing-8: var(--ds-spacing-9);
+      }
+      #log-history-trigger {
+        inline-size: var(--ds-sizing-3xs);
+      }
+      #log-period-label {
+        flex: 1;
+        min-inline-size: 0;
+        overflow: hidden;
+        text-align: start;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #machine-logs[data-history] #log-period-label {
+        margin-inline-end: var(--ds-spacing-6);
+      }
+      #log-history-clear {
+        position: absolute;
+        z-index: var(--aesir-overlay-z-popover);
+        inset-block-start: 50%;
+        inset-inline-end: var(--ds-spacing-1);
+        transform: translateY(-50%);
+      }
+      #log-pause {
+        flex: none;
+        width: var(--ds-spacing-24);
+      }
+      #log-pause > aesir-icon {
+        display: inline-flex;
+      }
+      .log-range {
+        --aesir-calendar-heading-order: -1;
+        --aesir-calendar-heading-margin-end: auto;
+        --aesir-calendar-day-height: var(--ds-spacing-7);
+        display: grid;
+        gap: var(--ds-spacing-2);
+        text-align: start;
+      }
+      .log-range-fields {
+        display: grid;
+        gap: var(--ds-spacing-2);
+        padding-block-start: var(--ds-spacing-2);
+        border-block-start: var(--ds-spacing-px) solid var(--ds-border);
+      }
+      .log-range-boundary {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        gap: var(--ds-spacing-2);
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      .log-range-boundary legend {
+        margin-block-end: var(--ds-spacing-1);
+        padding: 0;
+        color: var(--ds-foreground-muted);
+        font-size: var(--ds-font-size-sm);
+      }
+      .log-range-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--ds-spacing-2);
+        padding-block-start: var(--ds-spacing-1);
+      }
+      #log-range-reset {
+        margin-inline-end: auto;
+      }
+      #log-range-error {
+        margin: 0;
+        color: var(--ds-foreground-muted-red);
+        font-size: var(--ds-font-size-sm);
+      }
+      .log-search {
+        --ds-spacing-8: var(--ds-spacing-9);
+        flex: 1 1 12rem;
+        min-width: 0;
+      }
+      .log-search > aesir-icon {
+        display: inline-flex;
+        align-items: center;
+      }
+      .log-viewer {
+        --log-columns: 13ch 6ch minmax(0, 1fr);
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        min-width: 0;
+        overflow: hidden;
+      }
+      #machine-logs[data-history] .log-viewer {
+        --log-columns: 24ch 6ch minmax(0, 1fr);
+      }
+      .log-columns,
+      .log-row {
+        display: grid;
+        grid-template-columns: var(--log-columns);
+        min-width: 67ch;
+        align-items: center;
+        gap: var(--ds-spacing-2);
+        padding-inline: var(--ds-spacing-3);
+        font: var(--ds-font-size-xs) / var(--ds-font-line-height-xs) var(--ds-font-family-mono);
+      }
+      .log-columns,
+      .log-footer {
+        padding: var(--ds-spacing-2) var(--ds-spacing-3);
+        background: var(--ds-background-secondary);
+        color: var(--ds-foreground-muted);
+      }
+      .log-columns {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        border-block: var(--ds-spacing-px) solid var(--ds-border);
+      }
+      .log-footer {
+        justify-content: space-between;
+        border-top: 1px solid var(--ds-border);
+        font-size: var(--ds-font-size-xs);
+      }
+      #log-follow {
+        display: block;
+        --ds-spacing-10: var(--ds-spacing-8);
+        --ds-spacing-6: 20px;
+        --ds-spacing-5: 16px;
+        --ds-spacing-4: 12px;
+        --ds-font-size-sm: var(--ds-font-size-xs);
+        --ds-font-line-height-sm: var(--ds-font-line-height-xs);
+      }
+      .log-scroll {
+        overflow: auto;
+        scrollbar-gutter: stable;
+      }
+      .log-scroll:focus-visible {
+        outline: 2px solid var(--ds-accent-ring);
+        outline-offset: -2px;
+      }
+      #log-lines { position: relative; font-size: var(--ds-font-size-xs); font-family: var(--ds-font-family-mono); min-width: 67ch; }
+      .log-row {
+        position: absolute;
+        inset-inline: 0;
+        height: var(--log-row-height);
+      }
+      .log-row:hover { background: var(--ds-surface); }
+      .log-row time { color: var(--ds-foreground-muted); }
+      .log-row [data-level] { color: var(--log-level-text); }
+      .log-message { overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+      .log-row mark { background: var(--ds-accent-surface); color: var(--ds-accent-text); }
+      .log-empty { margin: var(--ds-spacing-4); color: var(--ds-foreground-muted); }
+
+      .hero {
+        display: grid;
+        gap: var(--ds-spacing-5);
+      }
+
+      .content > aesir-breadcrumb,
+      .hero {
+        position: relative;
+      }
+
+      .content > aesir-breadcrumb::after,
+      .hero::after {
+        position: absolute;
+        bottom: calc(var(--ds-spacing-7) * -0.5);
+        left: 50%;
+        width: 100vw;
+        border-bottom: var(--ds-spacing-px) solid var(--ds-border);
+        content: '';
+        transform: translateX(-50%);
+      }
+
+      .hero::after {
+        bottom: calc(-1 * var(--ds-spacing-2));
+      }
+
+      .content > aesir-breadcrumb::after {
+        left: 0;
+        width: 100%;
+        transform: none;
+      }
+
+      .title,
+      .actions {
+        display: flex;
+        align-items: center;
+      }
+
+      .title {
+        gap: var(--ds-spacing-3);
+      }
+
+      h1 {
+        margin: 0;
+        overflow-wrap: anywhere;
+        font-size: var(--ds-font-size-3xl);
+        line-height: var(--ds-font-line-height-3xl);
+        letter-spacing: var(--ds-font-letter-spacing-tight);
+      }
+
+      .summary {
+        margin: 0;
+        color: var(--ds-foreground-muted);
+        font-size: var(--ds-font-size-sm);
+      }
+
+      .actions {
+        min-width: 0;
+        padding-block-end: var(--ds-spacing-2);
+        flex-wrap: wrap;
+        gap: var(--ds-spacing-2);
+      }
+
+      .actions aesir-icon {
+        flex: 0 0 auto;
+      }
+
+      .ssh {
+        min-width: 0;
+        flex: 1 1 auto;
+        font-family: var(--ds-font-family-sans);
+        font-size: var(--ds-font-size-sm);
+      }
+
+      .ssh-group {
+        width: 100%;
+        max-width: var(--ds-sizing-sm);
+        --aesir-button-group-width: 100%;
+      }
+
+      .ssh-label {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .details {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--ds-spacing-8);
+      }
+
+      .table-section {
+        min-width: 0;
+      }
+
+      .table-section h3 {
+        margin: 0 0 var(--ds-spacing-4);
+        font-size: var(--ds-font-size-lg);
+        font-weight: var(--ds-font-weight-medium);
+      }
+
+      .table-section aesir-table {
+        min-width: 0;
+      }
+
+      @media (max-width: 1023px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+
+        .app > aesir-sidebar {
+          position: sticky;
+          z-index: 20;
+          height: auto;
+        }
+
+        .app:has(#machine-logs:not([hidden])) {
+          grid-template-rows: auto minmax(0, 1fr);
+        }
+      }
+
+      @media (max-width: 600px) {
+        main {
+          --machines-inline-padding: var(--ds-spacing-4);
+          padding-block: var(--ds-spacing-5);
+        }
+
+        .title {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: var(--ds-spacing-2);
+        }
+
+        h1 {
+          font-size: var(--ds-font-size-2xl);
+          line-height: var(--ds-font-line-height-2xl);
+        }
+
+        .details {
+          grid-template-columns: 1fr;
+        }
+
+        .actions {
+          width: 100%;
+        }
+
+        .log-toolbar {
+          column-gap: var(--ds-spacing-2);
+        }
+
+        .log-range {
+          --aesir-calendar-day-height: var(--ds-spacing-8);
+        }
+
+        .log-filters {
+          display: contents;
+        }
+
+        .log-levels {
+          flex-basis: 100%;
+        }
+
+        .log-search {
+          flex: 1 1 100%;
+        }
+
+        .log-date-filter {
+          flex: 1 1 0;
+          justify-content: flex-end;
+          min-inline-size: 0;
+        }
+
+        #log-history-trigger {
+          inline-size: min(var(--ds-sizing-3xs), calc(100vw - var(--ds-spacing-40)));
+        }
+
+        .actions > aesir-button {
+          --aesir-button-width: 100%;
+        }
+      }
+    </style>
+
+    <script type="module" src="./machines.js"></script>
+  </body>
+</html>

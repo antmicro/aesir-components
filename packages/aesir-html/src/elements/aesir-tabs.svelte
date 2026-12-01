@@ -29,8 +29,14 @@
     loop = true,
     orientation = 'horizontal'
   } = $props();
-  blockDisabledClick($host(), () => disabled);
+  const host = $host();
+  blockDisabledClick(host, () => disabled);
   const parsedItems = $derived(parseJson(items));
+
+  function select(next) {
+    value = next;
+    host.dispatchEvent(new CustomEvent('change', { detail: { value: next }, bubbles: true, composed: true }));
+  }
 </script>
 
-<AesirTabs items={parsedItems} bind:value {size} {variant} {width} {border} {label} {activationMode} {disabled} {loop} {orientation} />
+<AesirTabs items={parsedItems} bind:value={() => value, select} {size} {variant} {width} {border} {label} {activationMode} {disabled} {loop} {orientation} />

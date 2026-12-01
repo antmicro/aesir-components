@@ -1,0 +1,17 @@
+---
+title: Machines
+group: Examples
+groupOrder: 5
+icon: monitor
+---
+<script>
+  import MachinesSandbox from '$lib/components/docs/machines-sandbox.svelte';
+</script>
+
+# Machines
+
+Inspect a sample machine, schedule power actions, and search simulated live or historical logs. Type a date filter such as `DATE:24-11-2026` alongside your search text, or use **Select period** to choose dates and UTC times. Use `..` for a range and `T` for times, as in `DATE:24-11-2026T23:55..25-11-2026T00:05`.
+
+<MachinesSandbox />
+
+The example source is in `packages/aesir-html/examples/machines.html`, `machines.js` and `machine-logs.js`.

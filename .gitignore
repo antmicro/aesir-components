@@ -15,6 +15,7 @@ node_modules
 /integrations/*/dist
 /apps/docs/static/exports/figma
 /apps/docs/static/exports/penpot
+/apps/docs/static/vendor/machines
 /.svelte-kit
 
 # OS
