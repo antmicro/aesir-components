@@ -34,14 +34,15 @@
 
 <div
   class={`aesir-collapsible ${className}`.trim()}
+  part="root"
   {...restProps}
   data-slot="collapsible"
   data-state={open ? 'open' : 'closed'}
   data-disabled={disabled || undefined}
   data-trigger-position={triggerPosition}
 >
-  <button bind:this={triggerRef} class="aesir-collapsible__trigger" type="button" aria-expanded={open} aria-controls={contentId} {disabled} onclick={toggle}>
-    <span class="aesir-collapsible__trigger-content">
+  <button bind:this={triggerRef} class="aesir-collapsible__trigger" part="trigger" type="button" aria-expanded={open} aria-controls={contentId} {disabled} onclick={toggle}>
+    <span class="aesir-collapsible__trigger-content" part="trigger-content">
       {#if trigger}{@render trigger({ open })}{:else}{title}{/if}
     </span>
     {#if indicator === 'plus-minus'}
@@ -52,7 +53,7 @@
   </button>
   <div bind:this={contentRef} id={contentId} class="aesir-collapsible__content" aria-hidden={!open} inert={!open ? true : undefined}>
     <div class="aesir-collapsible__content-clip">
-      <div class="aesir-collapsible__content-body">{@render children?.()}</div>
+      <div class="aesir-collapsible__content-body" part="body">{@render children?.()}</div>
     </div>
   </div>
 </div>
