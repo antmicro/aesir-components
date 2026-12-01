@@ -798,7 +798,7 @@ export const componentApiByRoute = {
         row('trigger', 'Snippet<{ open }>', '-', 'Custom trigger content receiving the current expanded state.'),
         row('children', 'Snippet', '-', 'Content revealed by the collapsible.')
       ],
-      'Class, style, and additional attributes are forwarded to the collapsible root. In @aesir/html markup, pass the title with collapsible-title; the JavaScript property remains title.'
+      'Class, style, and additional attributes are forwarded to the collapsible root. In HTML, use collapsible-title for a text label or slot="trigger" for rich trigger content. The root, trigger, trigger-content, and body parts can be styled with ::part().'
     )
   ],
   '/docs/components/command-menu/': [

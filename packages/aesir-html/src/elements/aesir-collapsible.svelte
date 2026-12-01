@@ -18,6 +18,9 @@
   blockDisabledClick($host(), () => disabled);
 </script>
 
-<AesirCollapsible bind:open {title} {disabled} {triggerPosition} {indicator}>
+<AesirCollapsible bind:open {disabled} {triggerPosition} {indicator}>
+  {#snippet trigger()}
+    <slot name="trigger">{title}</slot>
+  {/snippet}
   <slot></slot>
 </AesirCollapsible>

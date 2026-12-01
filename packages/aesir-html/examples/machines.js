@@ -7,21 +7,50 @@ await Promise.all(
 await new Promise(requestAnimationFrame);
 
 const tabs = $('#machine-tabs');
-const overview = $('#machine-overview');
-const logsPanel = $('#machine-logs');
-const logs = setupMachineLogs(logsPanel);
-const sectionLabels = { overview: 'Overview', logs: 'Logs' };
+const sections = Object.fromEntries(['overview', 'events', 'logs'].map((name) => [name, $(`#machine-${name}`)]));
+const logs = setupMachineLogs(sections.logs);
 const breadcrumb = $('aesir-breadcrumb');
 const breadcrumbItems = JSON.parse(breadcrumb.getAttribute('items')).slice(0, -1);
 
-tabs.addEventListener('change', ({ detail: { value } }) => {
-  const showLogs = value === 'logs';
-  overview.hidden = showLogs;
-  logsPanel.hidden = !showLogs;
-  breadcrumb.items = [...breadcrumbItems, { label: sectionLabels[value] }];
-  if (showLogs) logs.show();
+function showSection(value) {
+  for (const [section, panel] of Object.entries(sections)) panel.hidden = section !== value;
+  breadcrumb.items = [...breadcrumbItems, { label: sections[value].getAttribute('aria-label') }];
+  if (value === 'logs') logs.show();
   else logs.hide();
+}
+
+tabs.addEventListener('change', ({ detail: { value } }) => showSection(value));
+$('#view-machine-events').addEventListener('click', () => {
+  tabs.value = 'events';
+  showSection('events');
+  sections.events.focus();
 });
+
+const recentEventList = $('#recent-machine-events');
+const eventList = $('#machine-event-list');
+const eventTemplate = $('#machine-event-row');
+const eventTypes = { boot: ['Boot', 'power'], shutdown: ['Shutdown', 'power'], reboot: ['Reboot', 'rotate-cw'] };
+const bootMetadata = { kernel: 'Linux 6.12', firmware: '1.14.2' };
+const textElement = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
+
+function addMachineEvent({ type, timestamp, metadata, session_id }) {
+  const [label, icon] = eventTypes[type];
+  const row = eventTemplate.content.firstElementChild.cloneNode(true);
+  row.querySelector('.event-icon').setAttribute('name', icon);
+  row.querySelector('.event-type').textContent = label;
+  const time = row.querySelector('time');
+  time.dateTime = new Date(timestamp).toISOString();
+  time.textContent = `${time.dateTime.slice(0, 19).replace('T', ' ')} UTC`;
+  const details = row.querySelector('dl');
+  const fields = Object.entries(metadata ?? {});
+  if (session_id) fields.unshift(['session_id', session_id]);
+  for (const [key, value] of fields) {
+    details.append(textElement('dt', key), textElement('dd', typeof value === 'string' ? value : JSON.stringify(value)));
+  }
+  eventList.prepend(row);
+  recentEventList.prepend(row.cloneNode(true));
+  if (recentEventList.children.length > 3) recentEventList.lastElementChild.remove();
+}
 
 const dialog = $('#schedule-dialog');
 const scheduleLayout = new ResizeObserver(([entry]) => {
@@ -49,7 +78,7 @@ let selectedRepeat = 'once';
 let busy = false;
 let immediate = null;
 let online = true;
-let events = [{ time: new Date(Date.now() - 3600000).toISOString(), online: true, label: 'Machine online' }];
+let statusEvents = [{ time: new Date(Date.now() - 3600000).toISOString(), online: true, label: 'Machine online' }];
 
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
@@ -64,8 +93,8 @@ if (!schedules.some((item) => item.id === 'system-update')) {
 
 function record(label, status, isOnline = online) {
   logs.record(label, status === 'degraded' ? 'WARN' : 'INFO');
-  events = [...events.slice(-59), { time: new Date().toISOString(), online: isOnline, status, label }];
-  $('#machine-status').items = events;
+  statusEvents = [...statusEvents.slice(-59), { time: new Date().toISOString(), online: isOnline, status, label }];
+  $('#machine-status').items = statusEvents;
 }
 
 function nextOccurrence(schedule, after) {
@@ -74,6 +103,25 @@ function nextOccurrence(schedule, after) {
     next.setDate(next.getDate() + (schedule.repeat === 'weekly' ? 7 : 1));
   } while (next.getTime() <= after || (schedule.repeat === 'weekdays' && [0, 6].includes(next.getDay())));
   return next.getTime();
+}
+
+function scheduleActionCell({ action, name, repeat }) {
+  const cell = document.createElement('td');
+  const info = document.createElement('div');
+  info.className = 'schedule-row__info';
+  const icon = document.createElement('aesir-icon');
+  icon.setAttribute('name', repeat === 'once' ? 'clock' : 'refresh-cw');
+  icon.setAttribute('size', '16');
+  const text = document.createElement('div');
+  text.append(textElement('span', labels[action]));
+  if (name) {
+    const subtitle = textElement('span', name);
+    subtitle.className = 'schedule-row__name';
+    text.append(subtitle);
+  }
+  info.append(icon, text);
+  cell.append(info);
+  return cell;
 }
 
 function render() {
@@ -85,6 +133,15 @@ function render() {
   const list = $('#scheduled-list');
   const archived = (item) => item.enabled === false && item.status !== 'running' && !(item.completedAt && Date.now() - item.completedAt < 10000);
   const visible = schedules.filter((item) => archived(item) === showHistory);
+  const now = Date.now();
+  const upcoming = schedules.filter((item) => item.enabled !== false && item.status !== 'running' && item.at > now).sort((a, b) => a.at - b.at);
+  $('#overview-upcoming').hidden = !upcoming.length;
+  const upcomingList = $('#overview-upcoming-list');
+  upcomingList.replaceChildren();
+  for (const schedule of upcoming) {
+    const row = upcomingList.insertRow();
+    row.append(scheduleActionCell(schedule), textElement('td', formatDate(schedule.at)));
+  }
   $('#scheduled-section').hidden = !schedules.length;
   $('#schedule-history').setAttribute('aria-pressed', String(showHistory));
   $('#schedule-active').setAttribute('aria-pressed', String(!showHistory));
@@ -92,29 +149,12 @@ function render() {
   $('#schedule-active').setAttribute('variant', showHistory ? 'outline' : 'secondary');
   $('#schedule-table').hidden = !visible.length;
   $('#schedule-empty').hidden = !!visible.length;
-  $('#schedule-empty').textContent = showHistory ? 'No past actions.' : 'No scheduled actions.';
+  $('#schedule-empty').textContent = showHistory ? 'No past runs.' : 'No upcoming events.';
   list.replaceChildren();
   for (const schedule of visible.sort((a, b) => (showHistory ? (b.lastRun || b.at) - (a.lastRun || a.at) : a.at - b.at))) {
     const row = document.createElement('tr');
     row.className = 'schedule-row';
-    const icon = document.createElement('aesir-icon');
-    icon.setAttribute('name', schedule.repeat === 'once' ? 'clock' : 'refresh-cw');
-    icon.setAttribute('size', '16');
-    const actionCell = document.createElement('td');
-    const info = document.createElement('div');
-    info.className = 'schedule-row__info';
-    const title = document.createElement('span');
-    title.textContent = labels[schedule.action];
-    const text = document.createElement('div');
-    text.append(title);
-    if (schedule.name) {
-      const name = document.createElement('span');
-      name.className = 'schedule-row__name';
-      name.textContent = schedule.name;
-      text.append(name);
-    }
-    info.append(icon, text);
-    actionCell.append(info);
+    const actionCell = scheduleActionCell(schedule);
     const repeatCell = document.createElement('td');
     repeatCell.textContent = repeats[schedule.repeat];
     repeatCell.dataset.label = 'Schedule';
@@ -133,7 +173,7 @@ function render() {
     statusCell.append(status);
     const optionsCell = document.createElement('td');
     const menu = document.createElement('aesir-dropdown');
-    menu.setAttribute('label', 'Scheduled action options');
+    menu.setAttribute('label', 'Scheduled event options');
     menu.items = [
       { value: 'edit', label: 'Edit', icon: 'square-pen', disabled: schedule.status === 'running' },
       { value: 'cancel', label: 'Cancel schedule', icon: 'trash', variant: 'destructive', disabled: schedule.status === 'running' }
@@ -216,7 +256,7 @@ function openScheduler(action = 'reboot', schedule) {
   if (schedule?.locked) return;
   editingId = schedule?.id ?? null;
   const at = new Date(schedule?.enabled !== false && schedule?.at > Date.now() ? schedule.at : Date.now() + 60000);
-  dialog.title = schedule ? 'Edit scheduled action' : 'Schedule machine action';
+  dialog.title = schedule ? 'Edit scheduled event' : 'Schedule event';
   selectedAction = action;
   selectedRepeat = schedule?.repeat ?? 'once';
   $('#schedule-name').value = schedule?.name || '';
@@ -225,7 +265,7 @@ function openScheduler(action = 'reboot', schedule) {
   dateField.min = localDate(new Date());
   timeField.value = localTime(at);
   originalDraft = schedule && schedule.enabled !== false ? draft() : null;
-  $('#schedule-save').textContent = schedule ? 'Save changes' : 'Schedule action';
+  $('#schedule-save').textContent = schedule ? 'Save changes' : 'Schedule event';
   preview();
   dialog.open = true;
 }
@@ -246,7 +286,7 @@ $('#schedule-save').addEventListener('click', () => {
   if (!Number.isFinite(value.at) || localDate(date) !== dateField.value || localTime(date) !== timeField.value) error = 'Choose a valid local date and time.';
   else if (value.at <= Date.now()) error = 'Choose a time in the future.';
   else if (value.repeat === 'weekdays' && [0, 6].includes(date.getDay())) error = 'Choose a weekday for the first occurrence.';
-  else if (schedules.some((item) => item.enabled !== false && item.id !== value.id && item.at === value.at)) error = 'Another action is already scheduled at this time.';
+  else if (schedules.some((item) => item.enabled !== false && item.id !== value.id && item.at === value.at)) error = 'Another event is already scheduled at this time.';
   if (error) {
     $('#schedule-error').textContent = error;
     $('#schedule-error').hidden = false;
@@ -310,6 +350,11 @@ async function run(schedule, toastId) {
     badge.setAttribute('variant', online ? 'success' : 'default');
     record(`${labels[schedule.action]} completed (demo)`, online ? 'operational' : 'outage');
     schedule.status = 'success';
+    const type = schedule.action === 'power-on' ? 'boot' : schedule.action;
+    const metadata = type === 'boot' ? { ...bootMetadata } : {};
+    metadata.source = schedule.id ? 'Scheduled' : 'Manual';
+    if (schedule.name) metadata.schedule = schedule.name;
+    addMachineEvent({ type, timestamp: Date.now(), metadata });
     window.Aesir.toast.update(toastId, {
       title: online ? 'Machine is online' : 'Machine shut down',
       description: schedule.action === 'reboot' ? 'render-01 restarted successfully.' : online ? 'render-01 powered on successfully.' : 'render-01 is now offline.',
@@ -318,7 +363,7 @@ async function run(schedule, toastId) {
     });
   } catch (error) {
     schedule.status = 'failed';
-    window.Aesir.toast({ title: 'Scheduled action failed', description: error.message, variant: 'destructive' });
+    window.Aesir.toast({ title: 'Scheduled event failed', description: error.message, variant: 'destructive' });
   } finally {
     if (schedule.id) {
       schedule.completedAt = Date.now();
@@ -421,7 +466,31 @@ $('#copy-ssh').addEventListener('click', async () => {
   }
 });
 $('#webssh').addEventListener('click', () => window.Aesir.toast({ title: 'WebSSH demo', description: 'Use Copy SSH command to try the example connection control.' }));
-$('#machine-status').items = events;
+const demoEvents = [
+  [326, 'boot', bootMetadata],
+  [310, 'reboot', { source: 'Scheduled', schedule: 'Firmware update' }],
+  [298, 'shutdown', { source: 'Manual' }],
+  [287, 'boot', bootMetadata],
+  [264, 'shutdown', { source: 'Scheduled', schedule: 'End of test window' }],
+  [251, 'boot', bootMetadata],
+  [235, 'reboot', { source: 'Manual' }],
+  [212, 'shutdown', { source: 'Scheduled' }],
+  [199, 'boot', bootMetadata],
+  [181, 'reboot', { source: 'Scheduled', schedule: 'Kernel update' }],
+  [169, 'shutdown', { source: 'Manual' }],
+  [149, 'boot', bootMetadata],
+  [128, 'reboot', { source: 'Manual' }],
+  [113, 'shutdown', { source: 'Scheduled', schedule: 'Overnight maintenance' }],
+  [96, 'boot', bootMetadata],
+  [78, 'reboot', { source: 'Manual' }],
+  [64, 'shutdown', { source: 'Scheduled' }],
+  [62, 'boot', bootMetadata, 'demo-session-02']
+];
+const eventFixtureTime = Date.now();
+for (const [hoursAgo, type, metadata, session_id] of demoEvents) {
+  addMachineEvent({ type, timestamp: eventFixtureTime - hoursAgo * 3600000, metadata, session_id });
+}
+$('#machine-status').items = statusEvents;
 render();
 const timer = setInterval(() => {
   if (schedules.some((item) => item.completedAt && Date.now() - item.completedAt >= 10000)) {

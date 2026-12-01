@@ -209,8 +209,16 @@ describe('all-in-one HTML bundle', () => {
 
     const trigger = collapsible.shadowRoot?.querySelector('button');
     const content = collapsible.shadowRoot?.querySelector('.aesir-collapsible__content');
+    const triggerSlot = trigger?.querySelector('slot[name="trigger"]');
+    expect(triggerSlot?.textContent).toBe('Build details');
     expect(trigger?.getAttribute('aria-expanded')).toBe('false');
     expect(content?.getAttribute('aria-hidden')).toBe('true');
+
+    const label = document.createElement('span');
+    label.slot = 'trigger';
+    label.textContent = 'Build details with metadata';
+    collapsible.append(label);
+    expect(triggerSlot?.assignedElements()).toEqual([label]);
 
     trigger?.click();
     await Promise.resolve();
