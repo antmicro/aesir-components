@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { onDestroy } from 'svelte';
-  import { autoUpdateAnchoredPosition, portal, registerDismissableOverlay } from '../overlay/overlay.js';
+  import { autoUpdateAnchoredPosition, getFocusableElements, portal, registerDismissableOverlay } from '../overlay/overlay.js';
   import { isPointerInHoverGraceArea } from '../overlay/pointer-grace.js';
   import { createPresence } from '../overlay/presence.svelte.js';
 
@@ -19,6 +19,7 @@
     style?: string;
     contentClass?: string;
     contentStyle?: string;
+    contentLabel?: string;
     open?: boolean;
     placement?: 'top' | 'bottom' | 'left' | 'right';
     align?: 'start' | 'center' | 'end';
@@ -35,6 +36,7 @@
     style: rootStyle,
     contentClass = '',
     contentStyle,
+    contentLabel,
     open = $bindable(false),
     placement = 'bottom',
     align = 'center',
@@ -125,7 +127,10 @@
       exclusive: true,
       onDismiss: (reason: string) => {
         close({ skipMotion: reason === 'escape' });
-        if (reason === 'escape') triggerRef?.querySelector<HTMLElement>('[aria-haspopup="dialog"]')?.focus();
+        if (reason === 'escape' && triggerRef)
+          getFocusableElements(triggerRef)
+            .find((element) => element.getAttribute('aria-haspopup') === 'dialog')
+            ?.focus();
       }
     });
   });
@@ -179,6 +184,7 @@
     data-placement={resolvedPlacement ?? placement}
     data-state={presence.state}
     role="dialog"
+    aria-label={contentLabel}
     style={`${position}${contentStyle ?? ''}`}
     tabindex="-1"
     onpointerenter={keepHoverOpen}

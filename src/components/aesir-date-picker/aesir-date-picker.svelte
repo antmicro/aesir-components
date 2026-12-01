@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { tick, untrack } from 'svelte';
-  import { SvelteDate } from 'svelte/reactivity';
+  import { tick } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
+  import { AesirCalendar } from '../aesir-calendar/index.js';
   import { AesirIcon } from '../aesir-icon/index.js';
   import { restoreOnFormReset } from '../form-reset.svelte.js';
   import { autoUpdateAnchoredPosition, getFloatingOverlayZIndex, portal, registerDismissableOverlay } from '../overlay/overlay.js';
@@ -49,88 +49,22 @@
   );
   const uid = $props.id();
   const calendarId = `${uid}-calendar`;
-  const localDate = (year: number, month: number, day: number) => {
-    // Calendar cells are immutable computed values; only `view` needs reactive date tracking.
-    // eslint-disable-next-line svelte/prefer-svelte-reactivity
-    const date = new Date(0);
-    date.setFullYear(year, month, day);
-    date.setHours(12, 0, 0, 0);
-    return date;
-  };
-  const parse = (date: string) => {
-    const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
-    if (!parts) return new Date();
-    const candidate = localDate(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]));
-    return candidate.getFullYear() === Number(parts[1]) && candidate.getMonth() + 1 === Number(parts[2]) && candidate.getDate() === Number(parts[3]) ? candidate : new Date();
-  };
-  const iso = (date: Date) => `${String(date.getFullYear()).padStart(4, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  const boundedViewDate = (selected: string, minimum?: string, maximum?: string) => {
-    const date = parse(selected);
-    const day = iso(date);
-    if (minimum && day < minimum) return parse(minimum);
-    if (maximum && day > maximum) return parse(maximum);
-    return date;
-  };
-  const view = new SvelteDate(parse(value).getTime());
-  const formatter = $derived(new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }));
-  const firstWeekday = $derived(weekStartsOn ?? ((new Intl.Locale(locale) as Intl.Locale & { weekInfo?: { firstDay: number } }).weekInfo?.firstDay ?? 1) % 7);
-  const weekdays = $derived([...Array(7)].map((_, i) => new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(2024, 0, 7 + ((firstWeekday + i) % 7)))));
-  const cells = $derived.by(() => {
-    const year = view.getFullYear();
-    const month = view.getMonth();
-    const start = localDate(year, month, 1);
-    const offset = (start.getDay() - firstWeekday + 7) % 7;
-    return [...Array(42)].map((_, i) => localDate(year, month, i - offset + 1));
-  });
-  const unavailable = (date: string) => Boolean((min && date < min) || (max && date > max) || isDateUnavailable?.(date));
-  const select = (date: Date) => {
-    const next = iso(date);
-    if (unavailable(next)) return;
-    value = next;
+  let calendarControl = $state<{ focus: () => void }>();
+
+  const select = (date: string) => {
+    value = date;
     open = false;
-    onselect?.(next);
+    onselect?.(date);
     trigger?.focus();
   };
-  const shift = (amount: number) => view.setTime(localDate(view.getFullYear(), view.getMonth() + amount, 1).getTime());
-  const focusDate = async (date: Date) => {
-    view.setTime(localDate(date.getFullYear(), date.getMonth(), 1).getTime());
-    await tick();
-    calendar?.querySelector<HTMLButtonElement>(`[data-date="${iso(date)}"]`)?.focus();
-  };
-  const onDateKeydown = (event: KeyboardEvent, date: Date) => {
-    let next: Date | undefined;
-    if (event.key === 'ArrowLeft') next = localDate(date.getFullYear(), date.getMonth(), date.getDate() - 1);
-    if (event.key === 'ArrowRight') next = localDate(date.getFullYear(), date.getMonth(), date.getDate() + 1);
-    if (event.key === 'ArrowUp') next = localDate(date.getFullYear(), date.getMonth(), date.getDate() - 7);
-    if (event.key === 'ArrowDown') next = localDate(date.getFullYear(), date.getMonth(), date.getDate() + 7);
-    if (event.key === 'Home') next = localDate(date.getFullYear(), date.getMonth(), date.getDate() - ((date.getDay() - firstWeekday + 7) % 7));
-    if (event.key === 'End') next = localDate(date.getFullYear(), date.getMonth(), date.getDate() + (6 - ((date.getDay() - firstWeekday + 7) % 7)));
-    if (event.key === 'PageUp' || event.key === 'PageDown') {
-      const month = date.getMonth() + (event.key === 'PageUp' ? -1 : 1) * (event.shiftKey ? 12 : 1);
-      next = localDate(date.getFullYear(), month, Math.min(date.getDate(), localDate(date.getFullYear(), month + 1, 0).getDate()));
-    }
-    if (!next) return;
-    event.preventDefault();
-    const direction = next < date ? -1 : 1;
-    while (unavailable(iso(next)) && Math.abs(next.getTime() - date.getTime()) < 366 * 86400000) next.setDate(next.getDate() + direction);
-    if (!unavailable(iso(next))) void focusDate(next);
-  };
   const openCalendar = async () => {
-    view.setTime(boundedViewDate(value, min, max).getTime());
     open = !open;
     if (!open) return;
     await tick();
-    const preferred = value && !unavailable(value) ? value : cells.map(iso).find((date) => !unavailable(date));
-    calendar?.querySelector<HTMLButtonElement>(`[data-date="${preferred}"]`)?.focus();
+    calendarControl?.focus();
   };
   $effect(() => {
     if (disabled && open) open = false;
-  });
-  $effect(() => {
-    const selected = value;
-    const minimum = min;
-    const maximum = max;
-    if (open) untrack(() => view.setTime(boundedViewDate(selected, minimum, maximum).getTime()));
   });
   $effect(() => {
     if (!open || !trigger || !calendar) return;
@@ -174,31 +108,7 @@
     tabindex="-1"
     style={position}
   >
-    <header>
-      <button type="button" aria-label="Previous month" onclick={() => shift(-1)}><AesirIcon name="chevron-left" /></button>
-      <strong aria-live="polite">{formatter.format(view)}</strong>
-      <button type="button" aria-label="Next month" onclick={() => shift(1)}><AesirIcon name="chevron-right" /></button>
-    </header>
-    <div class="date-picker__grid" role="group" aria-label={formatter.format(view)}>
-      {#each weekdays as day, index (index)}<span class="weekday">{day}</span>{/each}
-      {#each cells as date (iso(date))}
-        {@const dateValue = iso(date)}
-        <button
-          data-date={dateValue}
-          type="button"
-          class:outside={date.getMonth() !== view.getMonth()}
-          class:selected={dateValue === value}
-          aria-label={new Intl.DateTimeFormat(locale, { dateStyle: 'full' }).format(date)}
-          aria-pressed={dateValue === value}
-          tabindex={dateValue === value || (!value && dateValue === iso(new Date())) ? 0 : -1}
-          disabled={unavailable(dateValue)}
-          onclick={() => select(date)}
-          onkeydown={(event) => onDateKeydown(event, date)}
-        >
-          {date.getDate()}
-        </button>
-      {/each}
-    </div>
+    <AesirCalendar bind:this={calendarControl} value={{ start: value, end: '' }} {locale} {min} {max} {weekStartsOn} {isDateUnavailable} onselect={({ start }) => select(start)} />
   </div>
 {/if}
 
@@ -262,59 +172,6 @@
     background: var(--ds-background-secondary);
     box-shadow: 0 var(--ds-spacing-2) var(--ds-spacing-6) color-mix(in oklch, var(--ds-fixed-black) 14%, transparent);
     font-size: var(--ds-font-size-sm);
-  }
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: var(--ds-spacing-3);
-  }
-  header button,
-  .date-picker__grid button {
-    display: grid;
-    cursor: pointer;
-    border: 0;
-    border-radius: var(--ds-radius-md);
-    background: transparent;
-    color: var(--ds-foreground);
-    font-family: inherit;
-    font-size: var(--ds-font-size-sm);
-    place-items: center;
-  }
-  header button {
-    width: var(--ds-spacing-8);
-    height: var(--ds-spacing-8);
-  }
-  .date-picker__grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: var(--ds-spacing-1);
-  }
-  .weekday {
-    padding-block: var(--ds-spacing-1);
-    color: var(--ds-foreground-muted);
-    font-size: var(--ds-font-size-xs);
-    text-align: center;
-  }
-  .date-picker__grid button {
-    aspect-ratio: 1;
-    font-size: var(--ds-font-size-sm);
-  }
-  header button:hover:not(:disabled),
-  .date-picker__grid button:hover:not(:disabled) {
-    background: var(--ds-surface-hover);
-  }
-  .date-picker__grid button.outside {
-    color: var(--ds-foreground-muted);
-    opacity: 0.55;
-  }
-  .date-picker__grid button.selected {
-    background: var(--ds-accent);
-    color: var(--ds-accent-foreground);
-  }
-  .date-picker__grid button:disabled {
-    cursor: default;
-    opacity: 0.25;
   }
   @media (prefers-reduced-motion: reduce) {
     .date-picker__trigger {
