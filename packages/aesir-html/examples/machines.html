@@ -45,7 +45,7 @@
             variant="line"
             label="Machine sections"
             value="overview"
-            items='[{"value":"overview","label":"Overview"},{"value":"events","label":"Events"},{"value":"logs","label":"Logs"},{"value":"metrics","label":"Metrics","disabled":true}]'
+            items='[{"value":"overview","label":"Overview"},{"value":"events","label":"Events"},{"value":"logs","label":"Logs"},{"value":"metrics","label":"Metrics"}]'
           ></aesir-tabs>
 
           <div id="machine-overview" class="machine-overview" role="tabpanel" aria-label="Overview" tabindex="0">
@@ -257,9 +257,53 @@
               </footer>
             </div>
           </section>
+
+          <section id="machine-metrics" role="tabpanel" aria-label="Metrics" tabindex="0" hidden>
+            <section class="machine-section" aria-labelledby="resource-usage-heading">
+              <h3 class="machine-section-header" id="resource-usage-heading">Resource usage</h3>
+              <dl class="machine-panel metrics-summary">
+                <div data-resource="cpu"><dt><aesir-icon name="cpu" size="14" aria-hidden="true"></aesir-icon>CPU</dt><dd class="metric-value">—</dd><dd class="metric-detail"></dd></div>
+                <div data-resource="memory"><dt><aesir-icon name="memory-stick" size="14" aria-hidden="true"></aesir-icon>Memory</dt><dd class="metric-value">—</dd><dd class="metric-detail"></dd></div>
+                <div data-resource="disk"><dt><aesir-icon name="hard-drive" size="14" aria-hidden="true"></aesir-icon>Disk</dt><dd class="metric-value">—</dd><dd class="metric-detail"></dd></div>
+                <div data-resource="network"><dt><aesir-icon name="network" size="14" aria-hidden="true"></aesir-icon>Network</dt><dd class="metric-value">—</dd><dd class="metric-detail"></dd></div>
+              </dl>
+            </section>
+            <section class="machine-section" aria-labelledby="metric-history-heading">
+              <header class="machine-section-header">
+                <h3 id="metric-history-heading">Metric history</h3>
+                <aesir-dropdown id="metric-period-picker" label="History period" align="end">
+                  <aesir-button variant="outline">
+                    <aesir-icon name="calendar" size="16" aria-hidden="true"></aesir-icon>
+                    <span id="metric-period-label">Last 24 hours</span>
+                    <aesir-icon name="chevron-down" size="16" aria-hidden="true"></aesir-icon>
+                  </aesir-button>
+                </aesir-dropdown>
+              </header>
+              <p id="metric-status" class="metric-detail" role="status">Loading metrics…</p>
+              <div id="metric-charts" class="metric-charts"></div>
+              <footer class="metrics-footer metric-detail">Simulated live data · Local time</footer>
+            </section>
+          </section>
         </div>
       </main>
     </div>
+
+    <template id="metric-chart-template">
+      <article class="machine-panel metric-card">
+        <header class="machine-section-header metrics-toolbar">
+          <aesir-dropdown label="Metric" align="start">
+            <aesir-button variant="outline">
+              <span class="metric-label"></span><aesir-icon name="chevron-down" size="16"></aesir-icon>
+            </aesir-button>
+          </aesir-dropdown>
+          <span class="metric-reading" title="Latest value in period"></span>
+        </header>
+        <div class="metrics-chart">
+          <aesir-chart class="metric-plot" animate-window></aesir-chart>
+          <p class="metric-status metric-detail" role="status"></p>
+        </div>
+      </article>
+    </template>
 
     <template id="machine-event-row">
       <tr class="event-row">
@@ -559,7 +603,12 @@
         box-sizing: border-box;
       }
 
-      html:not(.aesir-html-ready) body {
+      html:not(.machines-ready) {
+        --ds-motion-duration-fast: 0ms;
+        --ds-motion-duration-moderate: 0ms;
+      }
+
+      html:not(.machines-ready) body {
         visibility: hidden;
       }
 
@@ -613,7 +662,7 @@
         gap: var(--ds-spacing-7);
       }
 
-      .content > :is(aesir-breadcrumb, .hero, .machine-overview, #machine-events) {
+      .content > :is(aesir-breadcrumb, .hero, .machine-overview, #machine-events, #machine-metrics) {
         width: min(100%, var(--ds-sizing-5xl));
         margin-inline: auto;
       }
@@ -675,13 +724,92 @@
 
       .machine-overview,
       #machine-events,
+      #machine-metrics,
       #machine-logs {
         display: grid;
         min-width: 0;
         gap: var(--ds-spacing-4);
       }
-      :is(.machine-overview, #machine-events) {
+      :is(.machine-overview, #machine-events, #machine-metrics) {
         gap: var(--ds-spacing-7);
+      }
+      .metrics-summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin: 0;
+      }
+      .metrics-summary > div {
+        display: grid;
+        gap: var(--ds-spacing-1);
+        padding: var(--ds-spacing-4);
+      }
+      .metrics-summary > div + div {
+        border-inline-start: 1px solid var(--ds-border);
+      }
+      .metrics-summary dd {
+        margin: 0;
+      }
+      .metrics-summary dt {
+        display: flex;
+        align-items: center;
+        gap: var(--ds-spacing-2);
+        font-family: var(--ds-font-family-mono);
+        font-size: var(--ds-font-size-xs);
+        text-transform: uppercase;
+      }
+      .metric-value {
+        font-size: var(--ds-font-size-2xl);
+      }
+      .metric-value,
+      .metric-reading {
+        font-weight: var(--ds-font-weight-medium);
+        font-variant-numeric: tabular-nums;
+      }
+      .metrics-summary dt,
+      .metric-detail {
+        color: var(--ds-foreground-muted);
+      }
+      .metric-detail {
+        font-size: var(--ds-font-size-sm);
+      }
+      .metric-charts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--ds-spacing-4);
+      }
+      .metric-card:first-child {
+        grid-column: 1 / -1;
+      }
+      .metrics-toolbar {
+        gap: var(--ds-spacing-2);
+        padding: var(--ds-spacing-3) var(--ds-spacing-4);
+        border-block-end: 1px solid var(--ds-border);
+      }
+      #machine-metrics aesir-dropdown[open] {
+        z-index: calc(var(--aesir-overlay-z-popover, 50) + 1);
+      }
+      .metric-reading {
+        margin-inline-start: auto;
+      }
+      .metrics-footer {
+        padding-inline: var(--ds-spacing-2);
+      }
+      .metrics-chart {
+        position: relative;
+        padding: var(--ds-spacing-3) var(--ds-spacing-4);
+      }
+      .metric-status {
+        position: absolute;
+        inset: var(--ds-spacing-4);
+        display: grid;
+        place-items: center;
+        margin: 0;
+      }
+      @media (max-width: 740px) {
+        .metrics-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .metrics-summary > div:nth-child(odd) { border-inline-start: 0; }
+        .metrics-summary > div:nth-child(n + 3) { border-block-start: 1px solid var(--ds-border); }
+        .metric-charts { grid-template-columns: 1fr; }
       }
       .log-toolbar,
       .log-filters,

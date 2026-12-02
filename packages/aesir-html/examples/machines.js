@@ -7,16 +7,26 @@ await Promise.all(
 await new Promise(requestAnimationFrame);
 
 const tabs = $('#machine-tabs');
-const sections = Object.fromEntries(['overview', 'events', 'logs'].map((name) => [name, $(`#machine-${name}`)]));
+const sections = Object.fromEntries(['overview', 'events', 'logs', 'metrics'].map((name) => [name, $(`#machine-${name}`)]));
 const logs = setupMachineLogs(sections.logs);
 const breadcrumb = $('aesir-breadcrumb');
 const breadcrumbItems = JSON.parse(breadcrumb.getAttribute('items')).slice(0, -1);
+let metrics;
 
 function showSection(value) {
   for (const [section, panel] of Object.entries(sections)) panel.hidden = section !== value;
   breadcrumb.items = [...breadcrumbItems, { label: sections[value].getAttribute('aria-label') }];
   if (value === 'logs') logs.show();
   else logs.hide();
+  if (value === 'metrics') {
+    metrics ??= import('./machine-metrics.js')
+      .then(({ setupMachineMetrics }) => setupMachineMetrics(sections.metrics))
+      .catch(() => {
+        $('#metric-status').textContent = 'Could not load metrics.';
+        metrics = undefined;
+      });
+  }
+  void metrics?.then((controls) => controls?.setVisible(!sections.metrics.hidden));
 }
 
 tabs.addEventListener('change', ({ detail: { value } }) => showSection(value));
@@ -506,4 +516,6 @@ window.addEventListener('pagehide', ({ persisted }) => {
   clearInterval(immediate);
   scheduleLayout.disconnect();
   logs.destroy();
+  void metrics?.then((controls) => controls?.destroy());
 });
+requestAnimationFrame(() => document.documentElement.classList.add('machines-ready'));

@@ -14,4 +14,4 @@ Inspect a sample machine, schedule power actions, and search simulated live or h
 
 <MachinesSandbox />
 
-The example source is in `packages/aesir-html/examples/machines.html`, `machines.js` and `machine-logs.js`.
+The example source is in `packages/aesir-html/examples/`.
