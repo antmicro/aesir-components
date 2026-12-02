@@ -1,0 +1,20 @@
+---
+title: Sparkline
+group: Charts
+order: 8
+icon: activity
+---
+
+<script>
+  import ChartExample from '$lib/components/docs/examples/chart-example.svelte';
+</script>
+
+# Sparkline
+
+Show a trend in a compact chart without axes or grid.
+
+<ChartExample name="sparkline" title="Sparkline" />
+
+## Multiple series
+
+<ChartExample name="sparkline/series" title="Multiple series" />

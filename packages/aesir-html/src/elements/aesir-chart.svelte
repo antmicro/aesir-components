@@ -1,0 +1,55 @@
+<svelte:options
+  customElement={{
+    tag: 'aesir-chart',
+    props: {
+      type: {},
+      title: { attribute: 'chart-title' },
+      description: {},
+      label: {},
+      unit: {},
+      orientation: {},
+      curve: {},
+      formatValue: {},
+      x: {},
+      y: {},
+      seriesKey: { attribute: 'series-key' },
+      colors: {},
+      dots: { type: 'Boolean' },
+      labels: { type: 'Boolean' },
+      brush: { type: 'Boolean' },
+      zoom: { type: 'Boolean' },
+      solid: { type: 'Boolean' },
+      radarFill: { type: 'Boolean', attribute: 'radar-fill' },
+      axisLabel: { attribute: 'axis-label' },
+      from: { type: 'Number' },
+      to: { type: 'Number' },
+      animateWindow: { type: 'Boolean', attribute: 'animate-window' },
+      radarGrid: { attribute: 'radar-grid' },
+      arcRange: { attribute: 'arc-range' },
+      seriesLayout: { attribute: 'series-layout' },
+      radiusKey: { attribute: 'radius-key' },
+      radiusRange: { attribute: 'radius-range' },
+      yMin: { type: 'Number', attribute: 'y-min' },
+      yMax: { type: 'Number', attribute: 'y-max' },
+      scale: { type: 'Number' }
+    }
+  }}
+/>
+
+<script>
+  import { AesirChart } from '@aesir/svelte/components/aesir-chart';
+  import { parseJson } from '../parse.js';
+
+  let { data = [], series = [], colors, arcRange, radiusRange, ...props } = $props();
+</script>
+
+<AesirChart {...props} data={parseJson(data)} series={parseJson(series)} colors={parseJson(colors)} arcRange={parseJson(arcRange)} radiusRange={parseJson(radiusRange)} />
+
+<style>
+  :host {
+    display: block;
+  }
+  :host([hidden]) {
+    display: none;
+  }
+</style>

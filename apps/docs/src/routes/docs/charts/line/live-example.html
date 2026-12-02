@@ -1,0 +1,38 @@
+<div class="live-chart" id="live-chart">
+  <div><aesir-button variant="outline">Start updates</aesir-button></div>
+  <aesir-chart label="CPU usage" unit="%" y-min="0" y-max="100" animate-window></aesir-chart>
+</div>
+
+<script type="module">
+  await customElements.whenDefined('aesir-chart');
+  const demo = document.querySelector('#live-chart');
+  const chart = demo.querySelector('aesir-chart');
+  const button = demo.querySelector('aesir-button');
+  const step = 60_000;
+  const windowSize = 11 * step;
+  let timer;
+
+  function showSamples(data) {
+    const to = data.at(-1).timestamp;
+    Object.assign(chart, { data, from: to - windowSize, to });
+  }
+
+  showSamples([32, 38, 45, 54, 51, 41, 34, 39, 49, 56, 49, 43].map((value, index) => ({ timestamp: 1767268800000 + index * step, value })));
+
+  button.addEventListener('click', () => {
+    if (timer !== undefined) {
+      clearInterval(timer);
+      timer = undefined;
+      button.textContent = 'Start updates';
+      return;
+    }
+
+    timer = setInterval(() => {
+      const last = chart.data.at(-1);
+      const value = Math.max(20, Math.min(80, last.value + Math.round((Math.random() - 0.5) * 24)));
+      // Retain one sample to the left of the window while it slides out.
+      showSamples([...chart.data.slice(-12), { timestamp: last.timestamp + step, value }]);
+    }, 1000);
+    button.textContent = 'Pause';
+  });
+</script>

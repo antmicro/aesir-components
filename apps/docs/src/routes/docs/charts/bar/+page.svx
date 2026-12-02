@@ -1,0 +1,52 @@
+---
+title: Bar
+group: Charts
+order: 3
+icon: chart-column
+---
+
+<script>
+  import ChartExample from '$lib/components/docs/examples/chart-example.svelte';
+</script>
+
+# Bar
+
+Compare values across categories.
+
+<ChartExample name="bar" title="Bar chart" />
+
+## Stacked
+
+Negative values stack below zero.
+
+<ChartExample name="bar/stacked" title="Stacked" />
+
+## 100% stacked
+
+Use `seriesLayout="stackExpand"` to compare shares.
+
+<ChartExample name="bar/expand" title="100% stacked" />
+
+## Horizontal
+
+`yMin` and `yMax` bound the horizontal value axis.
+
+<ChartExample name="bar/horizontal" title="Horizontal" />
+
+## Long-format data
+
+Rows with the same x value and series are summed.
+
+<ChartExample name="bar/series-key" title="Long-format data" />
+
+## Labels
+
+`labels` prints each value on its bar.
+
+<ChartExample name="bar/labels" title="Labels" />
+
+## Negative values
+
+Bars below zero turn red.
+
+<ChartExample name="bar/negative" title="Negative values" />

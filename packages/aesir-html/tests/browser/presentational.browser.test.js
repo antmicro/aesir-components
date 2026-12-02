@@ -7,6 +7,51 @@ afterEach(() => document.body.replaceChildren());
 const settle = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
 describe('HTML presentational component contracts', () => {
+  test('chart parses JSON data and updates from properties', async () => {
+    await mount(`<aesir-chart label="CPU usage" unit="%" y-min="0" y-max="100" formatvalue="invalid"
+      data='[{"timestamp":1767225600000,"value":28},{"timestamp":1767225660000,"value":43}]'></aesir-chart>`);
+
+    const chart = document.querySelector('aesir-chart');
+    await expect.element(page.getByRole('img', { name: /CPU usage.*Latest value 43%/ })).toBeVisible();
+    const path = () => chart.shadowRoot.querySelector('path[stroke="var(--ds-emphasis-blue)"]')?.getAttribute('d');
+    await expect.poll(path).toMatch(/L/);
+    const original = path();
+    const timestamp = 1767225780000;
+    const timeLabel = new Intl.DateTimeFormat('en', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(timestamp);
+    chart.data = [
+      { timestamp: 1767225600000, value: 28 },
+      { timestamp, value: 62 }
+    ];
+    await expect.element(page.getByRole('img', { name: /Latest value 62%/ })).toBeVisible();
+    await expect.poll(path).not.toBe(original);
+    await expect.poll(() => [...chart.shadowRoot.querySelectorAll('.lc-axis.placement-bottom text')].map((tick) => tick.textContent)).toContain(timeLabel);
+
+    chart.scale = 2;
+    chart.formatValue = (value) => `Raw value ${value}`;
+    await expect.element(page.getByRole('img', { name: /Latest value Raw value 62/ })).toBeVisible();
+  });
+
+  test('chart clips a fixed timeline and keeps explicit value bounds', async () => {
+    await mount('<aesir-chart label="Latency" from="60000" to="120000" y-min="23" y-max="91" curve="monotone"></aesir-chart>');
+    const chart = document.querySelector('aesir-chart');
+    chart.data = [
+      { timestamp: 0, value: 32 },
+      { timestamp: 60_000, value: 66 },
+      { timestamp: 120_000, value: 49 },
+      { timestamp: 180_000, value: 74 }
+    ];
+
+    await expect.element(page.getByRole('img', { name: /Latest value 49/ })).toBeVisible();
+    const trace = () => chart.shadowRoot.querySelector('path[stroke="var(--ds-emphasis-blue)"]');
+    await expect.poll(() => trace()?.getAttribute('d')).toMatch(/C/);
+    const clip = trace().getAttribute('clip-path');
+    expect(clip).toMatch(/^url\(#.+\)$/);
+    expect(chart.shadowRoot.getElementById(clip.slice(5, -1))?.localName).toBe('clipPath');
+    const ticks = [...chart.shadowRoot.querySelectorAll('.lc-axis.placement-left text')].map((tick) => Number(tick.textContent.trim()));
+    expect(ticks.length).toBeGreaterThan(0);
+    expect(ticks.every((value) => value >= 23 && value <= 91)).toBe(true);
+  });
+
   test('alert exposes the appropriate live-region role and optional action slot', async () => {
     await mount(
       `<aesir-alert alert-title="Saved" description="Your changes are live" has-action>

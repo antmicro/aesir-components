@@ -1,0 +1,30 @@
+---
+title: Arc
+group: Charts
+order: 6
+icon: donut
+---
+
+<script>
+  import ChartExample from '$lib/components/docs/examples/chart-example.svelte';
+</script>
+
+# Arc
+
+Show progress toward a target. The default scale is 0–100.
+
+<ChartExample name="arc" title="Arc chart" />
+
+## Concentric
+
+Each row gets its own ring.
+
+<ChartExample name="arc/concentric" title="Concentric" />
+
+## Semicircle
+
+<ChartExample name="arc/semicircle" title="Semicircle" />
+
+## Title and description
+
+<ChartExample name="arc/title" title="Title and description" height={380} />

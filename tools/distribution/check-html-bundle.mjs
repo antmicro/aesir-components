@@ -6,7 +6,7 @@ const outputDirectory = new URL('../../packages/aesir-html/dist/', import.meta.u
 const outputFile = new URL('aesir-html.min.js', outputDirectory);
 const iconsFile = new URL('aesir-icons.min.js', outputDirectory);
 const files = await readdir(outputDirectory);
-const expectedFiles = ['aesir-html.min.js', 'aesir-icons.min.js', 'aesir-core.css', 'aesir-fonts.css', 'aesir-typography.css', 'components', 'fonts'];
+const expectedFiles = ['aesir-html.min.js', 'aesir-icons.min.js', 'aesir-core.css', 'aesir-fonts.css', 'aesir-typography.css', 'DEPENDENCY-NOTICES.md', 'components', 'fonts'];
 
 if (expectedFiles.some((file) => !files.includes(file))) {
   throw new Error(`aesir-html must produce ${expectedFiles.join(', ')}. Found: ${files.join(', ') || 'nothing'}`);
@@ -64,6 +64,11 @@ if (fontFiles.join(',') !== 'Inter.woff2,Mono.woff2') {
 const notices = await readFile(new URL('THIRD_PARTY_NOTICES.md', outputDirectory), 'utf8');
 for (const name of ['Inter', 'Geist Mono', 'Lucide Icons', 'SIL OPEN FONT LICENSE', 'ISC License', 'The MIT License']) {
   if (!notices.includes(name)) throw new Error(`aesir-html third-party notices are missing ${name}.`);
+}
+
+const dependencyNotices = await readFile(new URL('DEPENDENCY-NOTICES.md', outputDirectory), 'utf8');
+if (!dependencyNotices.includes('## layerchart - ') || !dependencyNotices.includes('## d3-shape - ')) {
+  throw new Error('aesir-html must include the LayerChart and D3 Shape license notices.');
 }
 
 if (!source.includes('data:font/')) throw new Error('aesir-html all-in-one bundle must contain its webfonts.');

@@ -13,7 +13,7 @@ const distributions = {
   'all-in-one': {
     branchName: 'distribution/html',
     readme: 'readmes/html.md',
-    include: (file) => ['aesir-html.min.js', 'aesir-icons.min.js', 'aesir-typography.css'].includes(file)
+    include: (file) => ['aesir-html.min.js', 'aesir-icons.min.js', 'aesir-typography.css', 'DEPENDENCY-NOTICES.md'].includes(file)
   },
   modular: {
     branchName: 'distribution/html-modular',

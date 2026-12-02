@@ -11,7 +11,7 @@ const resolvedVirtualPrefix = `\0${virtualPrefix}`;
 const storeFacadeId = '\0virtual:aesir-html-svelte-store';
 const runtimeEntryId = '\0virtual:aesir-html-runtime';
 const runtimeImport = './runtime/aesir-runtime.min.js';
-const runtimeSourceModules = ['svelte', 'svelte/attachments', 'svelte/easing', 'svelte/motion', 'svelte/reactivity', 'svelte/transition', 'svelte/store', 'svelte/internal/client'];
+const runtimeSourceModules = ['svelte', 'svelte/attachments', 'svelte/easing', 'svelte/events', 'svelte/motion', 'svelte/reactivity', 'svelte/transition', 'svelte/store', 'svelte/internal/client'];
 const availableRuntimeExports = new Set((await Promise.all(runtimeSourceModules.map((source) => import(source)))).flatMap((module) => Object.keys(module)).concat('storeDerived', 'storeGet'));
 
 const tags = readdirSync(elementRoot)
@@ -195,6 +195,7 @@ for (const name of [
 ])
   exportSources.set(name, 'svelte');
 for (const name of ['createAttachmentKey', 'fromAction']) exportSources.set(name, 'svelte/attachments');
+exportSources.set('on', 'svelte/events');
 for (const name of [
   'backIn',
   'backInOut',

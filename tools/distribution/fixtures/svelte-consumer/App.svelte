@@ -4,6 +4,7 @@
   import { AesirBadge } from '@aesir/svelte/components/aesir-badge';
   import { AesirButton } from '@aesir/svelte/components/aesir-button';
   import { AesirButtonGroup } from '@aesir/svelte/components/aesir-button-group';
+  import { AesirChart, type ChartSample } from '@aesir/svelte/components/aesir-chart';
   import { AesirCheckbox } from '@aesir/svelte/components/aesir-checkbox';
   import { AesirCollapsible } from '@aesir/svelte/components/aesir-collapsible';
   import { AesirCommandMenu, type CommandItem } from '@aesir/svelte/components/aesir-command-menu';
@@ -49,6 +50,12 @@
   let tabValue = $state<string | number>('preview');
   let togglePressed = $state(false);
   let toggleValues = $state<(string | number)[]>(['bold']);
+
+  const latency: readonly ChartSample[] = [
+    { timestamp: 0, value: 32 },
+    { timestamp: 60_000, value: 66 },
+    { timestamp: 120_000, value: 49 }
+  ];
 
   type ConsumerAccordionItem = AccordionItem & { detail: string };
   const accordionItems: ConsumerAccordionItem[] = [{ value: 'details', title: 'Details', content: 'Installed package', detail: 'Typed custom data' }];
@@ -98,6 +105,7 @@
 <AesirProgress value={40} max={100} variant="success" formatValue={(value, max) => `${value} of ${max}`} />
 <AesirInput bind:value={text} label="Name" size="sm" />
 <AesirTextarea bind:value={text} label="Notes" resize="auto" maxlength={200} />
+<AesirChart label="Latency" data={latency} curve="monotone" formatValue={(value) => `${value} ms`} />
 <AesirCheckbox bind:checked label="Enabled" />
 <AesirRadio bind:group={radio} value="first" label="First" />
 <AesirSwitch bind:checked label="Notifications" />

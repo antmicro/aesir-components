@@ -44,7 +44,69 @@ const calendarProps = [
   row('disabled', 'boolean', 'false', 'Disables selection and month navigation.')
 ];
 
+const timelineCharts = ['line', 'area', 'sparkline'];
+const seriesCharts = [...timelineCharts, 'bar', 'radar', 'scatter', 'pie', 'arc'];
+const chartRows = (type) => {
+  const all = !type;
+  const has = (types) => all || types.includes(type);
+  const xDefault = all ? "'timestamp', 'x', or 'label'" : timelineCharts.includes(type) ? "'timestamp'" : type === 'scatter' ? "'x'" : "'label'";
+  const yDefault = all ? "'value' or 'y'" : type === 'scatter' ? "'y'" : "'value'";
+  const arc = type === 'arc';
+  return [
+    row('type', "'area' | 'line' | 'bar' | 'pie' | 'arc' | 'radar' | 'scatter' | 'sparkline' | 'waterfall'", "'line'", 'Chart type.'),
+    row('data', 'readonly ChartSample[]', '[]', 'Samples to plot.'),
+    has(seriesCharts) && row('series', 'readonly ChartSeries[]', '[]', 'Keys, labels, and optional colors of series. In Pie and Arc, keys match categories.'),
+    row(
+      'x',
+      'string | (sample) => number | string | Date',
+      xDefault,
+      has(timelineCharts) ? 'Field for the x value. Unix ms in timestamp gives a time axis, other numbers a linear axis, strings categories.' : 'Field for the x value.'
+    ),
+    row('y', 'string | (sample) => number', yDefault, 'Field for the plotted value.'),
+    has([...timelineCharts, 'bar', 'radar', 'scatter']) &&
+      row('seriesKey', 'string | (sample) => string | number', 'none', 'Field that names the series in long-format data. Duplicate x and series rows are summed.'),
+    row('title', 'string', 'none', 'Heading above the chart.'),
+    row('description', 'string', 'none', 'Supporting text under the title.'),
+    row('label', 'string', "title or 'Chart'", 'Accessible name, and the caption when there is no title.'),
+    row('unit', 'string', "''", 'Unit appended to values and the caption.'),
+    type !== 'sparkline' && row('axisLabel', 'string', 'label and unit', 'Caption above the plot. An empty string hides it.'),
+    has(timelineCharts) && row('from', 'number', 'first x value', 'Start of the visible window.'),
+    has(timelineCharts) && row('to', 'number', 'last x value', 'End of the visible window.'),
+    has(timelineCharts) && row('animateWindow', 'boolean', 'false', 'Slides a time axis when from and to change.'),
+    has(timelineCharts) && row('curve', "'linear' | 'monotone' | 'step'", "'linear'", 'Interpolation between samples.'),
+    has([...timelineCharts, 'radar']) && row('dots', 'boolean', 'false', 'Marks every sample.'),
+    has(['bar', 'line', 'area']) && row('labels', 'boolean', 'false', 'Prints values on the plot.'),
+    has(['line', 'area']) && row('brush', 'boolean', 'false', 'Drag across the plot to zoom. Double-click resets.'),
+    has(['pie']) && row('solid', 'boolean', 'false', 'Full pie without the center hole and total.'),
+    has(['radar']) && row('radarGrid', "'circle' | 'polygon' | 'none'", "'circle'", 'Shape of the background grid.'),
+    has(['radar']) && row('radarFill', 'boolean', 'false', 'Shades the rings of the grid.'),
+    has(['arc', 'pie']) && row('arcRange', 'readonly [number, number]', '[0, 360]', 'Start and end angles in degrees.'),
+    has(['bar']) && row('orientation', "'vertical' | 'horizontal'", "'vertical'", 'Direction of the bars.'),
+    has(['bar', 'area']) && row('seriesLayout', "'group' | 'stack' | 'stackExpand'", "'group'", 'Side by side or overlapping, stacked, or stacked to 100%.'),
+    has(['scatter']) && row('radiusKey', 'string', 'none', 'Numeric field that sets the point radius.'),
+    has(['scatter']) && row('radiusRange', 'readonly [number, number]', '[3, 14]', 'Minimum and maximum radius in pixels.'),
+    type !== 'pie' && row('yMin', 'number', arc ? '0' : all ? 'automatic; Arc 0' : 'automatic', 'Lower bound of the value axis, after scale. Set with yMax.'),
+    type !== 'pie' &&
+      row(
+        'yMax',
+        'number',
+        arc ? '100' : all ? 'automatic; Arc 100' : 'automatic',
+        arc ? 'Upper bound of the scale. Grows to the largest value if exceeded.' : 'Upper bound of the value axis, after scale. Set with yMin.'
+      ),
+    row('colors', 'readonly string[]', 'chartColors', 'Palette for series and categories, in order. Repeats when exhausted.'),
+    has(['scatter']) && row('zoom', 'boolean', 'false', 'Ctrl + scroll, pinch, or double-click zooms. Shift + double-click zooms out. Dragging pans.'),
+    row('scale', 'number', '1', 'Divisor applied to values before plotting.')
+  ].filter(Boolean);
+};
+const formatValueRow = row('formatValue', '(value: number) => string', 'none', 'Formats values in tooltips and summaries. Receives the value before scale.');
+const chartApi = (type) => ({
+  svelte: [props([...chartRows(type), formatValueRow])],
+  html: htmlGroups([props(chartRows(type), 'Pass the title with chart-title. Assign a function to the formatValue property to format values in tooltips and summaries.')])
+});
+
 export const componentApiByRoute = {
+  '/docs/charts/': chartApi(),
+  ...Object.fromEntries(['area', 'line', 'bar', 'pie', 'radar', 'arc', 'scatter', 'sparkline', 'waterfall'].map((type) => ['/docs/charts/' + type + '/', chartApi(type)])),
   '/docs/components/alert-dialog/': {
     svelte: [
       props([

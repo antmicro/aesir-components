@@ -1,0 +1,34 @@
+---
+title: Scatter
+group: Charts
+order: 7
+icon: chart-scatter
+---
+
+<script>
+  import ChartExample from '$lib/components/docs/examples/chart-example.svelte';
+</script>
+
+# Scatter
+
+Show the relationship between two numeric measurements.
+
+<ChartExample name="scatter" title="Scatter chart" />
+
+## Series
+
+`seriesKey` groups points into series.
+
+<ChartExample name="scatter/series" title="Series" />
+
+## Bubble size
+
+`radiusKey` sizes each point by a third field.
+
+<ChartExample name="scatter/radius" title="Bubble size" />
+
+## Zoom
+
+`zoom` zooms with Ctrl + scroll, pinch, or double-click, and pans by dragging.
+
+<ChartExample name="scatter/zoom" title="Zoom" />

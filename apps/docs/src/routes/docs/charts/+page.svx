@@ -1,0 +1,47 @@
+---
+title: Charts
+group: Charts
+groupOrder: 4.5
+order: 0
+icon: chart-no-axes-combined
+---
+
+<script>
+  import ChartGallery from '$lib/components/docs/examples/chart-gallery.svelte';
+</script>
+
+# Charts
+
+`AesirChart` draws every chart type from an array of plain objects.
+
+<ChartGallery />
+
+## Installation
+
+```svelte
+<script>
+  import { AesirChart } from '@aesir/svelte';
+</script>
+
+<AesirChart type="bar" label="Visitors" x="month" y="visitors" data={[{ month: 'Jan', visitors: 148 }, { month: 'Feb', visitors: 216 }]} />
+```
+
+The complete `@aesir/html` bundle registers `<aesir-chart>`. For a modular import, load the core stylesheet and the chart module.
+
+```js
+import '@aesir/html/core.css';
+import '@aesir/html/components/aesir-chart';
+```
+
+```html
+<aesir-chart type="bar" label="Visitors" x="month" y="visitors" data='[{"month":"Jan","visitors":148},{"month":"Feb","visitors":216}]'></aesir-chart>
+```
+
+## Data
+
+- `x` and `y` name the fields to plot, so API data can be passed as it is.
+- **Wide data** has one field per series, such as `{ month: 'Jan', desktop: 148, mobile: 92 }`. List the fields in `series`.
+- **Long data** has one row per x value and series, such as `{ year: 2018, fruit: 'apples', value: 1600 }`. Set `seriesKey` to the field that names the series.
+- Missing values leave a gap. Stacked layouts count them as 0.
+- Click a legend entry to hide or show its series.
+- In HTML, pass `data` and `series` as JSON attributes or assign arrays to the properties.

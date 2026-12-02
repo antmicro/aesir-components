@@ -8,6 +8,7 @@ export * from './components/aesir-button/index.js';
 export * from './components/aesir-button-group/index.js';
 export * from './components/aesir-calendar/index.js';
 export * from './components/aesir-card/index.js';
+export * from './components/aesir-chart/index.js';
 export * from './components/aesir-checkbox/index.js';
 export * from './components/aesir-code-window/index.js';
 export * from './components/aesir-snippet/index.js';

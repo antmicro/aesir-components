@@ -8,14 +8,16 @@ const repositoryRoot = resolve(import.meta.dirname, '../..');
 const fixtureSourceDirectory = join(import.meta.dirname, 'fixtures/svelte-consumer');
 const packages = [
   { directory: 'packages/aesir-css', name: '@aesir/css', maxPackedSize: 550_000, maxUnpackedSize: 650_000 },
-  { directory: 'packages/aesir-svelte', name: '@aesir/svelte', maxPackedSize: 180_000, maxUnpackedSize: 850_000 },
+  { directory: 'packages/aesir-svelte', name: '@aesir/svelte', maxPackedSize: 190_000, maxUnpackedSize: 850_000 },
   {
     directory: 'packages/aesir-html',
     name: '@aesir/html',
-    maxPackedSize: 1_600_000,
-    maxUnpackedSize: 3_800_000,
+    // The full and modular builds each ship the LayerChart SVG renderer.
+    maxPackedSize: 2_000_000,
+    maxUnpackedSize: 5_550_000,
     fileBudgets: {
-      'dist/aesir-html.min.js': 1_500_000,
+      'dist/aesir-html.min.js': 2_550_000,
+      'dist/components/aesir-chart.min.js': 725_000,
       'dist/aesir-icons.min.js': 500_000
     }
   }
@@ -93,9 +95,11 @@ try {
     '@aesir/css/fonts/Inter.woff2',
     '@aesir/svelte',
     '@aesir/svelte/components/aesir-button',
+    '@aesir/svelte/components/aesir-chart',
     '@aesir/html',
     '@aesir/html/icons',
     '@aesir/html/components/aesir-button',
+    '@aesir/html/components/aesir-chart',
     '@aesir/html/core.css'
   ];
 
@@ -163,9 +167,9 @@ try {
   );
   writeFileSync(
     join(fixtureDirectory, 'plain.html'),
-    '<!doctype html><html><body><aesir-button variant="accent">Installed package</aesir-button><script type="module" src="/src/plain.js"></script></body></html>\n'
+    '<!doctype html><html><body><aesir-button variant="accent">Installed package</aesir-button><aesir-chart type="bar" label="Requests"></aesir-chart><script type="module" src="/src/plain.js"></script></body></html>\n'
   );
-  writeFileSync(join(fixtureDirectory, 'src/plain.js'), `import '@aesir/html/core.css';\nimport '@aesir/html/components/aesir-button';\n`);
+  writeFileSync(join(fixtureDirectory, 'src/plain.js'), `import '@aesir/html/core.css';\nimport '@aesir/html/components/aesir-button';\nimport '@aesir/html/components/aesir-chart';\n`);
   writeFileSync(
     join(fixtureDirectory, 'vite.config.js'),
     `import { resolve } from 'node:path';\nimport { defineConfig } from 'vite';\nimport { svelte } from '@sveltejs/vite-plugin-svelte';\n\nexport default defineConfig({\n  plugins: [svelte()],\n  build: {\n    rollupOptions: {\n      input: {\n        javascript: resolve(import.meta.dirname, 'javascript.html'),\n        plain: resolve(import.meta.dirname, 'plain.html'),\n        typescript: resolve(import.meta.dirname, 'index.html')\n      },\n      output: {\n        manualChunks(id) {\n          if (id.includes('/node_modules/svelte/')) return 'svelte';\n        }\n      }\n    }\n  }\n});\n`

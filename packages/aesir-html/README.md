@@ -36,6 +36,20 @@ import '@aesir/html/components/aesir-button';
 
 `aesir-fonts.css` is optional. Each component entry imports the shared runtime automatically.
 
+### Charts
+
+The complete bundle registers `<aesir-chart>`. For modular use, load `aesir-core.css` and `components/aesir-chart.min.js`.
+
+```html
+<aesir-chart label="CPU usage" unit="%" y-min="0" y-max="100" data='[{"timestamp":1767225600000,"value":28},{"timestamp":1767225660000,"value":43}]'></aesir-chart>
+```
+
+Line, Area, and Sparkline read `{ timestamp, value }` by default, Scatter reads `{ x, y }`, and the other types read `{ label, value }`. Set `x` and `y` to read other fields; numbers give a linear axis and strings give categories. Use a JSON attribute or assign an array to `chart.data`.
+
+Set `series-key` to split long-format rows into one series per value of that field, or pass `series` entries with `key`, `label`, and an optional CSS `color` to plot named numeric fields. Set `colors` to a JSON array of CSS colors to replace the default palette.
+
+Set `from` and `to` to set the visible time window. With `animate-window`, keep the preceding sample for a continuous transition. The `scale` attribute divides plotted values. Set the `formatValue` JavaScript property to format the original value. Override `--aesir-chart-height` to set the plot height.
+
 ## Git submodule
 
 If the application uses Git submodules instead of npm, pin one of the generated distribution branches. Put the submodule in the application's public assets directory, for example `public/vendor/aesir-html` in Vite.

@@ -13,6 +13,7 @@ import './elements/aesir-button.svelte';
 import './elements/aesir-button-group.svelte';
 import './elements/aesir-calendar.svelte';
 import './elements/aesir-card.svelte';
+import './elements/aesir-chart.svelte';
 import './elements/aesir-checkbox.svelte';
 import './elements/aesir-code-window.svelte';
 import './elements/aesir-snippet.svelte';
@@ -85,6 +86,7 @@ aesir-button,
 aesir-button-group,
 aesir-calendar,
 aesir-card,
+aesir-chart,
 aesir-checkbox,
 aesir-code-window,
 aesir-snippet,
@@ -147,6 +149,7 @@ aesir-animate,
 aesir-breadcrumb,
 aesir-calendar,
 aesir-card,
+aesir-chart,
 aesir-code-window,
 aesir-snippet,
 aesir-collapsible,

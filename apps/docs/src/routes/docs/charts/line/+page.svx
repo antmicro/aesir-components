@@ -1,0 +1,58 @@
+---
+title: Line
+group: Charts
+order: 2
+icon: chart-line
+---
+
+<script>
+  import ChartExample from '$lib/components/docs/examples/chart-example.svelte';
+</script>
+
+# Line
+
+Show how values change across an ordered axis, usually time.
+
+<ChartExample name="line" title="Line chart" />
+
+## Curve
+
+Smooth the line through each sample with `curve="monotone"`.
+
+<ChartExample name="line/curve" title="Curve" />
+
+## Time axis
+
+Unix milliseconds in `timestamp` create a time axis.
+
+<ChartExample name="line/time" title="Time axis" />
+
+## Long-format data
+
+Set `seriesKey` when each row holds one series value.
+
+<ChartExample name="line/series-key" title="Long-format data" />
+
+## Live data
+
+`from` and `to` set the visible window. `animateWindow` slides it when both change.
+
+<ChartExample name="line/live" title="Live data" height={340} />
+
+## Step
+
+`curve="step"` holds each value until the next sample.
+
+<ChartExample name="line/step" title="Step" />
+
+## Dots
+
+`dots` marks every sample.
+
+<ChartExample name="line/dots" title="Dots" />
+
+## Zoom
+
+`brush` lets people drag across the plot to zoom. Double-click to reset.
+
+<ChartExample name="line/zoom" title="Zoom" />

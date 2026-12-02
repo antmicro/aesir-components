@@ -1,0 +1,20 @@
+<aesir-chart
+  type="radar"
+  label="Engagement score"
+  x="source"
+  y-min="0"
+  y-max="100"
+  radar-grid="none"
+  data='[
+    {"source":"Search","desktop":70,"mobile":58},
+    {"source":"Direct","desktop":91,"mobile":66},
+    {"source":"Social","desktop":56,"mobile":79},
+    {"source":"Email","desktop":86,"mobile":61},
+    {"source":"Referral","desktop":64,"mobile":72},
+    {"source":"Partners","desktop":78,"mobile":48}
+  ]'
+  series='[
+    {"key":"desktop","label":"Desktop"},
+    {"key":"mobile","label":"Mobile"}
+  ]'
+></aesir-chart>

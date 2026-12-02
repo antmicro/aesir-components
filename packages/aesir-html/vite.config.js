@@ -47,6 +47,7 @@ export default defineConfig({
     })
   ],
   build: {
+    license: { fileName: 'DEPENDENCY-NOTICES.md' },
     assetsInlineLimit: Number.MAX_SAFE_INTEGER,
     emptyOutDir: true,
     lib: {

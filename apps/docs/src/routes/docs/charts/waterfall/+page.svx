@@ -1,0 +1,16 @@
+---
+title: Waterfall
+group: Charts
+order: 9
+icon: chart-no-axes-gantt
+---
+
+<script>
+  import ChartExample from '$lib/components/docs/examples/chart-example.svelte';
+</script>
+
+# Waterfall
+
+Show how gains and losses add up to a running total. Use negative values for decreases.
+
+<ChartExample name="waterfall" title="Waterfall chart" />

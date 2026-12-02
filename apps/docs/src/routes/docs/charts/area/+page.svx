@@ -1,0 +1,28 @@
+---
+title: Area
+group: Charts
+order: 1
+icon: chart-area
+---
+
+<script>
+  import ChartExample from '$lib/components/docs/examples/chart-example.svelte';
+</script>
+
+# Area
+
+Show volume over time. Each series is filled with a vertical gradient.
+
+<ChartExample name="area" title="Area chart" />
+
+## Stacked
+
+The top edge shows the total.
+
+<ChartExample name="area/stacked" title="Stacked" />
+
+## 100% stacked
+
+Use `seriesLayout="stackExpand"` to compare shares.
+
+<ChartExample name="area/expand" title="100% stacked" />

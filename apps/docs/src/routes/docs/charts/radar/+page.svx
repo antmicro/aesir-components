@@ -1,0 +1,40 @@
+---
+title: Radar
+group: Charts
+order: 5
+icon: radar
+---
+
+<script>
+  import ChartExample from '$lib/components/docs/examples/chart-example.svelte';
+</script>
+
+# Radar
+
+Compare series across three or more dimensions on a shared scale.
+
+<ChartExample name="radar" title="Radar chart" height={360} />
+
+## Grid shape
+
+`radarGrid` changes the background grid.
+
+<ChartExample name="radar/polygon" title="Grid shape" height={360} />
+
+## Grid fill
+
+`radarFill` shades the rings of the grid.
+
+<ChartExample name="radar/fill" title="Grid fill" height={360} />
+
+## Dots
+
+`dots` marks every value.
+
+<ChartExample name="radar/dots" title="Dots" height={360} />
+
+## No grid
+
+`radarGrid="none"` hides the grid.
+
+<ChartExample name="radar/none" title="No grid" height={360} />

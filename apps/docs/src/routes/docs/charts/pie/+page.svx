@@ -1,0 +1,40 @@
+---
+title: Pie
+group: Charts
+order: 4
+icon: chart-pie
+---
+
+<script>
+  import ChartExample from '$lib/components/docs/examples/chart-example.svelte';
+</script>
+
+# Pie
+
+Show parts of a whole, with the total in the center. Values must be positive.
+
+<ChartExample name="pie" title="Pie chart" />
+
+## Formatted values
+
+`formatValue` formats the center total and tooltips.
+
+<ChartExample name="pie/total" title="Formatted values" />
+
+## Solid
+
+`solid` removes the center hole and total.
+
+<ChartExample name="pie/solid" title="Solid" />
+
+## Half donut
+
+`arcRange` sets the start and end angles.
+
+<ChartExample name="pie/half" title="Half donut" />
+
+## Custom colors
+
+`colors` replaces the default palette. Spread `chartColors` to add more.
+
+<ChartExample name="pie/colors" title="Custom colors" />

@@ -1,0 +1,18 @@
+<aesir-chart
+  id="revenue-chart"
+  type="pie"
+  label="Revenue by plan"
+  x="plan"
+  y="revenue"
+  data='[
+    {"plan":"Enterprise","revenue":7400},
+    {"plan":"Team","revenue":3150},
+    {"plan":"Starter","revenue":1850}
+  ]'
+></aesir-chart>
+
+<script type="module">
+  await customElements.whenDefined('aesir-chart');
+  const currency = new Intl.NumberFormat('en', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 });
+  document.querySelector('#revenue-chart').formatValue = (value) => currency.format(value);
+</script>
