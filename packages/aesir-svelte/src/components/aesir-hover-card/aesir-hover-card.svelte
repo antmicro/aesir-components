@@ -147,7 +147,7 @@
   })}
 </span>
 
-{#if visible}
+{#if visible && content}
   <div
     use:portal
     bind:this={card}
@@ -167,7 +167,7 @@
     }}
     onfocusout={blur}
   >
-    {@render content()}
+    {@render content?.()}
   </div>
 {/if}
 
