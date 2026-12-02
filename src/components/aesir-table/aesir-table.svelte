@@ -532,11 +532,11 @@
     .aesir-table-wrap[data-variant='minimal'] .aesir-table caption,
     .aesir-table-wrap[data-variant='minimal'] .aesir-table th,
     .aesir-table-wrap[data-variant='minimal'] .aesir-table td {
-      padding-inline: var(--ds-spacing-2);
+      padding-inline: var(--aesir-table-minimal-padding-inline, var(--ds-spacing-2));
     }
 
     .aesir-table-wrap[data-variant='minimal'] .aesir-table tbody th {
-      padding-right: var(--ds-spacing-6);
+      padding-right: var(--aesir-table-minimal-padding-inline, var(--ds-spacing-6));
     }
 
     .aesir-table-wrap[data-variant='minimal'] .aesir-table tbody tr:not(.aesir-table__section):hover:not([data-selected]),
