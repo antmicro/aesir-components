@@ -9,14 +9,20 @@
 
 <script>
   let { title, description, size = 'default' } = $props();
+  let hasIcon = $state(false);
+  let hasActions = $state(false);
 </script>
 
 <section data-size={size}>
-  <div class="icon"><slot name="icon"></slot></div>
+  <div class="icon" hidden={!hasIcon} onslotchange={(event) => (hasIcon = event.target.assignedElements().length > 0)}>
+    <slot name="icon"></slot>
+  </div>
   <div class="copy">
     {#if title}<h3>{title}</h3>{/if}{#if description}<p>{description}</p>{/if}<slot></slot>
   </div>
-  <div class="actions"><slot name="actions"></slot></div>
+  <div class="actions" hidden={!hasActions} onslotchange={(event) => (hasActions = event.target.assignedElements().length > 0)}>
+    <slot name="actions"></slot>
+  </div>
 </section>
 
 <style>
@@ -39,13 +45,11 @@
     width: var(--ds-spacing-10);
     height: var(--ds-spacing-10);
     place-items: center;
+    line-height: 0;
     border: var(--ds-spacing-px) solid var(--ds-border);
     border-radius: var(--ds-radius-lg);
     background: var(--ds-background-secondary);
     color: var(--ds-foreground-muted);
-  }
-  .icon:not(:has(*)) {
-    display: none;
   }
   .copy {
     display: grid;
@@ -69,7 +73,8 @@
     justify-content: center;
     gap: var(--ds-spacing-2);
   }
-  .actions:not(:has(*)) {
+  .icon[hidden],
+  .actions[hidden] {
     display: none;
   }
 </style>

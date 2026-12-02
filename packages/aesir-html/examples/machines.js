@@ -30,7 +30,7 @@ const recentEventList = $('#recent-machine-events');
 const eventList = $('#machine-event-list');
 const eventTemplate = $('#machine-event-row');
 const eventTypes = { boot: ['Boot', 'power'], shutdown: ['Shutdown', 'power'], reboot: ['Reboot', 'rotate-cw'] };
-const bootMetadata = { kernel: 'Linux 6.12', firmware: '1.14.2' };
+const bootMetadata = { firmware: '1.14.2' };
 const textElement = (tag, textContent) => Object.assign(document.createElement(tag), { textContent });
 
 function addMachineEvent({ type, timestamp, metadata, session_id }) {
@@ -40,13 +40,9 @@ function addMachineEvent({ type, timestamp, metadata, session_id }) {
   row.querySelector('.event-type').textContent = label;
   const time = row.querySelector('time');
   time.dateTime = new Date(timestamp).toISOString();
-  time.textContent = `${time.dateTime.slice(0, 19).replace('T', ' ')} UTC`;
-  const details = row.querySelector('dl');
-  const fields = Object.entries(metadata ?? {});
-  if (session_id) fields.unshift(['session_id', session_id]);
-  for (const [key, value] of fields) {
-    details.append(textElement('dt', key), textElement('dd', typeof value === 'string' ? value : JSON.stringify(value)));
-  }
+  time.textContent = time.dateTime.slice(0, 19).replace('T', ' ');
+  row.querySelector('.event-session').textContent = session_id ?? '—';
+  row.querySelector('.event-version').textContent = metadata?.version ?? metadata?.firmware ?? '—';
   eventList.prepend(row);
   recentEventList.prepend(row.cloneNode(true));
   if (recentEventList.children.length > 3) recentEventList.lastElementChild.remove();
@@ -135,21 +131,21 @@ function render() {
   const visible = schedules.filter((item) => archived(item) === showHistory);
   const now = Date.now();
   const upcoming = schedules.filter((item) => item.enabled !== false && item.status !== 'running' && item.at > now).sort((a, b) => a.at - b.at);
-  $('#overview-upcoming').hidden = !upcoming.length;
   const upcomingList = $('#overview-upcoming-list');
   upcomingList.replaceChildren();
   for (const schedule of upcoming) {
     const row = upcomingList.insertRow();
     row.append(scheduleActionCell(schedule), textElement('td', formatDate(schedule.at)));
   }
-  $('#scheduled-section').hidden = !schedules.length;
   $('#schedule-history').setAttribute('aria-pressed', String(showHistory));
   $('#schedule-active').setAttribute('aria-pressed', String(!showHistory));
   $('#schedule-history').setAttribute('variant', showHistory ? 'secondary' : 'outline');
   $('#schedule-active').setAttribute('variant', showHistory ? 'outline' : 'secondary');
   $('#schedule-table').hidden = !visible.length;
-  $('#schedule-empty').hidden = !!visible.length;
-  $('#schedule-empty').textContent = showHistory ? 'No past runs.' : 'No upcoming events.';
+  const empty = $('#schedule-empty');
+  empty.hidden = !!visible.length;
+  empty.setAttribute('empty-state-title', showHistory ? 'No past runs' : 'No upcoming events');
+  empty.querySelector('aesir-icon').setAttribute('name', showHistory ? 'rotate-ccw-clock' : 'calendar');
   list.replaceChildren();
   for (const schedule of visible.sort((a, b) => (showHistory ? (b.lastRun || b.at) - (a.lastRun || a.at) : a.at - b.at))) {
     const row = document.createElement('tr');
@@ -351,10 +347,7 @@ async function run(schedule, toastId) {
     record(`${labels[schedule.action]} completed (demo)`, online ? 'operational' : 'outage');
     schedule.status = 'success';
     const type = schedule.action === 'power-on' ? 'boot' : schedule.action;
-    const metadata = type === 'boot' ? { ...bootMetadata } : {};
-    metadata.source = schedule.id ? 'Scheduled' : 'Manual';
-    if (schedule.name) metadata.schedule = schedule.name;
-    addMachineEvent({ type, timestamp: Date.now(), metadata });
+    addMachineEvent({ type, timestamp: Date.now(), metadata: type === 'boot' ? bootMetadata : undefined });
     window.Aesir.toast.update(toastId, {
       title: online ? 'Machine is online' : 'Machine shut down',
       description: schedule.action === 'reboot' ? 'render-01 restarted successfully.' : online ? 'render-01 powered on successfully.' : 'render-01 is now offline.',
@@ -387,7 +380,9 @@ for (const schedule of schedules) if (schedule.status === 'running') schedule.st
 if (missed.length) window.Aesir.toast({ title: 'Missed schedules', description: `${missed.length} past occurrence(s) skipped. No actions were replayed.` });
 
 $('#timezone').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
-$('#schedule-new').addEventListener('click', () => openScheduler());
+for (const button of document.querySelectorAll('[data-schedule-new]')) {
+  button.addEventListener('click', () => openScheduler());
+}
 $('#schedule-history').addEventListener('click', () => {
   showHistory = true;
   render();
@@ -467,28 +462,28 @@ $('#copy-ssh').addEventListener('click', async () => {
 });
 $('#webssh').addEventListener('click', () => window.Aesir.toast({ title: 'WebSSH demo', description: 'Use Copy SSH command to try the example connection control.' }));
 const demoEvents = [
-  [326, 'boot', bootMetadata],
-  [310, 'reboot', { source: 'Scheduled', schedule: 'Firmware update' }],
-  [298, 'shutdown', { source: 'Manual' }],
-  [287, 'boot', bootMetadata],
-  [264, 'shutdown', { source: 'Scheduled', schedule: 'End of test window' }],
-  [251, 'boot', bootMetadata],
-  [235, 'reboot', { source: 'Manual' }],
-  [212, 'shutdown', { source: 'Scheduled' }],
-  [199, 'boot', bootMetadata],
-  [181, 'reboot', { source: 'Scheduled', schedule: 'Kernel update' }],
-  [169, 'shutdown', { source: 'Manual' }],
-  [149, 'boot', bootMetadata],
-  [128, 'reboot', { source: 'Manual' }],
-  [113, 'shutdown', { source: 'Scheduled', schedule: 'Overnight maintenance' }],
-  [96, 'boot', bootMetadata],
-  [78, 'reboot', { source: 'Manual' }],
-  [64, 'shutdown', { source: 'Scheduled' }],
-  [62, 'boot', bootMetadata, 'demo-session-02']
+  [326, 'boot'],
+  [310, 'reboot'],
+  [298, 'shutdown'],
+  [287, 'boot'],
+  [264, 'shutdown'],
+  [251, 'boot'],
+  [235, 'reboot'],
+  [212, 'shutdown'],
+  [199, 'boot'],
+  [181, 'reboot'],
+  [169, 'shutdown'],
+  [149, 'boot'],
+  [128, 'reboot'],
+  [113, 'shutdown'],
+  [96, 'boot'],
+  [78, 'reboot'],
+  [64, 'shutdown'],
+  [62, 'boot', 'demo-session-02']
 ];
 const eventFixtureTime = Date.now();
-for (const [hoursAgo, type, metadata, session_id] of demoEvents) {
-  addMachineEvent({ type, timestamp: eventFixtureTime - hoursAgo * 3600000, metadata, session_id });
+for (const [hoursAgo, type, session_id] of demoEvents) {
+  addMachineEvent({ type, timestamp: eventFixtureTime - hoursAgo * 3600000, metadata: type === 'boot' ? bootMetadata : undefined, session_id });
 }
 $('#machine-status').items = statusEvents;
 render();

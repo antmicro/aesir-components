@@ -52,6 +52,27 @@ describe('HTML presentational component contracts', () => {
     expect(ticks.every((value) => value >= 23 && value <= 91)).toBe(true);
   });
 
+  test('empty state reserves space only for populated icon and action slots', async () => {
+    await mount('<aesir-empty-state empty-state-title="No results"></aesir-empty-state>');
+    const empty = document.querySelector('aesir-empty-state');
+    const section = empty.shadowRoot.querySelector('section');
+    const title = section.querySelector('h3');
+    const bottomInset = () => section.getBoundingClientRect().bottom - title.getBoundingClientRect().bottom;
+    const padding = Number.parseFloat(getComputedStyle(section).paddingBottom);
+
+    expect(getComputedStyle(section.querySelector('.icon')).display).toBe('none');
+    await expect.poll(bottomInset).toBeCloseTo(padding);
+
+    const action = document.createElement('button');
+    action.slot = 'actions';
+    action.textContent = 'Try again';
+    empty.append(action);
+    await expect.element(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+
+    action.remove();
+    await expect.poll(bottomInset).toBeCloseTo(padding);
+  });
+
   test('alert exposes the appropriate live-region role and optional action slot', async () => {
     await mount(
       `<aesir-alert alert-title="Saved" description="Your changes are live" has-action>

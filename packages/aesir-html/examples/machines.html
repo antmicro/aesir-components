@@ -37,7 +37,6 @@
               <aesir-button id="webssh" variant="outline"><aesir-icon name="terminal" size="16"></aesir-icon>WebSSH</aesir-button>
               <aesir-button id="reboot" variant="outline"><aesir-icon name="rotate-cw" size="16"></aesir-icon>Reboot</aesir-button>
               <aesir-button id="shutdown" variant="outline"><aesir-icon name="power" size="16"></aesir-icon>Shutdown</aesir-button>
-              <aesir-button id="schedule-new" variant="outline"><aesir-icon name="calendar" size="16"></aesir-icon>Schedule event</aesir-button>
             </div>
           </header>
 
@@ -61,14 +60,27 @@
                 </aesir-button>
               </header>
               <div class="machine-panel">
-                <ol id="recent-machine-events" class="event-list" role="list"></ol>
-                <p class="summary event-empty">No machine events recorded.</p>
+                <table class="machine-table event-table" aria-labelledby="recent-events-heading">
+                  <thead>
+                    <tr>
+                      <th scope="col">Time (UTC)</th>
+                      <th scope="col">Event</th>
+                      <th scope="col">Session ID</th>
+                      <th scope="col">Version</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recent-machine-events"></tbody>
+                </table>
+                <p class="summary table-empty">No machine events recorded.</p>
               </div>
             </section>
-            <section id="overview-upcoming" class="machine-section" aria-labelledby="overview-upcoming-heading" hidden>
-              <h3 class="machine-section-header" id="overview-upcoming-heading">Upcoming events</h3>
+            <section id="overview-upcoming" class="machine-section" aria-labelledby="overview-upcoming-heading">
+              <header class="machine-section-header">
+                <h3 id="overview-upcoming-heading">Upcoming events</h3>
+                <aesir-button id="schedule-new" data-schedule-new variant="outline"><aesir-icon name="calendar" size="16"></aesir-icon>Schedule event</aesir-button>
+              </header>
               <div class="machine-panel">
-                <table class="schedule-table upcoming-schedule-table" aria-labelledby="overview-upcoming-heading">
+                <table class="machine-table schedule-table upcoming-schedule-table" aria-labelledby="overview-upcoming-heading">
                   <thead>
                     <tr>
                       <th scope="col">Action</th>
@@ -77,6 +89,9 @@
                   </thead>
                   <tbody id="overview-upcoming-list"></tbody>
                 </table>
+                <aesir-empty-state class="table-empty" size="sm" empty-state-title="No upcoming events">
+                  <aesir-icon slot="icon" name="calendar" aria-hidden="true"></aesir-icon>
+                </aesir-empty-state>
               </div>
             </section>
             <section class="machine-section" aria-labelledby="machine-details-heading">
@@ -118,17 +133,22 @@
           </div>
 
           <section id="machine-events" role="tabpanel" aria-label="Events" tabindex="0" hidden>
-            <section id="scheduled-section" class="machine-section" aria-labelledby="schedule-heading" hidden>
+            <section id="scheduled-section" class="machine-section" aria-labelledby="schedule-heading">
               <header class="machine-section-header">
                 <h3 id="schedule-heading">Scheduled events</h3>
-                <aesir-button-group aria-label="Scheduled events view" class="schedule-views">
-                  <aesir-button id="schedule-active" variant="outline" aria-pressed="true"><aesir-icon name="clock" size="16"></aesir-icon>Upcoming</aesir-button>
-                  <aesir-button id="schedule-history" variant="outline" aria-pressed="false"><aesir-icon name="rotate-ccw-clock" size="16"></aesir-icon>Past runs</aesir-button>
-                </aesir-button-group>
+                <div class="schedule-header-actions">
+                  <aesir-button-group aria-label="Scheduled events view" class="schedule-views">
+                    <aesir-button id="schedule-active" variant="outline" aria-pressed="true"><aesir-icon name="clock" size="16"></aesir-icon>Upcoming</aesir-button>
+                    <aesir-button id="schedule-history" variant="outline" aria-pressed="false"><aesir-icon name="rotate-ccw-clock" size="16"></aesir-icon>Past runs</aesir-button>
+                  </aesir-button-group>
+                  <aesir-button data-schedule-new variant="outline"><aesir-icon name="calendar" size="16"></aesir-icon>Schedule event</aesir-button>
+                </div>
               </header>
               <div class="machine-panel">
-                <p id="schedule-empty" class="summary" hidden>No upcoming events.</p>
-                <table id="schedule-table" class="schedule-table" aria-labelledby="schedule-heading">
+                <aesir-empty-state id="schedule-empty" size="sm" empty-state-title="No upcoming events" hidden>
+                  <aesir-icon slot="icon" name="calendar" aria-hidden="true"></aesir-icon>
+                </aesir-empty-state>
+                <table id="schedule-table" class="machine-table schedule-table" aria-labelledby="schedule-heading">
                   <colgroup>
                     <col style="width: 24%" />
                     <col style="width: 14%" />
@@ -153,9 +173,19 @@
             </section>
             <section id="machine-events-section" class="machine-section" aria-labelledby="machine-events-heading">
               <h3 class="machine-section-header" id="machine-events-heading">Event history</h3>
-              <div class="machine-panel">
-                <ol id="machine-event-list" class="event-list" role="list"></ol>
-                <p class="summary event-empty">No machine events recorded.</p>
+              <div class="machine-panel event-history-panel">
+                <table class="machine-table event-table" aria-labelledby="machine-events-heading">
+                  <thead>
+                    <tr>
+                      <th scope="col">Time (UTC)</th>
+                      <th scope="col">Event</th>
+                      <th scope="col">Session ID</th>
+                      <th scope="col">Version</th>
+                    </tr>
+                  </thead>
+                  <tbody id="machine-event-list"></tbody>
+                </table>
+                <p class="summary table-empty">No machine events recorded.</p>
               </div>
             </section>
           </section>
@@ -232,17 +262,17 @@
     </div>
 
     <template id="machine-event-row">
-      <li>
-        <aesir-collapsible>
-          <span slot="trigger" class="event-summary">
-            <time></time>
-            <aesir-icon class="event-icon" size="16"></aesir-icon>
+      <tr class="event-row">
+        <td><time></time></td>
+        <td>
+          <span class="event-name">
+            <aesir-icon class="event-icon" size="16" aria-hidden="true"></aesir-icon>
             <span class="event-type"></span>
           </span>
-          <dl class="event-metadata"></dl>
-          <p class="summary event-metadata-empty">No metadata recorded.</p>
-        </aesir-collapsible>
-      </li>
+        </td>
+        <td class="event-session"></td>
+        <td class="event-version"></td>
+      </tr>
     </template>
 
     <aesir-dialog id="schedule-dialog" dialog-title="Schedule event" has-footer style="--aesir-overlay-z-popover: calc(var(--aesir-overlay-z-dialog, 70) + 1)">
@@ -321,6 +351,7 @@
         min-width: 0;
       }
       .machine-panel {
+        --machine-table-padding-inline: var(--ds-spacing-4);
         min-width: 0;
         background: var(--ds-background-secondary);
         border: var(--ds-spacing-px) solid var(--ds-border);
@@ -347,10 +378,17 @@
         font-weight: var(--ds-font-weight-medium);
       }
       aesir-table.machine-panel {
+        --aesir-table-minimal-padding-inline: var(--machine-table-padding-inline);
         overflow: clip;
       }
       .machine-status-panel {
         padding: var(--ds-spacing-4);
+      }
+      .schedule-header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--ds-spacing-2);
       }
       .schedule-views {
         flex-shrink: 0;
@@ -361,29 +399,29 @@
       .schedule-views aesir-button:last-child {
         border-radius: 0 var(--ds-radius-md) var(--ds-radius-md) 0;
       }
-      #schedule-empty {
+      .machine-panel > p.table-empty {
         margin: 0;
         padding: var(--ds-spacing-3) var(--ds-spacing-4);
       }
-      .schedule-table {
+      .machine-table {
         width: 100%;
         table-layout: fixed;
         border-collapse: collapse;
         font-size: var(--ds-font-size-xs);
       }
-      .schedule-table th,
-      .schedule-table td {
+      .machine-table :is(th, td) {
         overflow-wrap: normal;
-        padding: var(--ds-spacing-2) var(--ds-spacing-4);
+        padding: var(--ds-spacing-2) var(--machine-table-padding-inline);
         text-align: left;
         border-top: var(--ds-spacing-px) solid var(--ds-border);
       }
-      .schedule-table th,
-      .schedule-table td:not(:first-child) {
+      .machine-table th,
+      .schedule-table td:not(:first-child),
+      .event-table td:not(:nth-child(2)) {
         color: var(--ds-foreground-muted);
         font-weight: var(--ds-font-weight-regular);
       }
-      .schedule-table th {
+      .machine-table th {
         padding-block: var(--ds-spacing-2);
         border-top: 0;
         white-space: nowrap;
@@ -436,8 +474,9 @@
         }
       }
       #scheduled-section.is-narrow {
-        .schedule-views {
-          margin-left: auto;
+        .schedule-header-actions {
+          margin-inline-start: auto;
+          justify-content: flex-end;
         }
       }
       .schedule-row {
@@ -447,7 +486,7 @@
       .schedule-row:has(aesir-dropdown[open]) {
         z-index: 1;
       }
-      .schedule-row__info > aesir-icon {
+      :is(.schedule-row__info, .event-name) > aesir-icon {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -455,13 +494,15 @@
         color: var(--ds-foreground-muted);
         flex-shrink: 0;
       }
-      .schedule-row__info {
+      :is(.schedule-row__info, .event-name) {
         display: flex;
         align-items: center;
         gap: var(--ds-spacing-3);
         min-width: 0;
-        font-size: var(--ds-font-size-sm);
         font-weight: var(--ds-font-weight-regular);
+      }
+      .schedule-row__info {
+        font-size: var(--ds-font-size-sm);
       }
       .schedule-status {
         display: inline-flex;
@@ -577,81 +618,33 @@
         margin-inline: auto;
       }
 
-      .event-list {
-        --event-row-gap: var(--ds-spacing-3);
-        --event-time-width: var(--ds-spacing-48);
-        --event-time-offset: calc(var(--event-time-width) + var(--event-row-gap));
-        margin: 0;
-        padding: 0;
-        list-style: none;
+      .event-table th:nth-child(1) {
+        width: 32%;
       }
-      @media (width > 600px) {
-        #machine-event-list {
-          max-block-size: min(60dvh, var(--ds-sizing-lg));
-          overflow-y: auto;
-          border-radius: inherit;
-          scrollbar-color: var(--ds-border-hover) transparent;
-          scrollbar-width: thin;
+      .event-table th:nth-child(2) {
+        width: 24%;
+      }
+      .event-table th:nth-child(3) {
+        width: 25%;
+      }
+      .event-table td {
+        overflow-wrap: anywhere;
+      }
+      .event-history-panel,
+      #scheduled-section:has(#schedule-history[aria-pressed='true']) > .machine-panel {
+        max-block-size: min(60dvh, var(--ds-sizing-lg));
+        overflow-y: auto;
+        scrollbar-color: var(--ds-border-hover) transparent;
+        scrollbar-width: thin;
+
+        th {
+          position: sticky;
+          inset-block-start: 0;
+          background: var(--ds-background-secondary);
         }
       }
-      .event-list > li + li {
-        border-block-start: var(--ds-spacing-px) solid var(--ds-border);
-      }
-      .event-list aesir-collapsible::part(root) {
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-      }
-      .event-list aesir-collapsible::part(trigger) {
-        min-height: var(--ds-spacing-11);
-        padding-inline: var(--ds-spacing-4);
-      }
-      .event-list aesir-collapsible::part(trigger-content) {
-        flex: 1;
-      }
-      .event-list aesir-collapsible::part(body) {
-        padding-block-start: 0;
-        padding-inline: calc(var(--ds-spacing-8) + var(--event-row-gap) + var(--event-time-offset)) var(--ds-spacing-4);
-      }
-      .event-summary {
-        display: grid;
-        grid-template-columns: var(--event-time-width) var(--ds-spacing-4) minmax(0, 1fr);
-        align-items: center;
-        column-gap: var(--event-row-gap);
-      }
-      .event-icon {
-        display: grid;
-        place-items: center;
-        line-height: 0;
-      }
-      .event-summary :is(aesir-icon, time) {
-        color: var(--ds-foreground-muted);
-      }
-      .event-summary time {
-        font-family: var(--ds-font-family-mono);
-        font-size: var(--ds-font-size-xs);
-        font-weight: var(--ds-font-weight-regular);
-      }
-      .event-metadata {
-        display: grid;
-        grid-template-columns: fit-content(40%) minmax(0, 1fr);
-        gap: var(--ds-spacing-1) var(--ds-spacing-4);
-        margin: 0;
-        font-size: var(--ds-font-size-xs);
-      }
-      .event-metadata dt {
-        color: var(--ds-foreground-muted);
-      }
-      .event-metadata dd {
-        margin: 0;
-      }
-      .machine-panel > .event-empty {
-        margin: 0;
-        padding: var(--ds-spacing-3) var(--ds-spacing-4);
-      }
-      :is(.event-list, .event-metadata):empty,
-      .event-list:not(:empty) + .event-empty,
-      .event-metadata:not(:empty) + .event-metadata-empty {
+      :is(.event-table, .upcoming-schedule-table):has(tbody:empty),
+      :is(.event-table, .upcoming-schedule-table):has(tbody:not(:empty)) + .table-empty {
         display: none;
       }
 
@@ -1034,16 +1027,19 @@
           grid-template-columns: 1fr;
         }
 
-        .event-list {
-          --event-row-gap: var(--ds-spacing-2);
-          --event-time-offset: 0px;
+        .machine-panel:has(> .event-table),
+        aesir-table.machine-panel {
+          --machine-table-padding-inline: var(--ds-spacing-1);
         }
-        .event-summary {
-          grid-template-columns: var(--ds-spacing-4) minmax(0, 1fr);
+
+        .event-table th {
+          white-space: normal;
         }
-        .event-summary time {
-          grid-column: 1 / -1;
+
+        .event-name > aesir-icon {
+          display: none;
         }
+
         .actions {
           width: 100%;
         }
