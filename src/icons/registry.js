@@ -18,6 +18,12 @@ import Calendar from '@lucide/svelte/icons/calendar';
 import CalendarRange from '@lucide/svelte/icons/calendar-range';
 import ChartNoAxesColumnIncreasing from '@lucide/svelte/icons/chart-no-axes-column-increasing';
 import ChartNoAxesCombined from '@lucide/svelte/icons/chart-no-axes-combined';
+import ChartArea from '@lucide/svelte/icons/chart-area';
+import ChartColumn from '@lucide/svelte/icons/chart-column';
+import ChartLine from '@lucide/svelte/icons/chart-line';
+import ChartNoAxesGantt from '@lucide/svelte/icons/chart-no-axes-gantt';
+import ChartPie from '@lucide/svelte/icons/chart-pie';
+import ChartScatter from '@lucide/svelte/icons/chart-scatter';
 import Check from '@lucide/svelte/icons/check';
 import ChevronDown from '@lucide/svelte/icons/chevron-down';
 import ChevronLeft from '@lucide/svelte/icons/chevron-left';
@@ -39,6 +45,7 @@ import Copy from '@lucide/svelte/icons/copy';
 import CreditCard from '@lucide/svelte/icons/credit-card';
 import Database from '@lucide/svelte/icons/database';
 import Download from '@lucide/svelte/icons/download';
+import Donut from '@lucide/svelte/icons/donut';
 import Edit from '@lucide/svelte/icons/edit';
 import Ellipsis from '@lucide/svelte/icons/ellipsis';
 import Eye from '@lucide/svelte/icons/eye';
@@ -93,6 +100,7 @@ import PanelTopOpen from '@lucide/svelte/icons/panel-top-open';
 import Plus from '@lucide/svelte/icons/plus';
 import Power from '@lucide/svelte/icons/power';
 import RectangleHorizontal from '@lucide/svelte/icons/rectangle-horizontal';
+import Radar from '@lucide/svelte/icons/radar';
 import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 import Rocket from '@lucide/svelte/icons/rocket';
 import RotateCw from '@lucide/svelte/icons/rotate-cw';
@@ -166,6 +174,12 @@ const coreIcons = {
   CalendarRange,
   ChartNoAxesColumnIncreasing,
   ChartNoAxesCombined,
+  ChartArea,
+  ChartColumn,
+  ChartLine,
+  ChartNoAxesGantt,
+  ChartPie,
+  ChartScatter,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -187,6 +201,7 @@ const coreIcons = {
   CreditCard,
   Database,
   Download,
+  Donut,
   Edit,
   Ellipsis,
   MoreHorizontal: Ellipsis,
@@ -241,6 +256,7 @@ const coreIcons = {
   Plus,
   Power,
   RectangleHorizontal,
+  Radar,
   RefreshCw,
   Rocket,
   RotateCw,

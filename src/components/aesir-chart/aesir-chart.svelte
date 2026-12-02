@@ -1,0 +1,727 @@
+<script lang="ts" module>
+  import { curveLinearClosed, curveMonotoneX, curveStep, type CurveFactory } from 'd3-shape';
+
+  /** Default series colors. Spread them into `colors` to add more. */
+  export const chartColors: readonly string[] = ['blue', 'purple', 'teal', 'orange', 'pink', 'lime', 'cyan', 'yellow'].map((hue) => 'var(--ds-emphasis-' + hue + ')');
+
+  // A step curve whose first and last steps reach the edges of their categories, so each value spans its whole band.
+  const curveStepBands: CurveFactory = (context) => {
+    const step = curveStep(context);
+    let points: [number, number][] = [];
+    return {
+      areaStart: () => step.areaStart(),
+      areaEnd: () => step.areaEnd(),
+      lineStart: () => (points = []),
+      point: (x, y) => void points.push([x, y]),
+      lineEnd() {
+        const half = points.length > 1 ? (points[1][0] - points[0][0]) / 2 : 0;
+        const [first, last] = [points[0], points.at(-1)];
+        step.lineStart();
+        if (first && last) for (const [x, y] of [[first[0] - half, first[1]], ...points, [last[0] + half, last[1]]]) step.point(x, y);
+        step.lineEnd();
+      }
+    };
+  };
+</script>
+
+<script lang="ts">
+  import { SvelteSet } from 'svelte/reactivity';
+  import { cubicOut } from 'svelte/easing';
+  import { prefersReducedMotion, Tween } from 'svelte/motion';
+  import { ArcChart, AreaChart, Axis, Bar, BarChart, ChartClipPath, Labels, LineChart, PieChart, Points, RectClipPath, ScatterChart, Tooltip } from 'layerchart/svg';
+  import { autoScale } from 'layerchart';
+  import type { ChartAccessor, ChartProps, ChartSample } from './types.js';
+
+  let {
+    type = 'line',
+    data = [],
+    series = [],
+    x: xProp,
+    y: yProp,
+    seriesKey,
+    title,
+    description,
+    label = title ?? 'Chart',
+    axisLabel,
+    unit = '',
+    from,
+    to,
+    animateWindow = false,
+    curve,
+    dots = false,
+    labels = false,
+    brush = false,
+    zoom = false,
+    solid = false,
+    radarGrid = 'circle',
+    radarFill = false,
+    arcRange,
+    orientation = 'vertical',
+    seriesLayout = 'group',
+    radiusKey,
+    radiusRange,
+    yMin,
+    yMax,
+    scale = 1,
+    formatValue,
+    colors,
+    class: className,
+    ...rest
+  }: ChartProps = $props();
+
+  type Point = {
+    x: Date | string | number;
+    value: number;
+    values: Record<string, number>;
+    category: string;
+    key: string;
+    color: string;
+    start: number;
+    end: number;
+    seriesKey?: string;
+    radius?: number;
+  };
+  type Band = ReturnType<typeof autoScale> & { paddingOuter(padding: number): Band };
+  const types = ['line', 'area', 'scatter', 'sparkline', 'bar', 'pie', 'arc', 'radar', 'waterfall'];
+  // Emphasis tokens stay distinct from the theme accent, which a user can set to any hue.
+  const gain = 'var(--ds-emphasis-green)';
+  const loss = 'var(--ds-emphasis-red)';
+  const colorAt = (index: number) => palette[index % palette.length];
+  const signColor = (value: number) => (value < 0 ? loss : gain);
+  const clock = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } as const;
+  const time = new Intl.DateTimeFormat('en', clock);
+  const day = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' });
+  const dateTime = new Intl.DateTimeFormat('en-GB', { ...clock, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const formatTick = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format;
+  const formatNumber = new Intl.NumberFormat('en', { maximumFractionDigits: 1 }).format;
+  const formatPlain = new Intl.NumberFormat('en', { maximumFractionDigits: 2, useGrouping: false }).format;
+  const tickLabelProps = { fill: 'var(--ds-foreground-muted)', fontSize: 11 };
+  // No tick lines; tickLength only sets the gap between the labels and the plot.
+  const tick = { tickLabelProps, tickMarks: false, tickLength: 12, tickOcclusion: { padding: 8 } };
+  const axisBottom = 30;
+  const windowAxisGutter = 18;
+  // Shared hover styles: a dashed rule and dots ringed in the page background, so they read in both themes.
+  const hoverRule = { stroke: 'var(--ds-border-hover)', dashArray: '3 3' };
+  const hoverPoints = { stroke: 'var(--ds-background)', strokeWidth: 2 };
+  const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+  const timestamp = (value: unknown): value is number => finite(value) && Math.abs(value) <= 8.64e15;
+  const word = (value: unknown): value is string => typeof value === 'string' && !!value.trim();
+  const palette = $derived(Array.isArray(colors) && colors.some(word) ? colors.filter(word) : chartColors);
+  const validDate = (value: unknown): value is Date => value instanceof Date && !Number.isNaN(+value);
+  const accessorOr = <T,>(value: ChartAccessor<T> | undefined, fallback?: string): ChartAccessor<T> | undefined => (typeof value === 'function' || word(value) ? value : fallback);
+  const read = (sample: ChartSample, accessor: ChartAccessor<unknown> | undefined): unknown =>
+    typeof accessor === 'function' ? accessor(sample) : accessor === undefined ? undefined : sample[accessor];
+  const xKindOf = (value: Point['x']) => (value instanceof Date ? 'time' : typeof value === 'number' ? 'number' : 'category');
+  const divisor = $derived(finite(scale) && scale > 0 ? scale : 1);
+  const format = $derived(typeof formatValue === 'function' ? formatValue : (value: number) => formatNumber(value / divisor) + (unit === '%' || !unit ? unit : ' ' + unit));
+  const kind = $derived(types.includes(type) ? type : 'line');
+  const Renderer = $derived(kind === 'area' ? AreaChart : LineChart);
+  const timeline = $derived(kind === 'line' || kind === 'area' || kind === 'sparkline');
+  const compact = $derived(kind === 'sparkline');
+  const xAccessor = $derived(accessorOr(xProp, kind === 'scatter' ? 'x' : timeline ? 'timestamp' : 'label'));
+  const yAccessor = $derived(accessorOr(yProp, kind === 'scatter' ? 'y' : 'value'));
+  const groupAccessor = $derived(accessorOr(seriesKey));
+  // Long-format data: one row per x and series, split into series by seriesKey.
+  // Kinds that draw one mark per series; pie and arc use series entries to style their categories instead.
+  const seriesKind = $derived(timeline || kind === 'bar' || kind === 'radar' || kind === 'scatter');
+  const grouped = $derived(groupAccessor !== undefined && seriesKind);
+  const groupOf = (sample: ChartSample) => {
+    const value = read(sample, groupAccessor ?? 'series');
+    return word(value) ? value : finite(value) ? String(value) : undefined;
+  };
+  const xOf = (sample: ChartSample): Point['x'] | undefined => {
+    const raw = read(sample, xAccessor);
+    if (kind === 'scatter') return finite(raw) ? raw : undefined;
+    if (!timeline) return word(raw) ? raw : finite(raw) ? String(raw) : undefined;
+    if (validDate(raw)) return raw;
+    // Numbers in the default timestamp field are Unix milliseconds; any other numeric field is a linear axis.
+    if (finite(raw)) return xAccessor !== 'timestamp' ? raw : timestamp(raw) ? new Date(raw) : undefined;
+    return word(raw) ? raw : undefined;
+  };
+  const horizontal = $derived(kind === 'bar' && orientation === 'horizontal');
+  const radiusField = $derived(kind === 'scatter' && word(radiusKey) ? radiusKey : undefined);
+  const declared = $derived.by(() => {
+    const seen: Record<string, true | undefined> = Object.create(null);
+    return (Array.isArray(series) ? series : []).filter((item) => {
+      if (!word(item?.key) || !word(item.label) || seen[item.key]) return false;
+      seen[item.key] = true;
+      return true;
+    });
+  });
+  const declaredByKey = $derived(new Map(declared.map((item) => [item.key, item])));
+  const traces = $derived.by(() => {
+    const valid = seriesKind ? declared : [];
+    if (grouped) {
+      // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Scratch collection inside a derived computation.
+      const found = new Set<string>();
+      for (const sample of Array.isArray(data) ? data : []) {
+        const group = sample && typeof sample === 'object' ? groupOf(sample) : undefined;
+        if (group !== undefined) found.add(group);
+      }
+      const keys = [...valid.map(({ key }) => key).filter((key) => found.has(key)), ...[...found].filter((key) => !declaredByKey.has(key))];
+      return keys.map((key, index) => {
+        const item = declaredByKey.get(key);
+        return { key, label: item?.label ?? key, color: word(item?.color) ? item.color : colorAt(index) };
+      });
+    }
+    return valid.length ? valid.map((item, index) => ({ ...item, color: word(item.color) ? item.color : colorAt(index) })) : [{ key: 'value', label, color: colorAt(0) }];
+  });
+  // Wide-format data: each series reads its own field of every sample.
+  const wide = $derived(!grouped && seriesKind && kind !== 'scatter' && declared.length > 0);
+  const traceByKey = $derived(new Map(traces.map((trace) => [trace.key, trace])));
+  const pair = (value: unknown, valid: (low: number, high: number) => boolean, fallback: [number, number]): [number, number] =>
+    Array.isArray(value) && value.length === 2 && value.every(finite) && valid(value[0], value[1]) ? [value[0], value[1]] : fallback;
+  const angles = $derived(pair(arcRange, (start, end) => start !== end && Math.abs(end - start) <= 360, [0, 360]));
+  const radii = $derived(pair(radiusRange, (low, high) => low >= 0 && high > low, [3, 14]));
+
+  const points = $derived.by(() => {
+    const result: Point[] = [];
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Scratch collection inside a derived computation.
+    const merged = new Map<string | number, Point>();
+    let axis: string | undefined;
+    for (const sample of Array.isArray(data) ? data : []) {
+      if (!sample || typeof sample !== 'object') continue;
+      const x = xOf(sample);
+      if (x === undefined || (axis ??= xKindOf(x)) !== xKindOf(x)) continue;
+      const category = typeof x === 'string' ? x : word(sample.label) ? sample.label : String(x);
+      const point = (values: Record<string, number>, value: number): Point => ({ x, values, value, category, key: '', color: '', start: 0, end: 0 });
+      if (grouped && kind !== 'scatter') {
+        const group = groupOf(sample);
+        const value = read(sample, yAccessor);
+        if (group === undefined || !traceByKey.has(group) || !finite(value)) continue;
+        const id = typeof x === 'string' ? x : +x;
+        let row = merged.get(id);
+        if (!row) {
+          row = point(Object.create(null), value);
+          merged.set(id, row);
+          result.push(row);
+        }
+        // Repeated x and series pairs are summed, so finer-grained rows aggregate into one value.
+        row.values[group] = (row.values[group] ?? 0) + value;
+        continue;
+      }
+      const values: Record<string, number> = Object.create(null);
+      if (wide) {
+        for (const { key } of traces) {
+          if (finite(sample[key])) values[key] = sample[key];
+        }
+      } else if (kind !== 'scatter') {
+        const value = read(sample, yAccessor);
+        if (finite(value)) values[traces[0].key] = value;
+      }
+      const value = kind === 'scatter' ? read(sample, yAccessor) : (values[traces[0].key] ?? Object.values(values)[0]);
+      if (!finite(value) || (kind === 'pie' && value <= 0)) continue;
+      const radius = radiusField ? sample[radiusField] : undefined;
+      const group = groupOf(sample);
+      result.push({
+        ...point(values, value),
+        ...(kind === 'scatter' && { seriesKey: group !== undefined && traceByKey.has(group) ? group : traces[0].key }),
+        ...(radiusField && { radius: Math.max(0, finite(radius) ? radius : 0) })
+      });
+    }
+    let total = 0;
+    result.forEach((point, index) => {
+      if (merged.size) point.value = point.values[traces[0].key] ?? Object.values(point.values)[0];
+      point.key = String(index);
+      const style = kind === 'pie' || kind === 'arc' ? declaredByKey.get(point.category) : undefined;
+      point.color = word(style?.color) ? style.color : colorAt(index);
+      if (style) point.category = style.label;
+      point.start = total;
+      total += point.value / divisor;
+      point.end = total;
+    });
+    return timeline && axis !== 'category' ? result.sort((a, b) => +a.x - +b.x) : result;
+  });
+
+  const first = $derived(points[0]);
+  const last = $derived(points.at(-1));
+  const xKind = $derived(first ? xKindOf(first.x) : 'time');
+  const timeCurve = $derived(curve === 'monotone' ? curveMonotoneX : curve === 'step' ? (xKind === 'category' ? curveStepBands : curveStep) : undefined);
+  const continuous = $derived(timeline && xKind !== 'category');
+  const bound = (value: unknown): value is number => (xKind === 'time' ? timestamp(value) : xKind === 'number' && finite(value));
+  const start = $derived(continuous ? (bound(from) ? from : Number(first?.x)) : 0);
+  const end = $derived(continuous ? (bound(to) && to > start ? to : Number(last?.x)) : 0);
+  const fixedWindow = $derived(continuous && end > start && (bound(from) || bound(to)));
+  const latest = $derived(fixedWindow ? points.filter(({ x }) => +x >= start && +x <= end).at(-1) : last);
+  const slideWindow = $derived(animateWindow && xKind === 'time' && fixedWindow && bound(from) && bound(to) && to > from);
+  const windowMotion = Tween.of(() => (slideWindow ? [start, end] : [0, 0]), {
+    duration: (previous) => (slideWindow && previous[1] > previous[0] && !prefersReducedMotion.current ? 240 : 0),
+    easing: cubicOut
+  });
+  const [visibleStart, visibleEnd] = $derived(slideWindow ? windowMotion.current : [start, end]);
+  const timeFormat = $derived(visibleEnd - visibleStart > 86_400_000 ? day.format : time.format);
+  const formatX = (value: Point['x']) => (value instanceof Date ? timeFormat(value) : typeof value === 'number' ? (Math.abs(value) >= 1e5 ? formatTick(value) : formatPlain(value)) : value);
+  // Whole-number axes such as years would otherwise get fractional ticks.
+  const integerTicks = $derived(
+    xKind === 'number' && points.every(({ x }) => Number.isInteger(x)) ? (axisScale: { ticks?(): unknown[] }) => (axisScale.ticks?.() ?? []).filter(Number.isInteger) : undefined
+  );
+  const caption = $derived(axisLabel ?? (title ? undefined : unit ? label + ' (' + unit + ')' : label));
+  const xDomain = $derived(continuous && visibleEnd > visibleStart ? [visibleStart, visibleEnd].map((value) => (xKind === 'time' ? new Date(value) : value)) : undefined);
+  const yDomain = $derived(finite(yMin) && finite(yMax) && yMax > yMin ? [yMin, yMax] : undefined);
+  const clipId = $props.id();
+  const timelineXPadding = $derived(!compact && continuous && !bound(from) && !bound(to) ? [12, 12] : undefined);
+  // Category lines run edge to edge: a negative outer padding puts the first and last band centers on the plot edges. Steps keep whole bands.
+  const categoryScale = $derived(timeline && xKind === 'category' && curve !== 'step' && points.length > 1 ? (autoScale(['']) as Band).paddingOuter(-0.5) : undefined);
+  const timelineYPadding = $derived(
+    timeline && !compact && !yDomain
+      ? [points.some(({ values }) => Object.values(values).some((value) => value < 0)) ? 12 : 0, points.some(({ values }) => Object.values(values).some((value) => value > 0)) ? 12 : 0]
+      : undefined
+  );
+  const stacked = $derived((kind === 'bar' || kind === 'area') && (seriesLayout === 'stack' || seriesLayout === 'stackExpand') && traces.length > 1);
+  const expanded = $derived(stacked && seriesLayout === 'stackExpand');
+  // stackDiverging stacks negative values below zero instead of end to end with the positive ones.
+  const layout = $derived(stacked ? (expanded ? 'stackExpand' : 'stackDiverging') : kind === 'bar' ? 'group' : 'overlap');
+  const valueDomain = $derived(expanded ? undefined : yDomain);
+  const formatValueTick = $derived(expanded ? (value: number) => Math.round(value * 100) + '%' : (value: number) => formatTick(value) + (unit === '%' ? '%' : ''));
+  const valueAxis = $derived({ format: formatValueTick, ticks: 4, ...tick });
+  const plotClip = $derived(fixedWindow || (timeline && yDomain && !expanded) ? 'url(#' + clipId + ')' : undefined);
+  // Missing values are null so lines show a gap; stacks treat them as zero.
+  const hidden = new SvelteSet<string>();
+  const toggleable = $derived(seriesKind && traces.length > 1);
+  const names = $derived(
+    traces.map(({ key, label, color }) => ({
+      key,
+      label,
+      color,
+      value: (point: Point) => (finite(point.values[key]) ? point.values[key] / divisor : stacked ? 0 : null)
+    }))
+  );
+  // Hidden series are left out instead of using LayerChart's selection, which doesn't re-sync once all are shown again.
+  const shown = $derived(names.filter(({ key }) => !hidden.has(key)));
+  // Single-series bars turn red below zero, like waterfall decreases.
+  const signed = $derived(kind === 'bar' && traces.length === 1 && points.some(({ value }) => value < 0));
+  const showDots = $derived((dots && (timeline || kind === 'radar')) || (timeline && points.length === 1));
+  const showLabels = $derived(labels && (kind === 'bar' || kind === 'line' || kind === 'area'));
+  function toggle(key: string) {
+    if (hidden.has(key)) hidden.delete(key);
+    else if (shown.length > 1) hidden.add(key);
+  }
+  const scatterSeries = $derived(kind === 'scatter' ? traces.map((trace) => ({ ...trace, data: points.filter((point) => point.seriesKey === trace.key) })) : []);
+  const y = $derived(kind === 'waterfall' ? ['start', 'end'] : shown.length === 1 ? shown[0].value : shown.map((item) => item.value));
+  const axes = $derived({
+    data: points,
+    x: 'x',
+    y,
+    xDomain,
+    yDomain: valueDomain,
+    ...(valueDomain && { yNice: false }),
+    padding: compact ? 8 : { top: 8, right: slideWindow ? windowAxisGutter : categoryScale ? 16 : 0, bottom: axisBottom, left: unit === '%' ? 45 : 38 },
+    axis: !compact,
+    rule: false,
+    grid: !compact && { x: false, y: true, stroke: 'var(--ds-border)' },
+    aboveMarks: showDots || showLabels ? overlay : undefined,
+    tooltip
+  });
+  const axisProps = $derived({ xAxis: { ...tick, format: formatX }, yAxis: valueAxis });
+  const legend = $derived.by(() => {
+    if (kind === 'pie' || (kind === 'arc' && points.length > 1)) return points.map(({ key, category, color }) => ({ key, label: category, color }));
+    if (kind !== 'waterfall') return traces.length > 1 ? traces : [];
+    return [
+      { key: 'gain', label: 'Increase', color: gain, shown: points.some(({ value }) => value >= 0) },
+      { key: 'loss', label: 'Decrease', color: loss, shown: points.some(({ value }) => value < 0) }
+    ].filter(({ shown }) => shown);
+  });
+  const min = $derived(yDomain?.[0] ?? 0);
+  // Arcs default to a 0–100 scale and grow to fit larger values instead of clamping them.
+  const max = $derived(yDomain?.[1] ?? Math.max(100, ...points.map(({ value }) => value / divisor)));
+  const ratio = (value: number) => Math.max(0, Math.min(1, (value / divisor - min) / (max - min)));
+  const arcSeries = $derived(
+    kind === 'arc'
+      ? points.map((point, index) => {
+          const step = Math.min(0.22, 0.58 / points.length);
+          const outerRadius = 1 - index * step;
+          return { key: point.key, label: point.category, color: point.color, data: [point], props: { outerRadius, innerRadius: 1 - (step * 0.55) / outerRadius } };
+        })
+      : []
+  );
+  const name = $derived.by(() => {
+    if (timeline && traces.length === 1)
+      return label + (xKind === 'time' ? ' over time. ' : '. ') + caption + '. ' + (latest ? 'Latest value ' + format(latest.value) + '.' : 'No samples in this range.');
+    if (kind === 'arc' && points.length === 1) return label + ', ' + format(first?.value ?? 0);
+    if (kind === 'radar' && traces.length === 1) return label + '. ' + points.map((point) => point.category + ' ' + format(point.value)).join(', ') + '.';
+    return label + ', ' + kind + ' chart. ' + points.length + ' samples.';
+  });
+
+  function windowTicks(width: number) {
+    const span = end - start;
+    const step = span > 86_400_000 ? 86_400_000 : 60_000;
+    const interval = Math.max(1, Math.ceil(span / step / Math.max(1, width / 40))) * step;
+    // Keep the cadence fixed as the window moves, so existing tick labels keep their positions in time.
+    const bucket = (x: Point['x']) => Math.floor(+x / interval);
+    return points.filter(({ x }, index) => index === 0 || bucket(x) !== bucket(points[index - 1].x)).map(({ x }) => new Date(+x));
+  }
+</script>
+
+{#snippet windowAxes({ context }: { context: { width: number; height: number } })}
+  <Axis placement="left" {...valueAxis} />
+  <RectClipPath x={-windowAxisGutter} y={context.height} width={context.width + windowAxisGutter * 2} height={axisBottom}>
+    <Axis placement="bottom" ticks={windowTicks(context.width)} format={timeFormat} {...tick} />
+  </RectClipPath>
+{/snippet}
+
+{#snippet plotDefs()}
+  {#if plotClip}<ChartClipPath id={clipId} />{/if}
+  {#if kind === 'area'}
+    <defs>
+      {#each names as trace, index (trace.key)}
+        <linearGradient id={clipId + '-fill-' + index} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" style:stop-color={trace.color} style:stop-opacity={stacked ? 0.45 : 0.3} />
+          <stop offset="100%" style:stop-color={trace.color} style:stop-opacity={stacked ? 0.08 : 0} />
+        </linearGradient>
+      {/each}
+    </defs>
+  {/if}
+{/snippet}
+
+{#snippet overlay()}
+  {#each shown as trace (trace.key)}
+    {#if showDots}<Points seriesKey={trace.key} r={4} fill={trace.color} {...hoverPoints} />{/if}
+    {#if showLabels}
+      <Labels seriesKey={trace.key} placement={stacked ? 'inside' : 'outside'} offset={6} format={formatValueTick} fill="var(--ds-foreground-muted)" class="value-label" />
+    {/if}
+  {/each}
+{/snippet}
+
+{#snippet signedBars()}
+  {#each points as point (point.key)}
+    <Bar data={point} fill={point.value < 0 ? loss : traces[0].color} radius={3} rounded="edge" />
+  {/each}
+{/snippet}
+
+{#snippet tooltipRow(color: string, name: string, value: number)}
+  <div class="metric-tooltip-value">
+    <span class="dot" style:background={color} aria-hidden="true"></span>
+    <span>{name}</span>
+    <strong>{format(value)}</strong>
+  </div>
+{/snippet}
+
+{#snippet tooltip()}
+  <Tooltip.Root portal={false} variant="none">
+    {#snippet children({ data })}
+      <div class="metric-tooltip">
+        {#if data.x instanceof Date}
+          <time datetime={data.x.toISOString()}>{dateTime.format(data.x)}</time>
+        {:else if kind === 'scatter'}
+          <span class="axis-label">{typeof xAccessor === 'string' && xAccessor !== 'x' ? xAccessor : 'X'} {formatX(data.x)}</span>
+        {:else if typeof data.x === 'number'}
+          <span class="axis-label">{formatX(data.x)}</span>
+        {:else if typeof data.x === 'string' && traces.length > 1}
+          <span class="axis-label">{data.category}</span>
+        {/if}
+        {#if kind === 'pie' || kind === 'arc' || kind === 'waterfall'}
+          {@render tooltipRow(kind === 'waterfall' ? signColor(data.value) : data.color, data.category, data.value)}
+        {:else if kind === 'scatter'}
+          {@const trace = traceByKey.get(data.seriesKey) ?? traces[0]}
+          {@render tooltipRow(trace.color, trace.label, data.value)}
+          {#if radiusField}<span class="axis-label">{radiusField} · {formatNumber(data.radius)}</span>{/if}
+        {:else}
+          {#each traces as trace (trace.key)}
+            {#if finite(data.values?.[trace.key]) && !hidden.has(trace.key)}
+              {@render tooltipRow(trace.color, traces.length === 1 && typeof data.x === 'string' ? data.category : trace.label, data.values[trace.key])}
+            {/if}
+          {/each}
+        {/if}
+      </div>
+    {/snippet}
+  </Tooltip.Root>
+{/snippet}
+
+<div {...rest} class={['aesir-chart', className]} data-chart-type={kind}>
+  {#if title || description}
+    <header class="header">
+      {#if title}<p class="title">{title}</p>{/if}
+      {#if description}<p class="description">{description}</p>{/if}
+    </header>
+  {/if}
+  <div class="chart">
+    {#if !compact && caption}<p class="axis-label" aria-hidden="true">{caption}</p>{/if}
+    {#if !first}
+      <p class="empty-text" role="img" aria-label={label + '. No data.'}>No data</p>
+    {:else}
+      <div class="plot" role="img" aria-label={name}>
+        {#if kind === 'pie'}
+          <PieChart data={points} value={(point: Point) => point.value / divisor} label="category" c="color" innerRadius={solid ? 0 : 0.66} range={angles} padding={6} padAngle={0.02} {tooltip} />
+          {#if !solid}
+            <span class="plot-total">
+              {format(points.reduce((sum, point) => sum + point.value, 0))}
+              <small>Total</small>
+            </span>
+          {/if}
+        {:else if kind === 'arc'}
+          <ArcChart
+            data={points}
+            label="category"
+            series={arcSeries}
+            value={(point: Point) => ratio(point.value) * (max - min)}
+            maxValue={max - min}
+            range={angles}
+            cornerRadius={6}
+            padding={8}
+            {tooltip}
+          />
+          {#if points.length === 1}<span class="plot-total">{format(first.value)}</span>{/if}
+        {:else if kind === 'radar'}
+          <LineChart
+            {...axes}
+            radial
+            series={shown.map((trace) => ({ ...trace, props: { fill: trace.color, fillOpacity: 0.12 } }))}
+            grid={radarGrid === 'none'
+              ? false
+              : {
+                  x: true,
+                  y: { style: radarFill ? 'fill: var(--ds-foreground); fill-opacity: 0.03' : 'fill: none' },
+                  radialY: radarGrid === 'polygon' ? 'linear' : 'circle',
+                  stroke: 'var(--ds-border)'
+                }}
+            padding={{ top: 28, right: 40, bottom: 28, left: 40 }}
+            yRange={({ width, height }) => [0, Math.min(width, height) / 2]}
+            yPadding={yDomain ? undefined : [0, 8]}
+            highlight={{ points: { ...hoverPoints, r: 4 } }}
+            props={{
+              xAxis: { tickLength: 12, tickMarks: false, tickLabelProps },
+              yAxis: { tickLength: 0, format: () => '' },
+              spline: { curve: curveLinearClosed, strokeWidth: 2 },
+              tooltip: { context: { mode: 'voronoi' } }
+            }}
+          />
+        {:else if kind === 'bar' || kind === 'waterfall'}
+          {@const barProps = {
+            ...axes,
+            highlight: { area: { fill: 'var(--ds-foreground)', fillOpacity: 0.04 }, motion: 'none' as const },
+            props: {
+              ...axisProps,
+              bars: { strokeWidth: 0, radius: 3 }
+            }
+          }}
+          {#if kind === 'bar'}
+            <BarChart
+              {...barProps}
+              x={horizontal ? y : 'x'}
+              y={horizontal ? 'x' : y}
+              xDomain={horizontal ? valueDomain : undefined}
+              xNice={horizontal && valueDomain ? false : undefined}
+              yDomain={horizontal ? undefined : valueDomain}
+              orientation={horizontal ? 'horizontal' : 'vertical'}
+              grid={{ x: horizontal, y: !horizontal, stroke: 'var(--ds-border)' }}
+              padding={horizontal ? { top: 8, right: 12, bottom: axisBottom, left: 64 } : axes.padding}
+              props={horizontal ? { ...barProps.props, xAxis: barProps.props.yAxis, yAxis: barProps.props.xAxis } : barProps.props}
+              series={shown}
+              seriesLayout={layout}
+              marks={signed ? signedBars : undefined}
+              bandPadding={0.28}
+              groupPadding={0.07}
+            />
+          {:else}
+            <BarChart {...barProps}>
+              {#snippet marks({ context })}
+                {#each points as point, index (point.key)}
+                  {@const next = points[index + 1]}
+                  {#if next}
+                    <line
+                      x1={context.xScale(point.x) + (context.xScale.bandwidth?.() ?? 0)}
+                      x2={context.xScale(next.x)}
+                      y1={context.yScale(point.end)}
+                      y2={context.yScale(point.end)}
+                      class="outline"
+                    />
+                  {/if}
+                  <Bar data={point} fill={signColor(point.value)} radius={3} rounded="all" />
+                {/each}
+              {/snippet}
+            </BarChart>
+          {/if}
+        {:else if kind === 'scatter'}
+          <ScatterChart
+            {...axes}
+            y={(point: Point) => point.value / divisor}
+            series={scatterSeries}
+            xPadding={radiusField ? [radii[1], radii[1]] : [8, 8]}
+            yPadding={yDomain ? undefined : [radii[1], radii[1]]}
+            r={radiusField ? 'radius' : undefined}
+            rRange={radiusField ? radii : undefined}
+            highlight={{ lines: hoverRule, points: hoverPoints, r: !!radiusField, axis: 'both' }}
+            transform={zoom && !compact
+              ? { mode: 'domain', scaleExtent: [1, 20], scrollActivationKey: 'control', domainExtent: { x: { min: 'data', max: 'data' }, y: { min: 'data', max: 'data' } } }
+              : undefined}
+            props={{
+              ...axisProps,
+              points: { r: 3.5, fillOpacity: radiusField ? 0.65 : 1 }
+            }}
+          />
+        {:else}
+          <Renderer
+            {...axes}
+            series={kind === 'area' ? shown.map((trace) => ({ ...trace, props: { fill: 'url(#' + clipId + '-fill-' + names.indexOf(trace) + ')', fillOpacity: 1 } })) : shown}
+            axis={slideWindow && !compact ? windowAxes : axes.axis}
+            xPadding={timelineXPadding}
+            xScale={categoryScale}
+            seriesLayout={layout === 'group' ? 'overlap' : layout}
+            yPadding={timelineYPadding}
+            belowMarks={plotClip || kind === 'area' ? plotDefs : undefined}
+            brush={brush && continuous && !compact}
+            highlight={{ lines: hoverRule, points: { ...hoverPoints, r: 4 } }}
+            props={{
+              ...axisProps,
+              xAxis: { ...axisProps.xAxis, ticks: integerTicks },
+              area: { curve: timeCurve, 'clip-path': plotClip },
+              line: { strokeWidth: 2 },
+              spline: { curve: timeCurve, 'clip-path': plotClip, strokeWidth: 2 }
+            }}
+          />
+        {/if}
+      </div>
+      {#if legend.length}
+        <ul class="legend">
+          {#each legend as item (item.key)}
+            <li>
+              {#if toggleable}
+                <button type="button" aria-pressed={!hidden.has(item.key)} onclick={() => toggle(item.key)}>
+                  <span class="dot" style:background={item.color} aria-hidden="true"></span>
+                  {item.label}
+                </button>
+              {:else}
+                <span class="dot" style:background={item.color} aria-hidden="true"></span>
+                {item.label}
+              {/if}
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    {/if}
+  </div>
+</div>
+
+<style>
+  .aesir-chart {
+    display: block;
+    min-width: 0;
+  }
+  [data-chart-type='sparkline'] .chart {
+    height: var(--aesir-chart-height, 5rem);
+  }
+  .chart {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    height: var(--aesir-chart-height, 13rem);
+    color: var(--ds-foreground);
+  }
+  .header {
+    margin-bottom: var(--ds-spacing-5);
+  }
+  .header p {
+    margin: 0;
+  }
+  .title {
+    font-size: var(--ds-font-size-base);
+    font-weight: var(--ds-font-weight-medium);
+  }
+  .description {
+    color: var(--ds-foreground-muted);
+    font-size: var(--ds-font-size-xs);
+  }
+  .empty-text {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    margin: 0;
+    border: 1px dashed var(--ds-border);
+    border-radius: var(--ds-radius-lg);
+    color: var(--ds-foreground-muted);
+    font-size: var(--ds-font-size-sm);
+  }
+  .plot {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  /* Series fills reach every mark of the series; the open top curve must stay unfilled. */
+  .aesir-chart :global(.lc-area-line) {
+    fill: none;
+  }
+  .aesir-chart[data-chart-type='radar'] :global(.lc-tooltip-voronoi-path) {
+    fill: transparent;
+    stroke: none;
+  }
+  .axis-label,
+  .metric-tooltip time,
+  .legend {
+    margin: 0;
+    color: var(--ds-foreground-muted);
+    font-size: var(--ds-font-size-xs);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-spacing-1) var(--ds-spacing-3);
+    padding: var(--ds-spacing-2) 0 0;
+    list-style: none;
+  }
+  .legend li,
+  .legend button {
+    display: flex;
+    align-items: center;
+    gap: var(--ds-spacing-1);
+  }
+  .legend button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .legend button[aria-pressed='false'] {
+    opacity: 0.45;
+  }
+  .legend button:focus-visible {
+    outline: 2px solid var(--ds-accent);
+    outline-offset: 2px;
+    border-radius: var(--ds-radius-sm);
+  }
+  .aesir-chart :global(.value-label) {
+    font-size: 11px;
+  }
+  .metric-tooltip {
+    display: grid;
+    gap: var(--ds-spacing-2);
+    min-width: 10rem;
+    padding: var(--ds-spacing-2) var(--ds-spacing-3);
+    background: var(--ds-background-secondary);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-lg);
+    color: var(--ds-foreground);
+    font-size: var(--ds-font-size-sm);
+  }
+  .metric-tooltip-value {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--ds-spacing-2);
+  }
+  .dot {
+    width: var(--ds-spacing-2);
+    height: var(--ds-spacing-2);
+    border-radius: 50%;
+  }
+  .outline {
+    fill: none;
+    stroke: var(--ds-border);
+  }
+  .plot-total {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    text-align: center;
+    font-size: var(--ds-font-size-xl);
+    font-weight: var(--ds-font-weight-medium);
+  }
+  .plot-total small {
+    display: block;
+    color: var(--ds-foreground-muted);
+    font-size: var(--ds-font-size-xs);
+  }
+</style>
