@@ -582,18 +582,15 @@
     max-width: 100%;
     height: var(--aesir-sidebar-height, calc(100dvh - var(--aesir-sidebar-sticky-top)));
     max-height: var(--aesir-sidebar-height, calc(100dvh - var(--aesir-sidebar-sticky-top)));
-    flex: 0 0 clamp(var(--aesir-sidebar-min-width), var(--aesir-sidebar-width), var(--aesir-sidebar-max-width));
+    flex: 0 0 auto;
     align-self: flex-start;
     color: var(--ds-foreground);
-    transition:
-      width var(--ds-motion-duration-moderate) var(--ds-motion-easing-drawer),
-      flex-basis var(--ds-motion-duration-moderate) var(--ds-motion-easing-drawer);
+    transition: width var(--ds-motion-duration-moderate) var(--ds-motion-easing-drawer);
   }
 
   .aesir-sidebar[data-collapsed='true'] {
     width: 0;
     min-width: 0;
-    flex-basis: 0;
   }
 
   .aesir-sidebar[data-sticky='true'] {
@@ -1174,12 +1171,10 @@
       width: 100%;
       height: auto;
       max-height: none;
-      flex-basis: 100%;
     }
 
     .aesir-sidebar[data-collapsed='true'] {
       width: 100%;
-      flex-basis: 100%;
     }
 
     .aesir-sidebar[data-sticky='true'] {
@@ -1214,7 +1209,6 @@
     max-width: 100%;
     height: var(--aesir-sidebar-height, calc(100dvh - var(--aesir-sidebar-sticky-top)));
     max-height: var(--aesir-sidebar-height, calc(100dvh - var(--aesir-sidebar-sticky-top)));
-    flex-basis: clamp(var(--aesir-sidebar-min-width), var(--aesir-sidebar-width), var(--aesir-sidebar-max-width));
   }
 
   .aesir-sidebar[data-mode='desktop'][data-sticky='true'] {
@@ -1225,7 +1219,6 @@
   .aesir-sidebar[data-mode='desktop'][data-collapsed='true'] {
     width: 0;
     min-width: 0;
-    flex-basis: 0;
   }
 
   .aesir-sidebar[data-mode='desktop'] .aesir-sidebar__mobile-header {
@@ -1258,7 +1251,6 @@
     width: 100%;
     height: auto;
     max-height: none;
-    flex-basis: 100%;
   }
 
   .aesir-sidebar[data-mode='mobile'][data-sticky='true'] {
