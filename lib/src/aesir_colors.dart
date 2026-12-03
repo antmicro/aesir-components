@@ -141,6 +141,16 @@ class AesirColors extends ThemeExtension<AesirColors> {
     required this.emphasisHoverCyan,
     required this.emphasisHoverPink,
     required this.emphasisHoverLime,
+    required this.chart1,
+    required this.chart2,
+    required this.chart3,
+    required this.chart4,
+    required this.chart5,
+    required this.chart6,
+    required this.chart7,
+    required this.chart8,
+    required this.chartPositive,
+    required this.chartNegative,
   });
 
   final Color accent;
@@ -268,6 +278,16 @@ class AesirColors extends ThemeExtension<AesirColors> {
   final Color emphasisHoverCyan;
   final Color emphasisHoverPink;
   final Color emphasisHoverLime;
+  final Color chart1;
+  final Color chart2;
+  final Color chart3;
+  final Color chart4;
+  final Color chart5;
+  final Color chart6;
+  final Color chart7;
+  final Color chart8;
+  final Color chartPositive;
+  final Color chartNegative;
 
   static const AesirColors light = AesirColors(
     accent: Color(0xFF0087FF),
@@ -395,6 +415,16 @@ class AesirColors extends ThemeExtension<AesirColors> {
     emphasisHoverCyan: Color(0xFF0095BF),
     emphasisHoverPink: Color(0xFFD934A8),
     emphasisHoverLime: Color(0xFF688400),
+    chart1: Color(0xFF0087FF),
+    chart2: Color(0xFF9964FF),
+    chart3: Color(0xFF00AB8B),
+    chart4: Color(0xFFFA8900),
+    chart5: Color(0xFFE549B4),
+    chart6: Color(0xFF749200),
+    chart7: Color(0xFF00A4CD),
+    chart8: Color(0xFFD69D00),
+    chartPositive: Color(0xFF00A95E),
+    chartNegative: Color(0xFFFB4346),
   );
 
   static const AesirColors dark = AesirColors(
@@ -523,6 +553,16 @@ class AesirColors extends ThemeExtension<AesirColors> {
     emphasisHoverCyan: Color(0xFF00C4EA),
     emphasisHoverPink: Color(0xFFF967C8),
     emphasisHoverLime: Color(0xFF97B700),
+    chart1: Color(0xFF0094FF),
+    chart2: Color(0xFFA36EFF),
+    chart3: Color(0xFF00BC9A),
+    chart4: Color(0xFFF66000),
+    chart5: Color(0xFFEA4DB8),
+    chart6: Color(0xFF86A600),
+    chart7: Color(0xFF00B3DD),
+    chart8: Color(0xFFFFB733),
+    chartPositive: Color(0xFF00BD70),
+    chartNegative: Color(0xFFFF3941),
   );
 
   static const AesirColors lightMist = AesirColors(
@@ -651,6 +691,16 @@ class AesirColors extends ThemeExtension<AesirColors> {
     emphasisHoverCyan: Color(0xFF0095BF),
     emphasisHoverPink: Color(0xFFD934A8),
     emphasisHoverLime: Color(0xFF688400),
+    chart1: Color(0xFF0087FF),
+    chart2: Color(0xFF9964FF),
+    chart3: Color(0xFF00AB8B),
+    chart4: Color(0xFFFA8900),
+    chart5: Color(0xFFE549B4),
+    chart6: Color(0xFF749200),
+    chart7: Color(0xFF00A4CD),
+    chart8: Color(0xFFD69D00),
+    chartPositive: Color(0xFF00A95E),
+    chartNegative: Color(0xFFFB4346),
   );
 
   static const AesirColors darkMist = AesirColors(
@@ -779,6 +829,16 @@ class AesirColors extends ThemeExtension<AesirColors> {
     emphasisHoverCyan: Color(0xFF00C4EA),
     emphasisHoverPink: Color(0xFFF967C8),
     emphasisHoverLime: Color(0xFF97B700),
+    chart1: Color(0xFF0094FF),
+    chart2: Color(0xFFA36EFF),
+    chart3: Color(0xFF00BC9A),
+    chart4: Color(0xFFF66000),
+    chart5: Color(0xFFEA4DB8),
+    chart6: Color(0xFF86A600),
+    chart7: Color(0xFF00B3DD),
+    chart8: Color(0xFFFFB733),
+    chartPositive: Color(0xFF00BD70),
+    chartNegative: Color(0xFFFF3941),
   );
 
   static const AesirColors lightProtanDeutan = AesirColors(
@@ -907,6 +967,16 @@ class AesirColors extends ThemeExtension<AesirColors> {
     emphasisHoverCyan: Color(0xFF0095BF),
     emphasisHoverPink: Color(0xFFD934A8),
     emphasisHoverLime: Color(0xFF688400),
+    chart1: Color(0xFF0087FF),
+    chart2: Color(0xFF9964FF),
+    chart3: Color(0xFF00AB8B),
+    chart4: Color(0xFFFA8900),
+    chart5: Color(0xFFE549B4),
+    chart6: Color(0xFF749200),
+    chart7: Color(0xFF00A4CD),
+    chart8: Color(0xFFD69D00),
+    chartPositive: Color(0xFF0087FF),
+    chartNegative: Color(0xFFFA8900),
   );
 
   static const AesirColors darkProtanDeutan = AesirColors(
@@ -1035,6 +1105,16 @@ class AesirColors extends ThemeExtension<AesirColors> {
     emphasisHoverCyan: Color(0xFF00C4EA),
     emphasisHoverPink: Color(0xFFF967C8),
     emphasisHoverLime: Color(0xFF97B700),
+    chart1: Color(0xFF0094FF),
+    chart2: Color(0xFFA36EFF),
+    chart3: Color(0xFF00BC9A),
+    chart4: Color(0xFFF66000),
+    chart5: Color(0xFFEA4DB8),
+    chart6: Color(0xFF86A600),
+    chart7: Color(0xFF00B3DD),
+    chart8: Color(0xFFFFB733),
+    chartPositive: Color(0xFF0094FF),
+    chartNegative: Color(0xFFF66000),
   );
 
   static const AesirColors lightTritan = AesirColors(
@@ -1163,6 +1243,16 @@ class AesirColors extends ThemeExtension<AesirColors> {
     emphasisHoverCyan: Color(0xFF0095BF),
     emphasisHoverPink: Color(0xFFD934A8),
     emphasisHoverLime: Color(0xFF688400),
+    chart1: Color(0xFF0087FF),
+    chart2: Color(0xFF9964FF),
+    chart3: Color(0xFF00AB8B),
+    chart4: Color(0xFFFA8900),
+    chart5: Color(0xFFE549B4),
+    chart6: Color(0xFF749200),
+    chart7: Color(0xFF00A4CD),
+    chart8: Color(0xFFD69D00),
+    chartPositive: Color(0xFF00A95E),
+    chartNegative: Color(0xFFFB4346),
   );
 
   static const AesirColors darkTritan = AesirColors(
@@ -1291,6 +1381,16 @@ class AesirColors extends ThemeExtension<AesirColors> {
     emphasisHoverCyan: Color(0xFF00C4EA),
     emphasisHoverPink: Color(0xFFF967C8),
     emphasisHoverLime: Color(0xFF97B700),
+    chart1: Color(0xFF0094FF),
+    chart2: Color(0xFFA36EFF),
+    chart3: Color(0xFF00BC9A),
+    chart4: Color(0xFFF66000),
+    chart5: Color(0xFFEA4DB8),
+    chart6: Color(0xFF86A600),
+    chart7: Color(0xFF00B3DD),
+    chart8: Color(0xFFFFB733),
+    chartPositive: Color(0xFF00BD70),
+    chartNegative: Color(0xFFFF3941),
   );
 
   static AesirColors of(BuildContext context) {
@@ -1556,6 +1656,16 @@ class AesirColors extends ThemeExtension<AesirColors> {
     Color? emphasisHoverCyan,
     Color? emphasisHoverPink,
     Color? emphasisHoverLime,
+    Color? chart1,
+    Color? chart2,
+    Color? chart3,
+    Color? chart4,
+    Color? chart5,
+    Color? chart6,
+    Color? chart7,
+    Color? chart8,
+    Color? chartPositive,
+    Color? chartNegative,
   }) {
     return AesirColors(
       accent: accent ?? this.accent,
@@ -1683,6 +1793,16 @@ class AesirColors extends ThemeExtension<AesirColors> {
       emphasisHoverCyan: emphasisHoverCyan ?? this.emphasisHoverCyan,
       emphasisHoverPink: emphasisHoverPink ?? this.emphasisHoverPink,
       emphasisHoverLime: emphasisHoverLime ?? this.emphasisHoverLime,
+      chart1: chart1 ?? this.chart1,
+      chart2: chart2 ?? this.chart2,
+      chart3: chart3 ?? this.chart3,
+      chart4: chart4 ?? this.chart4,
+      chart5: chart5 ?? this.chart5,
+      chart6: chart6 ?? this.chart6,
+      chart7: chart7 ?? this.chart7,
+      chart8: chart8 ?? this.chart8,
+      chartPositive: chartPositive ?? this.chartPositive,
+      chartNegative: chartNegative ?? this.chartNegative,
     );
   }
 
@@ -1815,6 +1935,16 @@ class AesirColors extends ThemeExtension<AesirColors> {
       emphasisHoverCyan: Color.lerp(emphasisHoverCyan, other.emphasisHoverCyan, t)!,
       emphasisHoverPink: Color.lerp(emphasisHoverPink, other.emphasisHoverPink, t)!,
       emphasisHoverLime: Color.lerp(emphasisHoverLime, other.emphasisHoverLime, t)!,
+      chart1: Color.lerp(chart1, other.chart1, t)!,
+      chart2: Color.lerp(chart2, other.chart2, t)!,
+      chart3: Color.lerp(chart3, other.chart3, t)!,
+      chart4: Color.lerp(chart4, other.chart4, t)!,
+      chart5: Color.lerp(chart5, other.chart5, t)!,
+      chart6: Color.lerp(chart6, other.chart6, t)!,
+      chart7: Color.lerp(chart7, other.chart7, t)!,
+      chart8: Color.lerp(chart8, other.chart8, t)!,
+      chartPositive: Color.lerp(chartPositive, other.chartPositive, t)!,
+      chartNegative: Color.lerp(chartNegative, other.chartNegative, t)!,
     );
   }
 }
