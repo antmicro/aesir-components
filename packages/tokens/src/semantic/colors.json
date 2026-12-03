@@ -124,6 +124,16 @@
     "emphasis-hover-teal": { "$value": "{color.teal.800}", "$type": "color" },
     "emphasis-hover-cyan": { "$value": "{color.cyan.800}", "$type": "color" },
     "emphasis-hover-pink": { "$value": "{color.pink.800}", "$type": "color" },
-    "emphasis-hover-lime": { "$value": "{color.lime.800}", "$type": "color" }
+    "emphasis-hover-lime": { "$value": "{color.lime.800}", "$type": "color" },
+    "chart-1": { "$value": "{color.blue.700}", "$type": "color" },
+    "chart-2": { "$value": "{color.purple.700}", "$type": "color" },
+    "chart-3": { "$value": "{color.teal.700}", "$type": "color" },
+    "chart-4": { "$value": "{color.orange.700}", "$type": "color" },
+    "chart-5": { "$value": "{color.pink.700}", "$type": "color" },
+    "chart-6": { "$value": "{color.lime.700}", "$type": "color" },
+    "chart-7": { "$value": "{color.cyan.700}", "$type": "color" },
+    "chart-8": { "$value": "{color.yellow.700}", "$type": "color" },
+    "chart-positive": { "$value": "{color.green.700}", "$type": "color" },
+    "chart-negative": { "$value": "{color.red.700}", "$type": "color" }
   }
 }

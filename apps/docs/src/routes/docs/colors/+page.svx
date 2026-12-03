@@ -44,7 +44,17 @@ homepage: true
 		{ step: '6', role: 'Active / selected border', variable: '--ds-border-active-*' }
 	];
 
-	const emphasisRows = [{ step: '7', role: 'CTA fills, badges, charts, focus accents', variable: '--ds-emphasis-*' }];
+	const emphasisRows = [{ step: '7', role: 'CTA fills, badges, focus accents', variable: '--ds-emphasis-*' }];
+
+	const chartTokenColumns = [
+		{ key: 'token', label: 'Token', code: true },
+		{ key: 'role', label: 'Role' }
+	];
+	const chartTokenRows = [
+		{ token: '--ds-chart-1 … --ds-chart-8', role: 'Series colors, in the order AesirChart assigns them' },
+		{ token: '--ds-chart-positive', role: 'Increases, such as waterfall gains' },
+		{ token: '--ds-chart-negative', role: 'Decreases and negative bars' }
+	];
 	const textRows = [
 		{ step: '8', role: 'Default colored text/icons', variable: '--ds-foreground-muted-*' },
 		{ step: '9', role: 'Emphasized colored text/icons', variable: '--ds-foreground-*' }
@@ -244,6 +254,26 @@ Step `7` is the action/accent color for fills and highlighted UI elements.
 					<div class="metric-chart__value" style={`width: ${row.value}%`}></div>
 				</div>
 				<span>{row.value}%</span>
+			</div>
+		{/each}
+	</div>
+</ReferencePreview>
+
+## Chart colors
+
+Charts use their own tokens, so a chart palette can change without affecting buttons, badges, or status colors.
+
+<DocsTable columns={chartTokenColumns} rows={chartTokenRows} />
+
+<ReferencePreview>
+	<div class="metric-chart">
+		{#each { length: 8 } as _, index}
+			<div class="metric-chart__row" style={`--metric-color: var(--ds-chart-${index + 1})`}>
+				<span>chart-{index + 1}</span>
+				<div class="metric-chart__track">
+					<div class="metric-chart__value" style={`width: ${90 - index * 9}%`}></div>
+				</div>
+				<span>{90 - index * 9}%</span>
 			</div>
 		{/each}
 	</div>

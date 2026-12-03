@@ -197,7 +197,7 @@ test('AesirChart colors replaces the default palette', () => {
 });
 
 test('AesirChart exports the default colors for extending', () => {
-  expect(chartColors[0]).toBe('var(--ds-emphasis-blue)');
+  expect(chartColors).toEqual(Array.from({ length: 8 }, (_, index) => `var(--ds-chart-${index + 1})`));
 });
 
 test('AesirChart shows a title and description and names the plot after the title', () => {

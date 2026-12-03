@@ -52,6 +52,7 @@
 	--ds-border-active-red: var(--ds-orange-700);
 	--ds-emphasis-red: var(--ds-orange-700);
 	--ds-emphasis-hover-red: var(--ds-orange-800);
+	--ds-chart-negative: var(--ds-orange-700);
 	--ds-surface-green: var(--ds-blue-100);
 	--ds-surface-hover-green: var(--ds-blue-200);
 	--ds-surface-active-green: var(--ds-blue-300);
@@ -62,6 +63,7 @@
 	--ds-border-active-green: var(--ds-blue-700);
 	--ds-emphasis-green: var(--ds-blue-700);
 	--ds-emphasis-hover-green: var(--ds-blue-800);
+	--ds-chart-positive: var(--ds-blue-700);
 	--ds-surface-blue: var(--ds-purple-100);
 	--ds-surface-hover-blue: var(--ds-purple-200);
 	--ds-surface-active-blue: var(--ds-purple-300);

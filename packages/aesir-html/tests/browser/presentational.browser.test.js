@@ -13,7 +13,7 @@ describe('HTML presentational component contracts', () => {
 
     const chart = document.querySelector('aesir-chart');
     await expect.element(page.getByRole('img', { name: /CPU usage.*Latest value 43%/ })).toBeVisible();
-    const path = () => chart.shadowRoot.querySelector('path[stroke="var(--ds-emphasis-blue)"]')?.getAttribute('d');
+    const path = () => chart.shadowRoot.querySelector('path[stroke="var(--ds-chart-1)"]')?.getAttribute('d');
     await expect.poll(path).toMatch(/L/);
     const original = path();
     const timestamp = 1767225780000;
@@ -42,7 +42,7 @@ describe('HTML presentational component contracts', () => {
     ];
 
     await expect.element(page.getByRole('img', { name: /Latest value 49/ })).toBeVisible();
-    const trace = () => chart.shadowRoot.querySelector('path[stroke="var(--ds-emphasis-blue)"]');
+    const trace = () => chart.shadowRoot.querySelector('path[stroke="var(--ds-chart-1)"]');
     await expect.poll(() => trace()?.getAttribute('d')).toMatch(/C/);
     const clip = trace().getAttribute('clip-path');
     expect(clip).toMatch(/^url\(#.+\)$/);

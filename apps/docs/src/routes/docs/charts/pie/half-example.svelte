@@ -8,9 +8,9 @@
   ];
 
   const series = [
-    { key: 'desktop', label: 'Desktop', color: 'var(--ds-emphasis-blue)' },
-    { key: 'mobile', label: 'Mobile', color: 'var(--ds-emphasis-teal)' },
-    { key: 'tablet', label: 'Tablet', color: 'var(--ds-emphasis-orange)' }
+    { key: 'desktop', label: 'Desktop', color: 'var(--ds-chart-1)' },
+    { key: 'mobile', label: 'Mobile', color: 'var(--ds-chart-3)' },
+    { key: 'tablet', label: 'Tablet', color: 'var(--ds-chart-4)' }
   ];
 </script>
 
