@@ -379,6 +379,16 @@
   --ds-emphasis-hover-cyan: var(--ds-cyan-800);
   --ds-emphasis-hover-pink: var(--ds-pink-800);
   --ds-emphasis-hover-lime: var(--ds-lime-800);
+  --ds-chart-1: var(--ds-blue-700);
+  --ds-chart-2: var(--ds-purple-700);
+  --ds-chart-3: var(--ds-teal-700);
+  --ds-chart-4: var(--ds-orange-700);
+  --ds-chart-5: var(--ds-pink-700);
+  --ds-chart-6: var(--ds-lime-700);
+  --ds-chart-7: var(--ds-cyan-700);
+  --ds-chart-8: var(--ds-yellow-700);
+  --ds-chart-positive: var(--ds-green-700);
+  --ds-chart-negative: var(--ds-red-700);
 }
 
 .dark {

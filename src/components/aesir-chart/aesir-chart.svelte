@@ -1,8 +1,8 @@
 <script lang="ts" module>
   import { curveLinearClosed, curveMonotoneX, curveStep, type CurveFactory } from 'd3-shape';
 
-  /** Default series colors. Spread them into `colors` to add more. */
-  export const chartColors: readonly string[] = ['blue', 'purple', 'teal', 'orange', 'pink', 'lime', 'cyan', 'yellow'].map((hue) => 'var(--ds-emphasis-' + hue + ')');
+  /** Default series colors, from the `--ds-chart-1` to `--ds-chart-8` tokens. Spread them into `colors` to add more. */
+  export const chartColors: readonly string[] = Array.from({ length: 8 }, (_, index) => 'var(--ds-chart-' + (index + 1) + ')');
 
   // A step curve whose first and last steps reach the edges of their categories, so each value spans its whole band.
   const curveStepBands: CurveFactory = (context) => {
@@ -83,9 +83,9 @@
   };
   type Band = ReturnType<typeof autoScale> & { paddingOuter(padding: number): Band };
   const types = ['line', 'area', 'scatter', 'sparkline', 'bar', 'pie', 'arc', 'radar', 'waterfall'];
-  // Emphasis tokens stay distinct from the theme accent, which a user can set to any hue.
-  const gain = 'var(--ds-emphasis-green)';
-  const loss = 'var(--ds-emphasis-red)';
+  // Chart tokens stay distinct from the theme accent, which a user can set to any hue.
+  const gain = 'var(--ds-chart-positive)';
+  const loss = 'var(--ds-chart-negative)';
   const colorAt = (index: number) => palette[index % palette.length];
   const signColor = (value: number) => (value < 0 ? loss : gain);
   const clock = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } as const;
