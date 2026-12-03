@@ -170,3 +170,43 @@ for (const [name, type, attributes] of [
     }
   });
 }
+
+const twoSeries = JSON.stringify([
+  { key: 'a', label: 'Alpha', color: 'red' },
+  { key: 'b', label: 'Beta', color: 'blue' }
+]);
+const months = [
+  { label: 'Jan', a: 1, b: 2 },
+  { label: 'Feb', a: 3, b: 1 }
+];
+const axes = ['Speed', 'Range', 'Cost'].map((label, index) => ({ label, a: index + 1, b: 3 - index }));
+const samples = [
+  { x: 1, y: 2, s: 'a' },
+  { x: 2, y: 1, s: 'b' },
+  { x: 3, y: 3, s: 'a' }
+];
+for (const [type, data, attributes] of [
+  ['line', months, 'x="label"'],
+  ['area', months, 'x="label"'],
+  ['bar', months, ''],
+  ['radar', axes, ''],
+  ['scatter', samples, 'series-key="s"']
+]) {
+  test(`the ${type} chart legend removes a hidden series from the plot`, async () => {
+    await mount(`<aesir-chart type="${type}" label="Series" style="width: 400px" data='${JSON.stringify(data)}' series='${twoSeries}' ${attributes}></aesir-chart>`);
+    const root = document.querySelector('aesir-chart').shadowRoot;
+    // Marks drawn in a color. Area gradients are defined for every series, so definitions are left out.
+    const painted = (color) =>
+      [...root.querySelectorAll('.plot *')].filter((element) => !element.closest('defs') && ['fill', 'stroke', 'style'].some((name) => element.getAttribute(name)?.includes(color))).length;
+    await expect.poll(() => root.querySelector('.legend button')).toBeTruthy();
+    const alpha = page.elementLocator(root.querySelector('.legend button'));
+    await expect.poll(() => painted('red')).toBeGreaterThan(0);
+
+    await alpha.click();
+    await expect.poll(() => painted('red')).toBe(0);
+    expect(painted('blue')).toBeGreaterThan(0);
+
+    await alpha.click();
+    await expect.poll(() => painted('red')).toBeGreaterThan(0);
+  });
+}

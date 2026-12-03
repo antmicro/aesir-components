@@ -85,12 +85,12 @@
     "@testing-library/svelte": "^5.4.2",
     "@testing-library/user-event": "^14.6.7",
     "@types/d3-shape": "^3.1.8",
-    "@vitest/browser-playwright": "^4.1.11",
+    "@vitest/browser-playwright": "^4.1.12",
     "axe-core": "^4.13.0",
     "jsdom": "^29.1.1",
     "playwright": "^1.63.0",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.11",
+    "vitest": "^4.1.12",
     "vitest-browser-svelte": "^3.1.0"
   }
 }
