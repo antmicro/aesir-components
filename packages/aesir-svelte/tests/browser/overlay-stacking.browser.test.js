@@ -63,12 +63,29 @@ const openers = {
   }
 };
 
+const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+const settled = async () => {
+  let previous = '';
+  await expect
+    .poll(async () => {
+      await frame();
+      const rect = document.querySelector('[role="dialog"], [role="alertdialog"]')?.getBoundingClientRect();
+      const current = rect ? [rect.x, rect.y, rect.width, rect.height].join() : '';
+      const still = current !== '' && current === previous;
+      previous = current;
+      return still;
+    })
+    .toBe(true);
+};
+
 describe('floating overlays paint above the layer they open from', () => {
   for (const container of ['page', 'dialog', 'drawer', 'drawer-right', 'alert-dialog', 'popover']) {
     for (const [child, open] of Object.entries(openers)) {
       if (container === 'popover' && ['popover', 'hover-card'].includes(child)) continue;
       test(`${child} in ${container}`, async () => {
         await render(OverlayStackingFixture, { container, child });
+        if (container !== 'page') await settled();
         const target = await open();
         await expect.element(target).toBeVisible();
         await expect.poll(() => paintedOnTop(target.element())).toBe(true);

@@ -417,9 +417,14 @@ export function autoUpdateOverlayPosition(anchorNode, overlayNode, onUpdate) {
   ownerWindow.addEventListener('resize', update);
   ownerWindow.addEventListener('scroll', update, true);
   // Place the overlay before its first paint, so it never shows in the wrong spot or layer.
-  onUpdate();
+  // A microtask runs after the portal and top-layer moves, which also wait a microtask, so the size is final.
+  let stopped = false;
+  queueMicrotask(() => {
+    if (!stopped) onUpdate();
+  });
 
   return () => {
+    stopped = true;
     cancelAnimationFrame(frame);
     observer?.disconnect();
     ownerWindow.removeEventListener('resize', update);
