@@ -54,6 +54,8 @@ Set the `loading` attribute to show a skeleton while data loads, or set `error` 
 
 Set `annotations` to a JSON array of reference marks, such as `[{"y":90,"label":"Limit"},{"x":[1767258000000,1767265200000],"label":"Maintenance"}]`. A `y` value draws a horizontal line, an `x` value a vertical one, and a `[from, to]` pair shades a band.
 
+Set `value-colors` to a JSON array of `{ "value", "color" }` stops to color a single-series line, area, or sparkline by value. The color blends between stops, for example from yellow to red as values rise.
+
 ## Git submodule
 
 If the application uses Git submodules instead of npm, pin one of the generated distribution branches. Put the submodule in the application's public assets directory, for example `public/vendor/aesir-html` in Vite.

@@ -62,3 +62,9 @@ Set `seriesKey` when each row holds one series value.
 `annotations` marks thresholds, periods, and events. A `y` value draws a horizontal line, an `x` value a vertical one, and a `[from, to]` pair shades a band. Marks outside the visible range are left out, so set `yMin` and `yMax` to keep a threshold in view.
 
 <ChartExample name="line/annotations" title="Annotations" />
+
+## Value colors
+
+`valueColors` colors a single-series line or area by value. Each stop sets the color at a value, and the line blends between stops, here from blue through yellow to red as usage rises.
+
+<ChartExample name="line/value-colors" title="Value colors" />

@@ -67,6 +67,7 @@
     formatValue,
     colors,
     annotations = [],
+    valueColors,
     loading = false,
     error,
     class: className,
@@ -281,6 +282,38 @@
   const plotClip = $derived(fixedWindow || (timeline && yDomain && !expanded) ? 'url(#' + clipId + ')' : undefined);
   // Missing values are null so lines show a gap; stacks treat them as zero.
   const hidden = new SvelteSet<string>();
+  // Value colors become one vertical gradient in plot coordinates, shared by the line, its fill and its dots.
+  const valueStops = $derived(
+    timeline && traces.length === 1 && Array.isArray(valueColors)
+      ? valueColors
+          .filter((stop) => finite(stop?.value) && word(stop.color))
+          .map(({ value, color }) => ({ value: value / divisor, color }))
+          .sort((a, b) => a.value - b.value)
+      : []
+  );
+  const valueFill = $derived(valueStops.length ? 'url(#' + clipId + '-value)' : undefined);
+  // The color at a plotted value, blended in sRGB like the SVG gradient, for HTML such as tooltip dots.
+  function colorAtValue(value: number) {
+    const next = valueStops.findIndex((stop) => stop.value > value);
+    if (next === 0) return valueStops[0].color;
+    if (next === -1) return valueStops.at(-1)!.color;
+    const [low, high] = [valueStops[next - 1], valueStops[next]];
+    return 'color-mix(in srgb, ' + high.color + ' ' + Math.round(((value - low.value) / (high.value - low.value)) * 100) + '%, ' + low.color + ')';
+  }
+  const valueColor = (raw: number) => colorAtValue(raw / divisor);
+  // Area fills keep the value colors and fade out toward the baseline, like the default fill.
+  // Color and opacity both change linearly between these values, so stops at each of them reproduce the blend exactly.
+  function fadeStops(low: number, high: number) {
+    const top = Math.min(high, Math.max(...points.map(({ value }) => value / divisor)));
+    const values = [low, high, top, ...valueStops.map(({ value }) => value)].filter((value) => value >= low && value <= high);
+    return [...new Set(values)]
+      .sort((a, b) => a - b)
+      .map((value) => ({
+        offset: high > low ? (value - low) / (high - low) : 0,
+        color: colorAtValue(value),
+        opacity: top > low ? 0.3 * Math.min(1, (value - low) / (top - low)) : 0.3
+      }));
+  }
   const toggleable = $derived(seriesKind && traces.length > 1);
   const names = $derived(
     traces.map(({ key, label, color }) => ({
@@ -349,6 +382,20 @@
       const category = span(categoryScale, at.x, horizontal ? [0, context.height] : [0, context.width], false);
       if (!value || !category) return [];
       return [{ ...mark, x: horizontal ? value : category, y: horizontal ? category : value }];
+    });
+  }
+  // Labels sit beside vertical marks, above horizontal lines, and inside bands. One that would overlap an earlier label is left out.
+  function placeLabels(context: Parameters<typeof placeMarks>[0], placed: Mark[]) {
+    const kept: { left: number; right: number; top: number; bottom: number }[] = [];
+    return placed.flatMap(({ key, label, color, band, x, y }) => {
+      if (!label) return [];
+      const start = x[0] === x[1] || (band && (x[0] > 0 || x[1] < context.width));
+      const position = { x: start ? x[0] + 4 : x[1] - 4, y: band || x[0] === x[1] ? y[0] + 12 : y[0] - 4 };
+      const width = label.length * 6.5;
+      const box = { left: start ? position.x : position.x - width, right: start ? position.x + width : position.x, top: position.y - 10, bottom: position.y + 3 };
+      if (kept.some((other) => box.left < other.right + 4 && box.right > other.left - 4 && box.top < other.bottom && box.bottom > other.top)) return [];
+      kept.push(box);
+      return [{ key, label, color, ...position, anchor: start ? 'start' : 'end' }];
     });
   }
   const markedLabels = $derived(marks.flatMap(({ label }) => (label ? [label] : [])));
@@ -437,6 +484,24 @@
 
 {#snippet underlay({ context }: { context: Parameters<typeof placeMarks>[0] })}
   {@render plotDefs()}
+  {#if valueFill}
+    {@const domain = context.yScale.domain().map(Number)}
+    {@const [low, high] = [Math.min(...domain), Math.max(...domain)]}
+    <defs>
+      <linearGradient id={clipId + '-value'} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={context.yScale(low)} y2={context.yScale(high)}>
+        {#each valueStops as stop, index (index)}
+          <stop offset={high > low ? Math.max(0, Math.min(1, (stop.value - low) / (high - low))) : 0} style:stop-color={stop.color} />
+        {/each}
+      </linearGradient>
+      {#if kind === 'area'}
+        <linearGradient id={clipId + '-value-fill'} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={context.yScale(low)} y2={context.yScale(high)}>
+          {#each fadeStops(low, high) as stop (stop.offset)}
+            <stop offset={stop.offset} style:stop-color={stop.color} style:stop-opacity={stop.opacity} />
+          {/each}
+        </linearGradient>
+      {/if}
+    </defs>
+  {/if}
   {#each placeMarks(context) as mark (mark.key)}
     {#if mark.band}
       <rect class="annotation" x={mark.x[0]} y={mark.y[0]} width={mark.x[1] - mark.x[0]} height={mark.y[1] - mark.y[0]} fill={mark.color} fill-opacity="0.1" />
@@ -445,25 +510,17 @@
 {/snippet}
 
 {#snippet overlay({ context }: { context: Parameters<typeof placeMarks>[0] })}
-  {#each placeMarks(context) as mark (mark.key)}
-    {@const vertical = mark.x[0] === mark.x[1]}
+  {@const placed = placeMarks(context)}
+  {#each placed as mark (mark.key)}
     {#if !mark.band}
       <line class="annotation" x1={mark.x[0]} x2={mark.x[1]} y1={mark.y[0]} y2={mark.y[1]} stroke={mark.color} stroke-dasharray="4 4" />
     {/if}
-    {#if mark.label}
-      <text
-        class="annotation annotation-label"
-        x={vertical ? mark.x[0] + 4 : mark.x[1] - 4}
-        y={vertical || mark.band ? mark.y[0] + 12 : mark.y[0] - 4}
-        text-anchor={vertical ? 'start' : 'end'}
-        fill={mark.color}
-      >
-        {mark.label}
-      </text>
-    {/if}
+  {/each}
+  {#each placeLabels(context, placed) as text (text.key)}
+    <text class="annotation annotation-label" x={text.x} y={text.y} text-anchor={text.anchor} fill={text.color}>{text.label}</text>
   {/each}
   {#each shown as trace (trace.key)}
-    {#if showDots}<Points seriesKey={trace.key} r={4} fill={trace.color} {...hoverPoints} />{/if}
+    {#if showDots}<Points seriesKey={trace.key} r={4} fill={valueFill ?? trace.color} {...hoverPoints} />{/if}
     {#if showLabels}
       <Labels seriesKey={trace.key} placement={stacked ? 'inside' : 'outside'} offset={6} format={formatValueTick} fill="var(--ds-foreground-muted)" class="value-label" />
     {/if}
@@ -506,7 +563,11 @@
         {:else}
           {#each traces as trace (trace.key)}
             {#if finite(data.values?.[trace.key]) && !hidden.has(trace.key)}
-              {@render tooltipRow(trace.color, traces.length === 1 && typeof data.x === 'string' ? data.category : trace.label, data.values[trace.key])}
+              {@render tooltipRow(
+                valueFill ? valueColor(data.values[trace.key]) : trace.color,
+                traces.length === 1 && typeof data.x === 'string' ? data.category : trace.label,
+                data.values[trace.key]
+              )}
             {/if}
           {/each}
         {/if}
@@ -652,13 +713,17 @@
         {:else}
           <Renderer
             {...axes}
-            series={kind === 'area' ? shown.map((trace) => ({ ...trace, props: { fill: 'url(#' + clipId + '-fill-' + names.indexOf(trace) + ')', fillOpacity: 1 } })) : shown}
+            series={valueFill
+              ? shown.map((trace) => ({ ...trace, color: valueFill, props: kind === 'area' ? { fill: 'url(#' + clipId + '-value-fill)', fillOpacity: 1 } : {} }))
+              : kind === 'area'
+                ? shown.map((trace) => ({ ...trace, props: { fill: 'url(#' + clipId + '-fill-' + names.indexOf(trace) + ')', fillOpacity: 1 } }))
+                : shown}
             axis={slideWindow && !compact ? windowAxes : axes.axis}
             xPadding={timelineXPadding}
             xScale={categoryScale}
             seriesLayout={layout === 'group' ? 'overlap' : layout}
             yPadding={timelineYPadding}
-            belowMarks={plotClip || kind === 'area' || axes.belowMarks ? underlay : undefined}
+            belowMarks={plotClip || kind === 'area' || valueFill || axes.belowMarks ? underlay : undefined}
             brush={brush && continuous && !compact}
             highlight={{ lines: hoverRule, points: { ...hoverPoints, r: 4 } }}
             props={{

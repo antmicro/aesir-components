@@ -79,3 +79,56 @@ test('a horizontal bar chart draws value annotations as vertical lines', async (
   expect(target.getAttribute('x1')).toBe(target.getAttribute('x2'));
   expect(category.getAttribute('y1')).toBe(category.getAttribute('y2'));
 });
+
+test('a chart leaves out annotation labels that would overlap an earlier one', async () => {
+  const data = JSON.stringify(Array.from({ length: 11 }, (_, index) => ({ x: index * 10, y: 50 })));
+  const annotations = JSON.stringify([
+    { x: 20, label: 'Reboot' },
+    { x: [22, 40], label: 'Off' },
+    { x: 80, label: 'Deploy' }
+  ]);
+
+  await mount(`<aesir-chart type="scatter" label="Load" style="width: 300px" data='${data}' annotations='${annotations}'></aesir-chart>`);
+  const root = document.querySelector('aesir-chart').shadowRoot;
+  await expect.poll(() => root.querySelectorAll('line.annotation').length).toBe(2);
+
+  expect([...root.querySelectorAll('text.annotation')].map((label) => label.textContent)).toEqual(['Reboot', 'Deploy']);
+  expect(root.querySelector('[role="img"]').getAttribute('aria-label')).toContain('Marked: Reboot, Off, Deploy.');
+});
+
+test('a single-series chart colors its line by value with value-colors', async () => {
+  const start = 1_767_254_400_000;
+  const data = JSON.stringify([20, 60, 95, 40].map((value, index) => ({ timestamp: start + index * 3_600_000, value })));
+  const stops = JSON.stringify([
+    { value: 75, color: 'red' },
+    { value: 50, color: 'yellow' },
+    { value: 'high', color: 'blue' }
+  ]);
+
+  await mount(`<aesir-chart type="area" label="CPU" style="width: 400px" y-min="0" y-max="100" data='${data}' value-colors='${stops}'></aesir-chart>`);
+  const root = document.querySelector('aesir-chart').shadowRoot;
+  await expect.poll(() => root.querySelector('linearGradient[id$="-value"]')).toBeTruthy();
+
+  const gradient = root.querySelector('linearGradient[id$="-value"]');
+  expect([...gradient.querySelectorAll('stop')].map((stop) => [stop.getAttribute('offset'), stop.style.stopColor])).toEqual([
+    ['0.5', 'yellow'],
+    ['0.75', 'red']
+  ]);
+  const paint = `url(#${gradient.id})`;
+  expect([...root.querySelectorAll('path')].some((path) => path.getAttribute('stroke') === paint)).toBe(true);
+
+  const fill = root.querySelector('linearGradient[id$="-value-fill"]');
+  const opacities = [...fill.querySelectorAll('stop')].map((stop) => Number(stop.style.stopOpacity));
+  expect(opacities[0]).toBe(0);
+  expect(opacities.at(-1)).toBe(0.3);
+  expect([...root.querySelectorAll('path')].some((path) => path.getAttribute('fill') === `url(#${fill.id})`)).toBe(true);
+});
+
+test('value-colors leaves charts with several series in their series colors', async () => {
+  await mount(
+    `<aesir-chart label="Traffic" style="width: 400px" data='[{"timestamp":1767254400000,"a":1,"b":2},{"timestamp":1767258000000,"a":3,"b":1}]' series='[{"key":"a","label":"A"},{"key":"b","label":"B"}]' value-colors='[{"value":2,"color":"red"}]'></aesir-chart>`
+  );
+  const root = document.querySelector('aesir-chart').shadowRoot;
+  await expect.poll(() => root.querySelectorAll('.legend li').length).toBe(2);
+  expect(root.querySelector('linearGradient[id$="-value"]')).toBeNull();
+});
