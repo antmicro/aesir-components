@@ -30,6 +30,9 @@ export type ChartAnnotation = {
   color?: string;
 };
 
+/** A color the line takes on at `value`. Between two stops the color blends from one to the other. */
+export type ChartValueColor = { value: number; color: string };
+
 export type ChartProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
   type?: ChartType;
   data?: readonly ChartSample[];
@@ -65,6 +68,11 @@ export type ChartProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
   colors?: readonly string[];
   /** Reference lines and bands, such as thresholds or events. Line, Area, Bar, Waterfall and Scatter only. */
   annotations?: readonly ChartAnnotation[];
+  /**
+   * Colors a single-series Line, Area or Sparkline by value, as a vertical gradient through the stops.
+   * Values below the first stop take its color, and values above the last stop take the last color.
+   */
+  valueColors?: readonly ChartValueColor[];
   /** Shows a skeleton in place of the plot while data loads. */
   loading?: boolean;
   /** Shows this message in place of the plot, for example when data failed to load. */
