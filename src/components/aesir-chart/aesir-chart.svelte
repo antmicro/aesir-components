@@ -731,7 +731,10 @@
               xAxis: { ...axisProps.xAxis, ticks: integerTicks },
               area: { curve: timeCurve, 'clip-path': plotClip },
               line: { strokeWidth: 2 },
-              spline: { curve: timeCurve, 'clip-path': plotClip, strokeWidth: 2 }
+              spline: { curve: timeCurve, 'clip-path': plotClip, strokeWidth: 2 },
+              // On a category axis the nearest-point search measures from each band's start, half a step
+              // before the drawn point. A band per category, centred on its point, snaps to the point under the pointer.
+              ...(xKind === 'category' && { tooltip: { context: { mode: 'band' as const } } })
             }}
           />
         {/if}
