@@ -207,3 +207,40 @@ test('AesirChart shows a title and description and names the plot after the titl
   expect(screen.getByText('Last six months')).toBeTruthy();
   expect(screen.getByRole('img').getAttribute('aria-label')).toMatch(/^Visitors, bar chart/);
 });
+
+test('AesirChart shows a skeleton in place of the plot while loading', () => {
+  render(AesirChart, {
+    type: 'bar',
+    label: 'Revenue',
+    series: [
+      { key: 'desktop', label: 'Desktop' },
+      { key: 'mobile', label: 'Mobile' }
+    ],
+    data: [{ label: 'January', desktop: 24, mobile: 16 }],
+    loading: true
+  });
+
+  const placeholder = screen.getByRole('img', { name: 'Revenue. Loading.' });
+  expect(placeholder.getAttribute('aria-busy')).toBe('true');
+  expect(placeholder.dataset.shape).toBe('bars');
+  expect(placeholder.querySelectorAll('.aesir-skeleton').length).toBeGreaterThan(1);
+  expect(document.querySelector('.legend')).toBeNull();
+});
+
+test('AesirChart matches the loading skeleton to the chart type', () => {
+  render(AesirChart, { type: 'pie', label: 'Share', loading: true });
+  expect(screen.getByRole('img', { name: 'Share. Loading.' }).dataset.shape).toBe('round');
+});
+
+test('AesirChart shows an error message in place of the plot', () => {
+  render(AesirChart, { type: 'line', label: 'CPU', data: [{ timestamp: 1_767_225_600_000, value: 28 }], error: 'Could not load metrics.' });
+
+  expect(screen.getByRole('img', { name: 'CPU. Could not load metrics.' }).textContent).toBe('Could not load metrics.');
+  expect(document.querySelector('.plot')).toBeNull();
+});
+
+test('AesirChart shows loading before an error', () => {
+  render(AesirChart, { label: 'CPU', loading: true, error: 'Could not load metrics.' });
+  expect(screen.getByRole('img', { name: 'CPU. Loading.' })).toBeTruthy();
+  expect(screen.queryByText('Could not load metrics.')).toBeNull();
+});

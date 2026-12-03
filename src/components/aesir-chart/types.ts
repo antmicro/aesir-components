@@ -50,4 +50,8 @@ export type ChartProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
   scale?: number;
   formatValue?: (value: number) => string;
   colors?: readonly string[];
+  /** Shows a skeleton in place of the plot while data loads. */
+  loading?: boolean;
+  /** Shows this message in place of the plot, for example when data failed to load. */
+  error?: string;
 };
