@@ -96,6 +96,13 @@ const chartRows = (type) => {
     row('colors', 'readonly string[]', 'chartColors', 'Palette for series and categories, in order. Repeats when exhausted.'),
     has(['scatter']) && row('zoom', 'boolean', 'false', 'Ctrl + scroll, pinch, or double-click zooms. Shift + double-click zooms out. Dragging pans.'),
     row('scale', 'number', '1', 'Divisor applied to values before plotting.'),
+    has(['line', 'area', 'bar', 'waterfall', 'scatter']) &&
+      row(
+        'annotations',
+        'readonly ChartAnnotation[]',
+        '[]',
+        'Reference lines and bands. y is a value, x a position on the category or time axis; a [from, to] pair shades a band. Each takes an optional label and color.'
+      ),
     row('loading', 'boolean', 'false', 'Shows a skeleton in place of the plot while data loads.'),
     row('error', 'string', 'none', 'Message shown in place of the plot, for example when data failed to load.')
   ].filter(Boolean);

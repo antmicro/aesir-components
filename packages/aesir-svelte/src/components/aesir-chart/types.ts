@@ -17,6 +17,19 @@ export type ChartAccessor<T = unknown> = string | ((sample: ChartSample) => T);
 
 export type ChartSeries = { key: string; label: string; color?: string };
 
+type ChartPosition = number | string | Date;
+
+/**
+ * A reference mark on the plot. `y` is a position on the value axis, `x` a position on the category or time axis.
+ * One value draws a line and a `[from, to]` pair shades a band. Leave out an axis to span the whole plot along it.
+ */
+export type ChartAnnotation = {
+  x?: ChartPosition | readonly [ChartPosition, ChartPosition];
+  y?: number | readonly [number, number];
+  label?: string;
+  color?: string;
+};
+
 export type ChartProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
   type?: ChartType;
   data?: readonly ChartSample[];
@@ -50,6 +63,8 @@ export type ChartProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
   scale?: number;
   formatValue?: (value: number) => string;
   colors?: readonly string[];
+  /** Reference lines and bands, such as thresholds or events. Line, Area, Bar, Waterfall and Scatter only. */
+  annotations?: readonly ChartAnnotation[];
   /** Shows a skeleton in place of the plot while data loads. */
   loading?: boolean;
   /** Shows this message in place of the plot, for example when data failed to load. */

@@ -244,3 +244,35 @@ test('AesirChart shows loading before an error', () => {
   expect(screen.getByRole('img', { name: 'CPU. Loading.' })).toBeTruthy();
   expect(screen.queryByText('Could not load metrics.')).toBeNull();
 });
+
+test('AesirChart lists labelled annotations in its accessible name', () => {
+  render(AesirChart, {
+    type: 'bar',
+    label: 'Visitors',
+    data: [
+      { label: 'Jan', value: 148 },
+      { label: 'Feb', value: 216 }
+    ],
+    annotations: [{ y: 200, label: 'Target' }, { x: 'Feb' }, { y: [100, 150], label: 'Normal range' }]
+  });
+
+  expect(screen.getByRole('img', { name: 'Visitors, bar chart. 2 samples. Marked: Target, Normal range.' })).toBeTruthy();
+});
+
+test('AesirChart ignores annotations on charts without axes and invalid entries', () => {
+  render(AesirChart, {
+    type: 'pie',
+    label: 'Share',
+    data: [{ label: 'A', value: 1 }],
+    annotations: [{ y: 1, label: 'Ignored' }]
+  });
+  expect(screen.getByRole('img', { name: 'Share, pie chart. 1 samples.' })).toBeTruthy();
+
+  render(AesirChart, {
+    type: 'bar',
+    label: 'Bars',
+    data: [{ label: 'A', value: 1 }],
+    annotations: [null, { label: 'No position' }, { y: Number.NaN, label: 'Not a number' }, { y: [1], label: 'Half a band' }]
+  });
+  expect(screen.getByRole('img', { name: 'Bars, bar chart. 1 samples.' })).toBeTruthy();
+});

@@ -31,7 +31,7 @@
   import { ArcChart, AreaChart, Axis, Bar, BarChart, ChartClipPath, Labels, LineChart, PieChart, Points, RectClipPath, ScatterChart, Tooltip } from 'layerchart/svg';
   import { autoScale } from 'layerchart';
   import { AesirSkeleton } from '../aesir-skeleton/index.js';
-  import type { ChartAccessor, ChartProps, ChartSample } from './types.js';
+  import type { ChartAccessor, ChartAnnotation, ChartProps, ChartSample } from './types.js';
 
   let {
     type = 'line',
@@ -66,6 +66,7 @@
     scale = 1,
     formatValue,
     colors,
+    annotations = [],
     loading = false,
     error,
     class: className,
@@ -301,6 +302,57 @@
   }
   const scatterSeries = $derived(kind === 'scatter' ? traces.map((trace) => ({ ...trace, data: points.filter((point) => point.seriesKey === trace.key) })) : []);
   const y = $derived(kind === 'waterfall' ? ['start', 'end'] : shown.length === 1 ? shown[0].value : shown.map((item) => item.value));
+  // Annotations are drawn from the chart's own scales, so values follow `scale` and categories sit on band centers.
+  type Scale = ((value: unknown) => number) & { domain(): unknown[]; bandwidth?: () => number };
+  type Mark = { key: string; label?: string; color: string; band: boolean; x: [number, number]; y: [number, number] };
+  const annotationKinds = ['line', 'area', 'bar', 'waterfall', 'scatter'];
+  const position = (value: unknown) => finite(value) || validDate(value) || word(value);
+  const annotationAt = (value: unknown) => position(value) || (Array.isArray(value) && value.length === 2 && value.every(position));
+  const marks = $derived(
+    annotationKinds.includes(kind) && Array.isArray(annotations)
+      ? annotations
+          .filter((item): item is ChartAnnotation => !!item && typeof item === 'object' && (annotationAt(item.x) || annotationAt(item.y)) && (item.y === undefined || !expanded))
+          .map((item, index) => ({
+            key: String(index),
+            label: word(item.label) ? item.label : undefined,
+            color: word(item.color) ? item.color : 'var(--ds-foreground-muted)',
+            band: Array.isArray(item.x) || Array.isArray(item.y),
+            at: { x: item.x, y: item.y }
+          }))
+      : []
+  );
+  // Converts an annotation position to pixels on one scale, clamped to its domain. Undefined means it is out of view.
+  function span(scale: Scale, value: unknown, full: [number, number], valueAxis: boolean): [number, number] | undefined {
+    if (value === undefined) return full;
+    const ends = (Array.isArray(value) ? value : [value, value]) as unknown[];
+    if (scale.bandwidth) {
+      const width = scale.bandwidth();
+      const starts = ends.map((end) => (scale.domain().includes(String(end)) ? scale(String(end)) : undefined));
+      if (!starts.every(finite)) return undefined;
+      const [low, high] = [Math.min(...starts), Math.max(...starts)];
+      return Array.isArray(value) ? [low, high + width] : [low + width / 2, low + width / 2];
+    }
+    const read = (end: unknown) => (valueAxis ? +(end as number) / divisor : end instanceof Date ? +end : xKind === 'time' && word(end) ? Date.parse(end) : +(end as number));
+    const domain = scale.domain().map(Number);
+    const [min, max] = [Math.min(...domain), Math.max(...domain)];
+    const [low, high] = [Math.min(...ends.map(read)), Math.max(...ends.map(read))];
+    if (!finite(low) || !finite(high) || high < min || low > max) return undefined;
+    const toPixel = (end: number) => scale(xKind === 'time' && !valueAxis ? new Date(end) : end);
+    const pixels = [toPixel(Math.max(low, min)), toPixel(Math.min(high, max))];
+    return [Math.min(...pixels), Math.max(...pixels)];
+  }
+  function placeMarks(context: { xScale: Scale; yScale: Scale; width: number; height: number }): Mark[] {
+    const valueScale = horizontal ? context.xScale : context.yScale;
+    const categoryScale = horizontal ? context.yScale : context.xScale;
+    return marks.flatMap(({ at, ...mark }) => {
+      const value = span(valueScale, at.y, horizontal ? [0, context.width] : [0, context.height], true);
+      const category = span(categoryScale, at.x, horizontal ? [0, context.height] : [0, context.width], false);
+      if (!value || !category) return [];
+      return [{ ...mark, x: horizontal ? value : category, y: horizontal ? category : value }];
+    });
+  }
+  const markedLabels = $derived(marks.flatMap(({ label }) => (label ? [label] : [])));
+
   const axes = $derived({
     data: points,
     x: 'x',
@@ -312,7 +364,8 @@
     axis: !compact,
     rule: false,
     grid: !compact && { x: false, y: true, stroke: 'var(--ds-border)' },
-    aboveMarks: showDots || showLabels ? overlay : undefined,
+    belowMarks: marks.some(({ band }) => band) ? underlay : undefined,
+    aboveMarks: showDots || showLabels || marks.length ? overlay : undefined,
     tooltip
   });
   const axisProps = $derived({ xAxis: { ...tick, format: formatX }, yAxis: valueAxis });
@@ -337,7 +390,9 @@
         })
       : []
   );
-  const name = $derived.by(() => {
+
+  const name = $derived.by(() => (markedLabels.length ? summary + ' Marked: ' + markedLabels.join(', ') + '.' : summary));
+  const summary = $derived.by(() => {
     if (timeline && traces.length === 1)
       return label + (xKind === 'time' ? ' over time. ' : '. ') + caption + '. ' + (latest ? 'Latest value ' + format(latest.value) + '.' : 'No samples in this range.');
     if (kind === 'arc' && points.length === 1) return label + ', ' + format(first?.value ?? 0);
@@ -380,7 +435,33 @@
   {/if}
 {/snippet}
 
-{#snippet overlay()}
+{#snippet underlay({ context }: { context: Parameters<typeof placeMarks>[0] })}
+  {@render plotDefs()}
+  {#each placeMarks(context) as mark (mark.key)}
+    {#if mark.band}
+      <rect class="annotation" x={mark.x[0]} y={mark.y[0]} width={mark.x[1] - mark.x[0]} height={mark.y[1] - mark.y[0]} fill={mark.color} fill-opacity="0.1" />
+    {/if}
+  {/each}
+{/snippet}
+
+{#snippet overlay({ context }: { context: Parameters<typeof placeMarks>[0] })}
+  {#each placeMarks(context) as mark (mark.key)}
+    {@const vertical = mark.x[0] === mark.x[1]}
+    {#if !mark.band}
+      <line class="annotation" x1={mark.x[0]} x2={mark.x[1]} y1={mark.y[0]} y2={mark.y[1]} stroke={mark.color} stroke-dasharray="4 4" />
+    {/if}
+    {#if mark.label}
+      <text
+        class="annotation annotation-label"
+        x={vertical ? mark.x[0] + 4 : mark.x[1] - 4}
+        y={vertical || mark.band ? mark.y[0] + 12 : mark.y[0] - 4}
+        text-anchor={vertical ? 'start' : 'end'}
+        fill={mark.color}
+      >
+        {mark.label}
+      </text>
+    {/if}
+  {/each}
   {#each shown as trace (trace.key)}
     {#if showDots}<Points seriesKey={trace.key} r={4} fill={trace.color} {...hoverPoints} />{/if}
     {#if showLabels}
@@ -577,7 +658,7 @@
             xScale={categoryScale}
             seriesLayout={layout === 'group' ? 'overlap' : layout}
             yPadding={timelineYPadding}
-            belowMarks={plotClip || kind === 'area' ? plotDefs : undefined}
+            belowMarks={plotClip || kind === 'area' || axes.belowMarks ? underlay : undefined}
             brush={brush && continuous && !compact}
             highlight={{ lines: hoverRule, points: { ...hoverPoints, r: 4 } }}
             props={{
@@ -730,6 +811,16 @@
     outline: 2px solid var(--ds-accent);
     outline-offset: 2px;
     border-radius: var(--ds-radius-sm);
+  }
+  .annotation {
+    pointer-events: none;
+  }
+  .annotation-label {
+    font-size: 11px;
+    paint-order: stroke;
+    stroke: var(--ds-background);
+    stroke-width: 3px;
+    stroke-linejoin: round;
   }
   .aesir-chart :global(.value-label) {
     font-size: 11px;

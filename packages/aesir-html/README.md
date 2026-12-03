@@ -52,6 +52,8 @@ Set `from` and `to` to set the visible time window. With `animate-window`, keep 
 
 Set the `loading` attribute to show a skeleton while data loads, or set `error` to a message to show it in place of the plot.
 
+Set `annotations` to a JSON array of reference marks, such as `[{"y":90,"label":"Limit"},{"x":[1767258000000,1767265200000],"label":"Maintenance"}]`. A `y` value draws a horizontal line, an `x` value a vertical one, and a `[from, to]` pair shades a band.
+
 ## Git submodule
 
 If the application uses Git submodules instead of npm, pin one of the generated distribution branches. Put the submodule in the application's public assets directory, for example `public/vendor/aesir-html` in Vite.

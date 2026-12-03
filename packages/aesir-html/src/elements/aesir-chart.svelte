@@ -32,6 +32,7 @@
       yMin: { type: 'Number', attribute: 'y-min' },
       yMax: { type: 'Number', attribute: 'y-max' },
       scale: { type: 'Number' },
+      annotations: {},
       loading: { type: 'Boolean' },
       error: {}
     }
@@ -42,10 +43,18 @@
   import { AesirChart } from '@aesir/svelte/components/aesir-chart';
   import { parseJson } from '../parse.js';
 
-  let { data = [], series = [], colors, arcRange, radiusRange, ...props } = $props();
+  let { data = [], series = [], colors, arcRange, radiusRange, annotations, ...props } = $props();
 </script>
 
-<AesirChart {...props} data={parseJson(data)} series={parseJson(series)} colors={parseJson(colors)} arcRange={parseJson(arcRange)} radiusRange={parseJson(radiusRange)} />
+<AesirChart
+  {...props}
+  data={parseJson(data)}
+  series={parseJson(series)}
+  colors={parseJson(colors)}
+  arcRange={parseJson(arcRange)}
+  radiusRange={parseJson(radiusRange)}
+  annotations={parseJson(annotations)}
+/>
 
 <style>
   :host {

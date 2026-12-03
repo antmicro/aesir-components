@@ -50,3 +50,9 @@ Rows with the same x value and series are summed.
 Bars below zero turn red.
 
 <ChartExample name="bar/negative" title="Negative values" />
+
+## Target line
+
+A `y` annotation draws a reference line across the bars.
+
+<ChartExample name="bar/target" title="Target line" />

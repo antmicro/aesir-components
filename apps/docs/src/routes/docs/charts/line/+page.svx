@@ -56,3 +56,9 @@ Set `seriesKey` when each row holds one series value.
 `brush` lets people drag across the plot to zoom. Double-click to reset.
 
 <ChartExample name="line/zoom" title="Zoom" />
+
+## Annotations
+
+`annotations` marks thresholds, periods, and events. A `y` value draws a horizontal line, an `x` value a vertical one, and a `[from, to]` pair shades a band. Marks outside the visible range are left out, so set `yMin` and `yMax` to keep a threshold in view.
+
+<ChartExample name="line/annotations" title="Annotations" />

@@ -40,3 +40,42 @@ test('a modular chart shows loading and error states from attributes', async () 
   await expect.poll(() => state()?.getAttribute('aria-label')).toBe('CPU. Could not load metrics.');
   expect(state().textContent).toBe('Could not load metrics.');
 });
+
+test('a modular chart draws annotations from a JSON attribute inside the plot', async () => {
+  const hour = 3_600_000;
+  const start = 1_767_254_400_000;
+  const data = JSON.stringify(Array.from({ length: 5 }, (_, index) => ({ timestamp: start + index * hour, value: 20 + index * 10 })));
+  const annotations = JSON.stringify([{ y: 50, label: 'Limit' }, { x: [start + hour, start + 2 * hour], label: 'Maintenance' }, { x: start + 3 * hour }, { y: 500, label: 'Out of view' }]);
+
+  await mount(`<aesir-chart label="CPU" style="width: 400px" y-min="0" y-max="100" data='${data}' annotations='${annotations}'></aesir-chart>`);
+  const chart = document.querySelector('aesir-chart');
+  const root = chart.shadowRoot;
+  await expect.poll(() => root.querySelectorAll('line.annotation').length).toBe(2);
+
+  const plot = root.querySelector('.lc-chart-clip, svg').getBoundingClientRect();
+  const [limit, deploy] = root.querySelectorAll('line.annotation');
+  expect(Number(limit.getAttribute('y1'))).toBe(Number(limit.getAttribute('y2')));
+  expect(Number(deploy.getAttribute('x1'))).toBe(Number(deploy.getAttribute('x2')));
+  for (const line of [limit, deploy]) {
+    const box = line.getBoundingClientRect();
+    expect(box.top).toBeGreaterThanOrEqual(plot.top);
+    expect(box.bottom).toBeLessThanOrEqual(plot.bottom);
+  }
+
+  const band = root.querySelector('rect.annotation');
+  expect(Number(band.getAttribute('width'))).toBeGreaterThan(0);
+  expect([...root.querySelectorAll('text.annotation')].map((label) => label.textContent)).toEqual(['Limit', 'Maintenance']);
+  expect(root.querySelector('[role="img"]').getAttribute('aria-label')).toContain('Marked: Limit, Maintenance, Out of view.');
+});
+
+test('a horizontal bar chart draws value annotations as vertical lines', async () => {
+  await mount(
+    `<aesir-chart type="bar" orientation="horizontal" label="Visitors" style="width: 400px" data='[{"label":"A","value":10},{"label":"B","value":30}]' annotations='[{"y":20},{"x":"B"}]'></aesir-chart>`
+  );
+  const root = document.querySelector('aesir-chart').shadowRoot;
+  await expect.poll(() => root.querySelectorAll('line.annotation').length).toBe(2);
+
+  const [target, category] = root.querySelectorAll('line.annotation');
+  expect(target.getAttribute('x1')).toBe(target.getAttribute('x2'));
+  expect(category.getAttribute('y1')).toBe(category.getAttribute('y2'));
+});
