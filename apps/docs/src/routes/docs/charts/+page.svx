@@ -7,6 +7,7 @@ icon: chart-no-axes-combined
 ---
 
 <script>
+  import ChartExample from '$lib/components/docs/examples/chart-example.svelte';
   import ChartGallery from '$lib/components/docs/examples/chart-gallery.svelte';
 </script>
 
@@ -45,3 +46,13 @@ import '@aesir/html/components/aesir-chart';
 - Missing values leave a gap. Stacked layouts count them as 0.
 - Click a legend entry to hide or show its series.
 - In HTML, pass `data` and `series` as JSON attributes or assign arrays to the properties.
+
+## Loading and errors
+
+Set `loading` while data is on its way. The plot is replaced with a skeleton that follows the chart type.
+
+<ChartExample name="bar/loading" title="Loading" />
+
+Set `error` to a message to show it in place of the plot. `loading` takes precedence over `error`, and both take precedence over the "No data" state.
+
+<ChartExample name="line/error" title="Error" />

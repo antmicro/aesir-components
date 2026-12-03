@@ -95,7 +95,9 @@ const chartRows = (type) => {
       ),
     row('colors', 'readonly string[]', 'chartColors', 'Palette for series and categories, in order. Repeats when exhausted.'),
     has(['scatter']) && row('zoom', 'boolean', 'false', 'Ctrl + scroll, pinch, or double-click zooms. Shift + double-click zooms out. Dragging pans.'),
-    row('scale', 'number', '1', 'Divisor applied to values before plotting.')
+    row('scale', 'number', '1', 'Divisor applied to values before plotting.'),
+    row('loading', 'boolean', 'false', 'Shows a skeleton in place of the plot while data loads.'),
+    row('error', 'string', 'none', 'Message shown in place of the plot, for example when data failed to load.')
   ].filter(Boolean);
 };
 const formatValueRow = row('formatValue', '(value: number) => string', 'none', 'Formats values in tooltips and summaries. Receives the value before scale.');

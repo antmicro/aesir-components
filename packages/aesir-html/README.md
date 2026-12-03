@@ -50,6 +50,8 @@ Set `series-key` to split long-format rows into one series per value of that fie
 
 Set `from` and `to` to set the visible time window. With `animate-window`, keep the preceding sample for a continuous transition. The `scale` attribute divides plotted values. Set the `formatValue` JavaScript property to format the original value. Override `--aesir-chart-height` to set the plot height.
 
+Set the `loading` attribute to show a skeleton while data loads, or set `error` to a message to show it in place of the plot.
+
 ## Git submodule
 
 If the application uses Git submodules instead of npm, pin one of the generated distribution branches. Put the submodule in the application's public assets directory, for example `public/vendor/aesir-html` in Vite.

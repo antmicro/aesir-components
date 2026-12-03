@@ -24,3 +24,19 @@ test('a modular rolling chart retains time labels as they move in a narrow plot'
   expect(tick(10)).toBe(previous);
   expect(tick(12)).toBeTruthy();
 });
+
+test('a modular chart shows loading and error states from attributes', async () => {
+  await mount('<aesir-chart label="CPU" loading></aesir-chart>');
+  const chart = document.querySelector('aesir-chart');
+  const state = () => chart.shadowRoot.querySelector('[role="img"]');
+
+  await expect.poll(() => state()?.getAttribute('aria-label')).toBe('CPU. Loading.');
+  const skeleton = state().querySelector('.aesir-skeleton');
+  expect(skeleton.getBoundingClientRect().height).toBeGreaterThan(50);
+  expect(getComputedStyle(skeleton).backgroundImage).not.toBe('none');
+
+  chart.removeAttribute('loading');
+  chart.setAttribute('error', 'Could not load metrics.');
+  await expect.poll(() => state()?.getAttribute('aria-label')).toBe('CPU. Could not load metrics.');
+  expect(state().textContent).toBe('Could not load metrics.');
+});

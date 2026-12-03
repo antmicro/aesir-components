@@ -30,6 +30,7 @@
   import { prefersReducedMotion, Tween } from 'svelte/motion';
   import { ArcChart, AreaChart, Axis, Bar, BarChart, ChartClipPath, Labels, LineChart, PieChart, Points, RectClipPath, ScatterChart, Tooltip } from 'layerchart/svg';
   import { autoScale } from 'layerchart';
+  import { AesirSkeleton } from '../aesir-skeleton/index.js';
   import type { ChartAccessor, ChartProps, ChartSample } from './types.js';
 
   let {
@@ -65,6 +66,8 @@
     scale = 1,
     formatValue,
     colors,
+    loading = false,
+    error,
     class: className,
     ...rest
   }: ChartProps = $props();
@@ -342,6 +345,10 @@
     return label + ', ' + kind + ' chart. ' + points.length + ' samples.';
   });
 
+  // Loading placeholders follow the outline of each chart type: bars, a circle, or a plot-sized block.
+  const skeletonShape = $derived(kind === 'bar' || kind === 'waterfall' ? 'bars' : kind === 'pie' || kind === 'arc' || kind === 'radar' ? 'round' : 'block');
+  const skeletonBars = [55, 80, 40, 95, 65, 75, 50];
+
   function windowTicks(width: number) {
     const span = end - start;
     const step = span > 86_400_000 ? 86_400_000 : 60_000;
@@ -436,7 +443,19 @@
   {/if}
   <div class="chart">
     {#if !compact && caption}<p class="axis-label" aria-hidden="true">{caption}</p>{/if}
-    {#if !first}
+    {#if loading}
+      <div class="plot-state" role="img" aria-label={label + '. Loading.'} aria-busy="true" data-shape={skeletonShape} data-orientation={horizontal ? 'horizontal' : undefined}>
+        {#if skeletonShape === 'bars'}
+          {#each skeletonBars as size, index (index)}
+            <AesirSkeleton radius="sm" {...horizontal ? { width: size + '%' } : { height: size + '%' }} />
+          {/each}
+        {:else}
+          <AesirSkeleton radius={skeletonShape === 'round' ? 'full' : 'lg'} />
+        {/if}
+      </div>
+    {:else if word(error)}
+      <p class="empty-text" data-state="error" role="img" aria-label={label + '. ' + error}>{error}</p>
+    {:else if !first}
       <p class="empty-text" role="img" aria-label={label + '. No data.'}>No data</p>
     {:else}
       <div class="plot" role="img" aria-label={name}>
@@ -630,6 +649,38 @@
     border-radius: var(--ds-radius-lg);
     color: var(--ds-foreground-muted);
     font-size: var(--ds-font-size-sm);
+  }
+  .empty-text[data-state='error'] {
+    padding: var(--ds-spacing-4);
+    color: var(--ds-foreground-red);
+    text-align: center;
+  }
+  .plot-state {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    gap: var(--ds-spacing-2);
+    min-height: 0;
+  }
+  .plot-state :global(.aesir-skeleton) {
+    flex: 1 1 0;
+    height: 100%;
+  }
+  .plot-state[data-orientation='horizontal'] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .plot-state[data-orientation='horizontal'] :global(.aesir-skeleton) {
+    height: auto;
+  }
+  .plot-state[data-shape='round'] {
+    justify-content: center;
+    align-items: center;
+  }
+  .plot-state[data-shape='round'] :global(.aesir-skeleton) {
+    flex: none;
+    width: auto;
+    aspect-ratio: 1;
   }
   .plot {
     position: relative;

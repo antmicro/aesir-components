@@ -31,7 +31,9 @@
       radiusRange: { attribute: 'radius-range' },
       yMin: { type: 'Number', attribute: 'y-min' },
       yMax: { type: 'Number', attribute: 'y-max' },
-      scale: { type: 'Number' }
+      scale: { type: 'Number' },
+      loading: { type: 'Boolean' },
+      error: {}
     }
   }}
 />
