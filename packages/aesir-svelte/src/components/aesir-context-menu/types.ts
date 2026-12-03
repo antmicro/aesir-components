@@ -8,6 +8,7 @@ export type ContextMenuContext = {
   getModal: () => boolean;
   setOpen: (value: boolean, options?: ContextMenuOpenOptions) => void;
   getPosition: () => ContextMenuPosition;
+  getRoot: () => HTMLElement | undefined;
   setPosition: (x: number, y: number) => void;
   setContent: (element: HTMLElement | undefined) => void;
   submenu: DropdownSubmenuController;

@@ -334,9 +334,9 @@
   :global {
     :root {
       --aesir-overlay-z-popover: 50;
-      --aesir-overlay-z-tooltip: 60;
       --aesir-overlay-z-dialog: 70;
-      --aesir-overlay-z-toast: 80;
+      --aesir-overlay-z-tooltip: 80;
+      --aesir-overlay-z-toast: 90;
     }
 
     .aesir-overlay-motion {

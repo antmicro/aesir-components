@@ -229,19 +229,27 @@ aesir-toaster {
 	position: relative;
 }
 
-aesir-dropdown,
-aesir-popover {
-	z-index: var(--aesir-overlay-z-popover);
+/*
+ * Overlays render inside their element's shadow root, so the element's own layer caps them.
+ * Open elements rise to their overlay layer, ahead of page styles that pin them, such as a sticky sidebar.
+ * Change the layers through the --aesir-overlay-z-* properties.
+ */
+aesir-dropdown[open],
+aesir-popover[open],
+aesir-navbar[mobileopen] {
+	z-index: var(--aesir-overlay-z-popover) !important;
 }
 
-aesir-tooltip {
-	z-index: var(--aesir-overlay-z-tooltip);
+aesir-tooltip:hover,
+aesir-tooltip:focus-within {
+	z-index: var(--aesir-overlay-z-tooltip) !important;
 }
 
 aesir-dialog[open],
 aesir-drawer[open],
-aesir-command-menu[open] {
-	z-index: var(--aesir-overlay-z-dialog);
+aesir-command-menu[open],
+aesir-sidebar[open] {
+	z-index: var(--aesir-overlay-z-dialog) !important;
 }
 
 aesir-toaster {

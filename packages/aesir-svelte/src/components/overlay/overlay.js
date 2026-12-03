@@ -299,6 +299,12 @@ export function getFloatingOverlayZIndex(anchor) {
   return Math.max(popoverZ, (modalZ || dialogZ) + 1);
 }
 
+/** The z-index declaration a floating panel anchored at `anchor` needs, or nothing outside modals. */
+export function floatingZIndexStyle(anchor) {
+  const zIndex = getFloatingOverlayZIndex(anchor);
+  return zIndex === undefined ? '' : `z-index:${zIndex};`;
+}
+
 const createsFixedContainingBlock = (element) => {
   const style = getComputedStyle(element);
   const containment = (style.contain || '').split(/\s+/);
@@ -393,7 +399,7 @@ export function getAnchoredPosition(anchorNode, overlayNode, { placement = 'bott
     left: viewportLeft - containingBlock.left,
     originX,
     originY,
-    style: `top:${viewportTop - containingBlock.top}px;left:${viewportLeft - containingBlock.left}px;width:${overlayWidth}px;max-width:${viewportWidth}px;max-height:${Math.min(maxHeight, availableHeight)}px;--aesir-overlay-transform-origin:${originX}px ${originY}px;`
+    style: `top:${viewportTop - containingBlock.top}px;left:${viewportLeft - containingBlock.left}px;width:${overlayWidth}px;max-width:${viewportWidth}px;max-height:${Math.min(maxHeight, availableHeight)}px;--aesir-overlay-transform-origin:${originX}px ${originY}px;${floatingZIndexStyle(anchorNode)}`
   };
 }
 
@@ -410,7 +416,8 @@ export function autoUpdateOverlayPosition(anchorNode, overlayNode, onUpdate) {
   observer?.observe(overlayNode);
   ownerWindow.addEventListener('resize', update);
   ownerWindow.addEventListener('scroll', update, true);
-  update();
+  // Place the overlay before its first paint, so it never shows in the wrong spot or layer.
+  onUpdate();
 
   return () => {
     cancelAnimationFrame(frame);

@@ -177,7 +177,7 @@
   }
   :global(.aesir-hover-card) {
     position: fixed;
-    z-index: var(--ds-z-popover, 1000);
+    z-index: var(--aesir-overlay-z-popover, 50);
     max-width: min(24rem, calc(100vw - 2rem));
     padding: var(--ds-spacing-4);
     border: 1px solid var(--ds-border);

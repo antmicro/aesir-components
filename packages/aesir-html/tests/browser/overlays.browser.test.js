@@ -109,6 +109,58 @@ describe('HTML overlay contracts', () => {
     expect(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)).toBe(document.querySelector('aesir-tooltip'));
   });
 
+  test('closed overlay triggers stay below page layers such as drawers', async () => {
+    await mount(`
+      <aesir-dropdown label="Metric"><button type="button">Metric</button></aesir-dropdown>
+      <aesir-popover><button type="button">Details</button><div slot="content">Details</div></aesir-popover>
+      <aesir-tooltip content="Help"><button type="button">Help</button></aesir-tooltip>
+      <div id="layer" style="position: fixed; inset: 0; z-index: 20; background: black"></div>
+    `);
+
+    for (const name of ['Metric', 'Details', 'Help']) {
+      const rect = page.getByRole('button', { name }).element().getBoundingClientRect();
+      expect(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)?.id).toBe('layer');
+    }
+  });
+
+  test('open mobile sidebar drawer paints above page layers', async () => {
+    await page.viewport(375, 812);
+    // Apps pin the sidebar as a sticky header on small screens, which gives it its own stacking context.
+    const pageStyle = document.createElement('style');
+    pageStyle.textContent = 'aesir-sidebar { position: sticky; top: 0; z-index: 20; }';
+    document.head.append(pageStyle);
+    await mount(`
+      <aesir-sidebar open items='[{"label":"Home","value":"home"}]'></aesir-sidebar>
+      <div id="layer" style="position: fixed; inset: 0; z-index: 45; background: black"></div>
+    `);
+
+    const sidebar = document.querySelector('aesir-sidebar');
+    const drawer = sidebar.shadowRoot.querySelector('[role="dialog"]');
+    await expect.poll(() => drawer.getBoundingClientRect().width).toBeGreaterThan(0);
+    const rect = drawer.getBoundingClientRect();
+    expect(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)).toBe(sidebar);
+    pageStyle.remove();
+    await page.viewport(1280, 720);
+  });
+
+  test('dropdown opened inside a dialog paints above the dialog', async () => {
+    await mount(`
+      <aesir-dialog open title="Settings">
+        <aesir-dropdown label="Row actions" items='[{"label":"Edit","value":"edit"}]'><button type="button">Actions</button></aesir-dropdown>
+      </aesir-dialog>
+    `);
+
+    await page.getByRole('button', { name: 'Actions' }).click();
+    const item = page.getByRole('menuitem', { name: 'Edit' });
+    await expect.element(item).toBeVisible();
+    const rect = item.element().getBoundingClientRect();
+    const hit = item
+      .element()
+      .getRootNode()
+      .elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    expect(item.element() === hit || item.element().contains(hit)).toBe(true);
+  });
+
   test('popover exposes trigger state, closes with Escape, and restores focus', async () => {
     await mount(
       `<aesir-popover>

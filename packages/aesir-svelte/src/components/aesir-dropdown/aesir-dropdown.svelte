@@ -3,7 +3,7 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { onDestroy } from 'svelte';
   import { cubicOut } from 'svelte/easing';
-  import { autoUpdateOverlayPosition, getFixedPositionOffset, getFocusableElements, portal, registerDismissableOverlay } from '../overlay/overlay.js';
+  import { autoUpdateOverlayPosition, floatingZIndexStyle, getFixedPositionOffset, getFocusableElements, portal, registerDismissableOverlay } from '../overlay/overlay.js';
   import { createPresence } from '../overlay/presence.svelte.js';
   import { matchesShortcut } from '../keyboard/shortcut.js';
   import AesirButton from '../aesir-button/aesir-button.svelte';
@@ -200,7 +200,7 @@
     const originX = Math.min(Math.max(anchor.left + anchor.width / 2 - viewportLeft, 0), menuWidth);
     const originY = resolvedPlacement === 'top' ? menuHeight : 0;
     const widthConstraints = mobileFull || matchTriggerWidth || matchViewportWidth ? `width: ${menuWidth}px; min-width: ${menuWidth}px;` : `min-width: min(var(--ds-spacing-48), ${availableWidth}px);`;
-    position = `top: ${top}px; left: ${left}px; max-width: ${availableWidth}px; ${widthConstraints} --aesir-dropdown-available-height: ${availableHeight}px; --aesir-overlay-transform-origin: ${originX}px ${originY}px;`;
+    position = `top: ${top}px; left: ${left}px; max-width: ${availableWidth}px; ${widthConstraints} --aesir-dropdown-available-height: ${availableHeight}px; --aesir-overlay-transform-origin: ${originX}px ${originY}px; ${floatingZIndexStyle(anchorElement ?? triggerRef)}`;
   };
   const openMenu = ({ skipMotion = false }: DropdownOpenOptions = {}) => {
     clearTimeout(hoverTimer);

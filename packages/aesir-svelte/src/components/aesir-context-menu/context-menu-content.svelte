@@ -3,6 +3,7 @@
   import type { HTMLAttributes, MouseEventHandler } from 'svelte/elements';
   import { getContext, onDestroy, setContext, tick } from 'svelte';
   import { matchesShortcut } from '../keyboard/shortcut.js';
+  import { floatingZIndexStyle } from '../overlay/overlay.js';
   import ContextMenuPortal from './context-menu-portal.svelte';
   import type { ContextMenuContext } from './types.js';
 
@@ -123,7 +124,7 @@
       const rect = localRef.getBoundingClientRect();
       const left = Math.min(Math.max(position.x, gutter), Math.max(window.innerWidth - rect.width - gutter, gutter));
       const top = Math.min(Math.max(position.y, gutter), Math.max(window.innerHeight - rect.height - gutter, gutter));
-      style = `top: ${top}px; left: ${left}px;`;
+      style = `top: ${top}px; left: ${left}px; ${floatingZIndexStyle(menu?.getRoot?.())}`;
       focusItem(0);
     });
   });

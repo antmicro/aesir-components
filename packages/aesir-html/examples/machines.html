@@ -319,19 +319,19 @@
       </tr>
     </template>
 
-    <aesir-dialog id="schedule-dialog" dialog-title="Schedule event" has-footer style="--aesir-overlay-z-popover: calc(var(--aesir-overlay-z-dialog, 70) + 1)">
+    <aesir-dialog id="schedule-dialog" dialog-title="Schedule event" has-footer>
       <div class="schedule-form">
         <p class="summary">Machine: render-01<br />Times use your local timezone: <span id="timezone"></span>.</p>
         <aesir-input id="schedule-name" name="action-name" autocomplete="off" label="Event name (optional)" placeholder="e.g. Nightly restart"></aesir-input>
         <div class="schedule-field">
           <span>Action</span>
-          <aesir-dropdown id="schedule-action" label="Action" width="full" align="start" match-trigger-width content-style="z-index:calc(var(--aesir-overlay-z-dialog, 70) + 1)">
+          <aesir-dropdown id="schedule-action" label="Action" width="full" align="start" match-trigger-width>
             <aesir-button variant="outline" width="full"><span id="action-label">Reboot</span><aesir-icon name="chevron-down" size="16"></aesir-icon></aesir-button>
           </aesir-dropdown>
         </div>
         <div class="schedule-field">
           <span>Repeat</span>
-          <aesir-dropdown id="schedule-repeat" label="Repeat" width="full" align="start" match-trigger-width content-style="z-index:calc(var(--aesir-overlay-z-dialog, 70) + 1)">
+          <aesir-dropdown id="schedule-repeat" label="Repeat" width="full" align="start" match-trigger-width>
             <aesir-button variant="outline" width="full"><span id="repeat-label">Once</span><aesir-icon name="chevron-down" size="16"></aesir-icon></aesir-button>
           </aesir-dropdown>
         </div>
@@ -368,16 +368,6 @@
       }
       .schedule-field > span {
         font-weight: var(--ds-font-weight-medium);
-      }
-      .schedule-form aesir-dropdown[open],
-      .schedule-form aesir-date-picker[open] {
-        position: relative;
-        z-index: calc(var(--aesir-overlay-z-dialog, 70) + 2);
-      }
-      .schedule-field:has(aesir-dropdown[open]),
-      .schedule-date-time:has(aesir-date-picker[open]) {
-        position: relative;
-        z-index: calc(var(--aesir-overlay-z-dialog, 70) + 2);
       }
       .schedule-field aesir-button span {
         flex: 1;
@@ -785,9 +775,6 @@
         padding: var(--ds-spacing-3) var(--ds-spacing-4);
         border-block-end: 1px solid var(--ds-border);
       }
-      #machine-metrics aesir-dropdown[open] {
-        z-index: calc(var(--aesir-overlay-z-popover, 50) + 1);
-      }
       .metric-reading {
         margin-inline-start: auto;
       }
@@ -895,7 +882,7 @@
       }
       #log-history-clear {
         position: absolute;
-        z-index: var(--aesir-overlay-z-popover);
+        z-index: 1;
         inset-block-start: 50%;
         inset-inline-end: var(--ds-spacing-1);
         transform: translateY(-50%);
