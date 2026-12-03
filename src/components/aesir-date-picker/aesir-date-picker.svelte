@@ -4,7 +4,7 @@
   import { AesirCalendar } from '../aesir-calendar/index.js';
   import { AesirIcon } from '../aesir-icon/index.js';
   import { restoreOnFormReset } from '../form-reset.svelte.js';
-  import { autoUpdateAnchoredPosition, getFloatingOverlayZIndex, portal, registerDismissableOverlay } from '../overlay/overlay.js';
+  import { autoUpdateAnchoredPosition, portal, registerDismissableOverlay } from '../overlay/overlay.js';
   type DatePickerProps = Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'onselect'> & {
     value?: string;
     open?: boolean;
@@ -68,10 +68,7 @@
   });
   $effect(() => {
     if (!open || !trigger || !calendar) return;
-    return autoUpdateAnchoredPosition(trigger, calendar, { width: 304 }, (next: { style: string }) => {
-      const zIndex = getFloatingOverlayZIndex(trigger);
-      position = `${next.style}${zIndex === undefined ? '' : `z-index:${zIndex};`}`;
-    });
+    return autoUpdateAnchoredPosition(trigger, calendar, { width: 304 }, (next: { style: string }) => (position = next.style));
   });
   $effect(() => {
     if (!open || !root) return;

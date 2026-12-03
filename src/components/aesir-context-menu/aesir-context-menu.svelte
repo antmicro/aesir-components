@@ -62,6 +62,7 @@
     getModal: () => modal,
     setOpen,
     getPosition: () => position,
+    getRoot: () => rootRef,
     setPosition,
     setContent: (element) => (contentRef = element),
     submenu
