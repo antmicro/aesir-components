@@ -334,7 +334,7 @@
     if (hidden.has(key)) hidden.delete(key);
     else if (shown.length > 1) hidden.add(key);
   }
-  const scatterSeries = $derived(kind === 'scatter' ? traces.map((trace) => ({ ...trace, data: points.filter((point) => point.seriesKey === trace.key) })) : []);
+  const scatterSeries = $derived(kind === 'scatter' ? traces.filter(({ key }) => !hidden.has(key)).map((trace) => ({ ...trace, data: points.filter((point) => point.seriesKey === trace.key) })) : []);
   const y = $derived(kind === 'waterfall' ? ['start', 'end'] : shown.length === 1 ? shown[0].value : shown.map((item) => item.value));
   // Annotations are drawn from the chart's own scales, so values follow `scale` and categories sit on band centers.
   type Scale = ((value: unknown) => number) & { domain(): unknown[]; bandwidth?: () => number };
@@ -696,6 +696,7 @@
         {:else if kind === 'scatter'}
           <ScatterChart
             {...axes}
+            data={scatterSeries.flatMap(({ data }) => data)}
             y={(point: Point) => point.value / divisor}
             series={scatterSeries}
             xPadding={radiusField ? [radii[1], radii[1]] : [8, 8]}
