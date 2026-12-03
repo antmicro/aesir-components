@@ -105,9 +105,10 @@
   const tick = { tickLabelProps, tickMarks: false, tickLength: 12, tickOcclusion: { padding: 8 } };
   const axisBottom = 30;
   const windowAxisGutter = 18;
-  // Shared hover styles: a dashed rule and dots ringed in the page background, so they read in both themes.
+  // Shared hover styles: a dashed rule, and plain dots in the series color on lines.
   const hoverRule = { stroke: 'var(--ds-border-hover)', dashArray: '3 3' };
-  const hoverPoints = { stroke: 'var(--ds-background)', strokeWidth: 2 };
+  const hoverPoints = { strokeWidth: 0 };
+  const scatterHoverPoints = { stroke: 'var(--ds-background)', strokeWidth: 2 };
   const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
   const timestamp = (value: unknown): value is number => finite(value) && Math.abs(value) <= 8.64e15;
   const word = (value: unknown): value is string => typeof value === 'string' && !!value.trim();
@@ -701,7 +702,7 @@
             yPadding={yDomain ? undefined : [radii[1], radii[1]]}
             r={radiusField ? 'radius' : undefined}
             rRange={radiusField ? radii : undefined}
-            highlight={{ lines: hoverRule, points: hoverPoints, r: !!radiusField, axis: 'both' }}
+            highlight={{ lines: hoverRule, points: scatterHoverPoints, r: !!radiusField, axis: 'both' }}
             transform={zoom && !compact
               ? { mode: 'domain', scaleExtent: [1, 20], scrollActivationKey: 'control', domainExtent: { x: { min: 'data', max: 'data' }, y: { min: 'data', max: 'data' } } }
               : undefined}
