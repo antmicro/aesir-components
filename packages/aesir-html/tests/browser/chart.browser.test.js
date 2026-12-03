@@ -1,4 +1,5 @@
 import '../../dist/components/aesir-chart.min.js';
+import { page } from 'vitest/browser';
 import { afterEach, expect, test } from 'vitest';
 import { mount } from './test-utils.js';
 
@@ -132,3 +133,40 @@ test('value-colors leaves charts with several series in their series colors', as
   await expect.poll(() => root.querySelectorAll('.legend li').length).toBe(2);
   expect(root.querySelector('linearGradient[id$="-value"]')).toBeNull();
 });
+
+for (const [name, type, attributes] of [
+  ['line', 'line', ''],
+  ['step line', 'line', 'curve="step"'],
+  ['line with dots', 'line', 'dots'],
+  ['area', 'area', '']
+]) {
+  test(`a category ${name} chart shows the point nearest the pointer in its tooltip`, async () => {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+    const data = JSON.stringify(months.map((month, index) => ({ month, visitors: 100 + index * 20 })));
+    const series = JSON.stringify([{ key: 'visitors', label: 'Visitors' }]);
+    await mount(`<aesir-chart type="${type}" ${attributes} label="Visitors" x="month" style="width: 600px" data='${data}' series='${series}'></aesir-chart>`);
+    const root = document.querySelector('aesir-chart').shadowRoot;
+
+    const tick = (label) => [...root.querySelectorAll('text.lc-axis-tick-label')].find((text) => text.textContent.trim() === label);
+    await expect.poll(() => tick('Jun')).toBeTruthy();
+    const center = (label) => {
+      const rect = tick(label).getBoundingClientRect();
+      return rect.left + rect.width / 2;
+    };
+    const step = center('Mar') - center('Feb');
+    const layer = root.querySelector('.lc-tooltip-context');
+    const plot = layer.getBoundingClientRect();
+    const tooltip = () => root.querySelector('.lc-tooltip-content')?.textContent ?? '';
+
+    // Either side of a point, up to halfway to its neighbour, shows that point.
+    for (const [x, expected] of [
+      [center('Feb') - step * 0.3, 'Feb'],
+      [center('Feb') + step * 0.05, 'Feb'],
+      [center('Feb') + step * 0.3, 'Feb'],
+      [center('Mar') - step * 0.3, 'Mar']
+    ]) {
+      await page.elementLocator(layer).hover({ position: { x: x - plot.left, y: plot.height / 2 } });
+      await expect.poll(tooltip).toContain(expected);
+    }
+  });
+}
