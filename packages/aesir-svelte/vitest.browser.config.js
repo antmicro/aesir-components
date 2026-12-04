@@ -8,6 +8,9 @@ export default defineConfig({
   },
   test: {
     include: ['tests/browser/**/*.browser.test.js'],
+    maxWorkers: 4,
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
     browser: {
       enabled: true,
       headless: true,
