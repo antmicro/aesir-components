@@ -73,6 +73,8 @@ export type ChartProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
    * Values below the first stop take its color, and values above the last stop take the last color.
    */
   valueColors?: readonly ChartValueColor[];
+  /** Reads the tooltip heading of each sample, in place of its x value. */
+  tooltipLabel?: ChartAccessor<string | undefined>;
   /** Shows a skeleton in place of the plot while data loads. */
   loading?: boolean;
   /** Shows this message in place of the plot, for example when data failed to load. */
