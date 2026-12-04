@@ -3,7 +3,8 @@
   import { AesirBadge } from '../aesir-badge/index.js';
   import { AesirIcon } from '../aesir-icon/index.js';
   import { restoreOnFormReset } from '../form-reset.svelte.js';
-  import { autoUpdateAnchoredPosition, portal, registerDismissableOverlay } from '../overlay/overlay.js';
+  import { portal } from '../overlay/overlay.js';
+  import { listboxPopup, nextEnabled } from '../listbox.svelte.js';
   import { createPresence } from '../overlay/presence.svelte.js';
 
   type TagValue = string | number;
@@ -117,12 +118,6 @@
     if ((disabled || full) && open) close();
   });
 
-  const nextEnabled = (start: number, direction: number) => {
-    for (let index = start + direction; index >= 0 && index < filtered.length; index += direction) {
-      if (!filtered[index].disabled) return index;
-    }
-    return start;
-  };
   const setActive = (index: number) => {
     activeValue = filtered[index]?.value ?? null;
   };
@@ -164,11 +159,11 @@
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       showOptions();
-      setActive(nextEnabled(active, 1));
+      setActive(nextEnabled(filtered, active, 1));
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       showOptions();
-      setActive(active < 0 ? nextEnabled(filtered.length, -1) : nextEnabled(active, -1));
+      setActive(active < 0 ? nextEnabled(filtered, filtered.length, -1) : nextEnabled(filtered, active, -1));
     } else if (event.key === 'Enter') {
       if (!open && !query.trim()) return;
       event.preventDefault();
@@ -183,24 +178,19 @@
     }
   };
 
-  $effect(() => {
-    if (!open || !control || !list) return;
-    return autoUpdateAnchoredPosition(control, list, { matchWidth: true, maxHeight }, (next: { style: string }) => (position = next.style));
-  });
-
-  $effect(() => {
-    if (open && active >= 0) list?.querySelector(`[id="${uid}-option-${active}"]`)?.scrollIntoView({ block: 'nearest' });
-  });
-  $effect(() => {
-    if (!open || !root) return;
-    return registerDismissableOverlay(root.ownerDocument, {
-      branches: () => [root, list],
-      exclusive: true,
-      onDismiss: (reason: string) => {
-        close();
-        if (reason === 'escape') input?.focus();
-      }
-    });
+  listboxPopup({
+    open: () => open,
+    root: () => root,
+    anchor: () => control,
+    list: () => list,
+    placement: () => ({ matchWidth: true, maxHeight }),
+    onposition: (style) => (position = style),
+    active: () => active,
+    optionId: (index) => `${uid}-option-${index}`,
+    ondismiss: (reason) => {
+      close();
+      if (reason === 'escape') input?.focus();
+    }
   });
 </script>
 
@@ -249,7 +239,7 @@
       oninput={() => {
         if (disabled || full) return;
         open = true;
-        setActive(nextEnabled(-1, 1));
+        setActive(nextEnabled(filtered, -1, 1));
       }}
       onkeydown={onkey}
     />

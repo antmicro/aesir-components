@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import { AesirIcon } from '../aesir-icon/index.js';
-  import { autoUpdateAnchoredPosition, portal, registerDismissableOverlay } from '../overlay/overlay.js';
+  import { portal } from '../overlay/overlay.js';
+  import { listboxPopup, nextEnabled } from '../listbox.svelte.js';
   import { restoreOnFormReset } from '../form-reset.svelte.js';
   type AutocompleteValue = string | number;
   type AutocompleteOption = { label: string; value: AutocompleteValue; disabled?: boolean; group?: string };
@@ -81,7 +82,7 @@
   const showOptions = (highlightFirst = false) => {
     if (disabled || open) return;
     filtering = false;
-    activeValue = highlightFirst ? (filtered[nextEnabled(-1, 1)]?.value ?? null) : null;
+    activeValue = highlightFirst ? (filtered[nextEnabled(filtered, -1, 1, loop)]?.value ?? null) : null;
     open = true;
   };
   $effect(() => {
@@ -124,24 +125,11 @@
   $effect(() => {
     input?.setCustomValidity(required && !disabled && !hasValue && query ? 'Select an option.' : '');
   });
-  const nextEnabled = (start: number, direction: number) => {
-    if (loop && filtered.length) {
-      for (let attempt = 0; attempt < filtered.length; attempt += 1) {
-        const index = (start + direction * (attempt + 1) + filtered.length * 2) % filtered.length;
-        if (!filtered[index].disabled) return index;
-      }
-      return start;
-    }
-    for (let index = start + direction; index >= 0 && index < filtered.length; index += direction) {
-      if (!filtered[index].disabled) return index;
-    }
-    return start;
-  };
   const setActive = (index: number) => {
     activeValue = filtered[index]?.value ?? null;
   };
   $effect(() => {
-    if (open && activeValue != null && active < 0) setActive(nextEnabled(-1, 1));
+    if (open && activeValue != null && active < 0) setActive(nextEnabled(filtered, -1, 1, loop));
   });
   const choose = (option: AutocompleteOption) => {
     if (option.disabled) return;
@@ -156,34 +144,30 @@
   const onkey = (event: KeyboardEvent) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      if (open) setActive(nextEnabled(active, 1));
+      if (open) setActive(nextEnabled(filtered, active, 1, loop));
       else showOptions(true);
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
       showOptions();
-      setActive(active < 0 ? nextEnabled(filtered.length, -1) : nextEnabled(active, -1));
+      setActive(active < 0 ? nextEnabled(filtered, filtered.length, -1, loop) : nextEnabled(filtered, active, -1, loop));
     } else if (event.key === 'Enter' && open && filtered[active]) {
       event.preventDefault();
       choose(filtered[active]);
     } else if (event.key === 'Escape' || event.key === 'Tab') close();
   };
-  $effect(() => {
-    if (!open || !input || !list) return;
-    return autoUpdateAnchoredPosition(input.parentElement, list, { matchWidth: true, maxHeight }, (next: { style: string }) => (position = next.style));
-  });
-  $effect(() => {
-    if (open && active >= 0) list?.querySelector(`[id="${uid}-option-${active}"]`)?.scrollIntoView({ block: 'nearest' });
-  });
-  $effect(() => {
-    if (!open || !root) return;
-    return registerDismissableOverlay(root.ownerDocument, {
-      branches: () => [root, list],
-      exclusive: true,
-      onDismiss: (reason: string) => {
-        close();
-        if (reason === 'escape') input?.focus();
-      }
-    });
+  listboxPopup({
+    open: () => open,
+    root: () => root,
+    anchor: () => input?.parentElement,
+    list: () => list,
+    placement: () => ({ matchWidth: true, maxHeight }),
+    onposition: (style) => (position = style),
+    active: () => active,
+    optionId: (index) => `${uid}-option-${index}`,
+    ondismiss: (reason) => {
+      close();
+      if (reason === 'escape') input?.focus();
+    }
   });
 </script>
 
@@ -235,7 +219,7 @@
         value = allowCustomValue && query ? query : null;
         filtering = true;
         open = true;
-        setActive(nextEnabled(-1, 1));
+        setActive(nextEnabled(filtered, -1, 1, loop));
       }}
       onkeydown={onkey}
     />

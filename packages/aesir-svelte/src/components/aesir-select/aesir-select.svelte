@@ -3,7 +3,8 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { onDestroy } from 'svelte';
   import { AesirIcon } from '../aesir-icon/index.js';
-  import { autoUpdateAnchoredPosition, portal, registerDismissableOverlay } from '../overlay/overlay.js';
+  import { portal } from '../overlay/overlay.js';
+  import { listboxPopup, nextEnabled } from '../listbox.svelte.js';
   import { restoreOnFormReset } from '../form-reset.svelte.js';
 
   type Option = { value: string; label: string; disabled?: boolean };
@@ -78,17 +79,8 @@
 
   const firstEnabled = () => items.findIndex((item) => !item.disabled);
   const move = (direction: number) => {
-    if (!items.length) return;
-    let index = active;
-    for (let attempt = 0; attempt < items.length; attempt += 1) {
-      index += direction;
-      if (loop) index = (index + items.length) % items.length;
-      else if (index < 0 || index >= items.length) return;
-      if (!items[index].disabled) {
-        activeValue = items[index].value;
-        return;
-      }
-    }
+    const index = nextEnabled(items, active, direction, loop);
+    if (index !== active) activeValue = items[index].value;
   };
   const show = () => {
     if (disabled || open) return;
@@ -144,23 +136,19 @@
   $effect(() => {
     if (disabled && open) open = false;
   });
-  $effect(() => {
-    if (!open || !trigger || !content) return;
-    return autoUpdateAnchoredPosition(trigger, content, { width: Math.max(trigger.getBoundingClientRect().width, 180), maxHeight: 320 }, (next: { style: string }) => (position = next.style));
-  });
-  $effect(() => {
-    if (!open || !trigger) return;
-    return registerDismissableOverlay(trigger.ownerDocument, {
-      branches: () => [trigger, content],
-      exclusive: true,
-      onDismiss: (reason: string) => {
-        open = false;
-        if (reason === 'escape') trigger?.focus();
-      }
-    });
-  });
-  $effect(() => {
-    if (open && active >= 0) content?.querySelector(`#${optionId(active)}`)?.scrollIntoView({ block: 'nearest' });
+  listboxPopup({
+    open: () => open,
+    root: () => trigger,
+    anchor: () => trigger,
+    list: () => content,
+    placement: () => ({ width: Math.max(trigger?.getBoundingClientRect().width ?? 0, 180), maxHeight: 320 }),
+    onposition: (style) => (position = style),
+    active: () => active,
+    optionId,
+    ondismiss: (reason) => {
+      open = false;
+      if (reason === 'escape') trigger?.focus();
+    }
   });
 </script>
 
