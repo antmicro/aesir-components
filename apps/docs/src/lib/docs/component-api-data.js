@@ -307,6 +307,7 @@ export const componentApiByRoute = {
         row('value', 'unknown', '-', 'Bindable selected item value.', ['bindable']),
         row('expanded', 'unknown[]', '[]', 'Bindable values of expanded branches.', ['bindable']),
         row('label', 'string', "'Tree view'", 'Accessible tree label.'),
+        row('size', "'default' | 'sm'", "'default'", 'Row density.'),
         row('lines', 'boolean', 'true', 'Shows hierarchy guides aligned below ancestor disclosure controls.'),
         row('disabled', 'boolean', 'false', 'Disables the complete tree.'),
         row('selectBranches', 'boolean', 'false', 'Allows branch nodes to be selected; otherwise activating a branch only toggles it.'),
@@ -323,6 +324,8 @@ export const componentApiByRoute = {
       row('max', 'number', '80', 'Maximum first-panel percentage.'),
       row('label', 'string', "'Resize panels'", 'Accessible separator label.'),
       row('disabled', 'boolean', 'false', 'Disables pointer and keyboard resizing.'),
+      row('animate', 'boolean', 'false', 'Animates size changes that are not dragged.'),
+      row('onsizechange', '(size: number) => void', '-', 'Runs after the size changes.'),
       row('first', 'Snippet', '-', 'First panel content.', ['required']),
       row('second', 'Snippet', '-', 'Second panel content.', ['required'])
     ])
@@ -335,6 +338,7 @@ export const componentApiByRoute = {
       row('open', 'boolean', 'false', 'Bindable suggestion-list state.', ['bindable']),
       row('label', 'string', '-', 'Visible field label.'),
       row('description', 'string', '-', 'Supporting copy.'),
+      row('name', 'string', '-', 'Form field name.'),
       row('placeholder', 'string', "'Add…'", 'Input placeholder.'),
       row('emptyText', 'string', "'No results'", 'Empty suggestion message.'),
       row('disabled', 'boolean', 'false', 'Disables editing and removal.'),
@@ -364,6 +368,8 @@ export const componentApiByRoute = {
       row('locale', 'string', "'en-US'", 'Locale for both calendars.'),
       row('min', 'string', '-', 'Earliest start.'),
       row('max', 'string', '-', 'Latest end.'),
+      row('weekStartsOn', '0 | 1 | 2 | 3 | 4 | 5 | 6', 'locale default', 'Overrides the first weekday, starting with Sunday at 0.'),
+      row('isDateUnavailable', '(date: string) => boolean', '-', 'Returns true for dates that cannot be selected.'),
       row('disabled', 'boolean', 'false', 'Disables both pickers.'),
       row('onchange', '(range) => void', '-', 'Runs when either endpoint changes.')
     ])
@@ -493,14 +499,25 @@ export const componentApiByRoute = {
     }
   ],
   '/docs/components/context-menu/': [
-    { title: 'AesirContextMenu', rows: [row('open', 'boolean', 'false', 'Bindable open state.'), row('children', 'Snippet', 'required', 'Compound trigger and content.', ['required'])] },
+    {
+      title: 'AesirContextMenu',
+      rows: [
+        row('open', 'boolean', 'false', 'Bindable open state.'),
+        row('modal', 'boolean', 'true', 'Blocks interaction outside the open menu.'),
+        row('children', 'Snippet', 'required', 'Compound trigger and content.', ['required'])
+      ]
+    },
     {
       title: 'ContextMenuTrigger',
       rows: [row('children', 'Snippet', 'required', 'Area that opens the menu from pointer or keyboard.', ['required']), row('ref', 'HTMLElement', '-', 'Bindable trigger element.')]
     },
     {
       title: 'ContextMenuContent',
-      rows: [row('children', 'Snippet', 'required', 'Menu items.', ['required']), row('portalProps', 'object', '-', 'Props forwarded to the portal.')],
+      rows: [
+        row('children', 'Snippet', 'required', 'Menu items.', ['required']),
+        row('ref', 'HTMLDivElement', '-', 'Bindable menu element.'),
+        row('portalProps', 'object', '-', 'Props forwarded to the portal.')
+      ],
       note: 'ARIA attributes and additional props are forwarded to the menu.'
     },
     {
@@ -510,14 +527,21 @@ export const componentApiByRoute = {
         row('shortcut', 'string | string[]', "''", 'Runs the item shortcut while the context menu is open.'),
         row('variant', "'default' | 'destructive'", "'default'", 'Visual intent.'),
         row('disabled', 'boolean', 'false', 'Prevents selection.'),
-        row('onclick', '(event) => void', '-', 'Selection handler.')
+        row('onclick', '(event) => void', '-', 'Selection handler.'),
+        row('children', 'Snippet', '-', 'Item label.')
       ]
     }
   ],
   '/docs/components/autocomplete-box/': [
     props([
       row('options', 'AutocompleteOption[]', '[]', 'Options with label, value, and optional disabled state.', ['required']),
+      row('name', 'string', '-', 'Form field name.'),
+      row('filter', '(option, query) => boolean', 'label match', 'Custom option filter.'),
+      row('maxResults', 'number', '-', 'Maximum number of listed options.'),
+      row('loop', 'boolean', 'false', 'Wraps keyboard navigation at the ends of the list.'),
+      row('allowCustomValue', 'boolean', 'true', 'Keeps typed text as the value when no option is selected.'),
       row('required', 'boolean', 'false', 'Shows Required after leaving an unselected field.'),
+      row('touched', 'boolean', 'false', 'Bindable state set after the field is left.'),
       row('error', 'string', '-', 'Validation message and invalid input styling.'),
       row('errorPlacement', "'message' | 'label'", "'message'", 'Display the error below the input or beside its label.'),
       row('description', 'string', '-', 'Supporting text when there is no error.'),
@@ -541,6 +565,9 @@ export const componentApiByRoute = {
       row('min', 'string', '-', 'Earliest selectable date.'),
       row('max', 'string', '-', 'Latest selectable date.'),
       row('disabled', 'boolean', 'false', 'Disables the picker.'),
+      row('name', 'string', '-', 'Form field name.'),
+      row('weekStartsOn', '0 | 1 | 2 | 3 | 4 | 5 | 6', 'locale default', 'Overrides the first weekday, starting with Sunday at 0.'),
+      row('isDateUnavailable', '(date: string) => boolean', '-', 'Returns true for dates that cannot be selected.'),
       row('onselect', '(date) => void', '-', 'Runs after a date is selected.')
     ])
   ],
@@ -707,18 +734,19 @@ export const componentApiByRoute = {
   '/docs/components/annotation/': [
     props(
       [
-        row('id', 'string', '-', 'Stable StateField entry identifier for the stored range or operation.', ['required']),
+        row('id', 'string', '-', 'Stable StateField entry identifier for the stored range or operation.'),
         row('kind', "'comment' | 'suggestion'", "'comment'", 'Selects discussion actions or suggestion review actions.'),
         row('author', 'AnnotationAuthor', '-', 'Author name, avatar src, and fallback initials.', ['required']),
         row('time', 'string', '-', 'Human-readable timestamp displayed below the author.'),
         row('text', 'string', "''", 'Comment body. Used when kind is comment.'),
+        row('messages', 'AnnotationMessage[]', '-', 'Thread messages with author, time, text, and editable. Replaces the single comment.'),
         row('diff', 'AnnotationDiffPart[]', '[]', "Ordered diff parts with type 'del' or 'ins'. Used when kind is suggestion."),
         row('active', 'boolean', 'false', 'Shows the active treatment and reply composer.'),
         row('editable', 'boolean', 'false', 'Adds Edit to the comment actions menu.'),
         row('onactivate', '(active) => void', '-', 'Requests activation or deactivation of this annotation.'),
         row('onresolve', '() => void', '-', 'Runs when a comment is resolved.'),
-        row('onremove', '() => void', '-', 'Runs when a comment is removed.'),
-        row('onedit', '(text) => void', '-', 'Runs after edited comment text is saved.'),
+        row('onremovemessage', '(index) => void', '-', 'Runs when a message is removed.'),
+        row('onedit', '(index, text) => void', '-', 'Runs after an edited message is saved.'),
         row('onaccept', '() => void', '-', 'Runs when a suggestion is accepted.'),
         row('onreject', '() => void', '-', 'Runs when a suggestion is rejected.'),
         row('onreply', '(text) => void', '-', 'Runs after a reply is submitted.')
@@ -734,6 +762,7 @@ export const componentApiByRoute = {
         row('aria-label', 'string', '-', 'Overrides the accessible label.'),
         row('fallback', 'string', "''", 'Initials shown when the image is absent or fails.'),
         row('size', "'sm' | 'default' | 'lg'", "'default'", 'Avatar diameter.'),
+        row('gradient', 'boolean', 'false', 'Uses a gradient fallback background.'),
         row('loading', "'lazy' | 'eager'", "'lazy'", 'Native image loading behavior.'),
         row('decoding', "'async' | 'sync' | 'auto'", "'async'", 'Native image decoding behavior.')
       ],
@@ -799,6 +828,7 @@ export const componentApiByRoute = {
         row('variant', "'default' | 'outline'", "'default'", 'Visual treatment.'),
         row('size', "'sm' | 'default' | 'lg' | 'icon-sm' | 'icon' | 'icon-lg'", "'default'", 'Control size.'),
         row('disabled', 'boolean', 'false', 'Disables interaction.'),
+        row('type', "'button' | 'submit' | 'reset'", "'button'", 'Native button type.'),
         row('onpressedchange', '(pressed: boolean) => void', '-', 'Runs after the pressed state changes.'),
         row('ref', 'HTMLButtonElement', 'null', 'Bindable button reference.'),
         row('children', 'Snippet', '-', 'Text, icon, or both.')
@@ -820,7 +850,8 @@ export const componentApiByRoute = {
         row('required', 'boolean', 'false', 'Prevents clearing the selected value in single mode.'),
         row('loop', 'boolean', 'true', 'Wraps arrow-key focus at the group edges.'),
         row('label', 'string', "'Toggle group'", 'Accessible group label.'),
-        row('onvaluechange', '(value: string | string[]) => void', '-', 'Runs after selection changes.')
+        row('onvaluechange', '(value: string | string[]) => void', '-', 'Runs after selection changes.'),
+        row('children', 'Snippet', '-', 'AesirToggleGroupItem elements.')
       ]
     },
     {
@@ -854,7 +885,8 @@ export const componentApiByRoute = {
         row('indeterminate', 'boolean', 'false', 'Displays a mixed state for partial group selection.'),
         row('label', 'string', '-', 'Visible option label.'),
         row('description', 'string', '-', 'Supporting copy.'),
-        row('disabled', 'boolean', 'false', 'Disables the native checkbox.')
+        row('disabled', 'boolean', 'false', 'Disables the native checkbox.'),
+        row('readonly', 'boolean', 'false', 'Prevents changes while keeping the control focusable.')
       ],
       'Native input attributes such as name, value, required, and onchange are forwarded.'
     )
@@ -897,6 +929,9 @@ export const componentApiByRoute = {
         row('title', 'string', '-', 'Dialog title and accessible label.'),
         row('description', 'string', '-', 'Supporting header copy.'),
         row('closeLabel', 'string', "'Close dialog'", 'Accessible close-button label.'),
+        row('closeOnEscape', 'boolean', 'true', 'Closes on Escape.'),
+        row('closeOnBackdrop', 'boolean', 'true', 'Closes on a backdrop click.'),
+        row('showClose', 'boolean', 'true', 'Shows the close button.'),
         row('children', 'Snippet', '-', 'Dialog body.'),
         row('footer', 'Snippet<{ close }>', '-', 'Footer content with a close callback.'),
         row('onopenchange', '(open: boolean) => void', '-', 'Runs after the dialog closes itself (close button, Escape, backdrop or the footer close callback).')
@@ -926,6 +961,8 @@ export const componentApiByRoute = {
         [
           row('items', 'DropdownItem[]', '[]', "Actions, links, recursive submenu items, labels (`type: 'label'`), or separators (`type: 'separator'`)."),
           row('open', 'boolean', 'false', 'Bindable menu visibility.'),
+          row('modal', 'boolean', 'true', 'Blocks interaction outside the open menu.'),
+          row('closeOnSelect', 'boolean', 'true', 'Closes the menu after selection.'),
           row('placement', "'top' | 'bottom'", "'bottom'", 'Preferred placement.'),
           row('align', "'start' | 'center' | 'end'", "'start'", 'Horizontal alignment against the trigger, clamped to the viewport.'),
           row('openOnHover', 'boolean', 'false', 'Mouse hover activation with a short exit delay; click and keyboard still work.'),
@@ -984,11 +1021,21 @@ export const componentApiByRoute = {
         row('label', 'string', '-', 'Visible label.'),
         row('description', 'string', '-', 'Supporting copy.'),
         row('error', 'string', '-', 'Validation message and invalid state.'),
+        row('errorPlacement', "'message' | 'label'", "'message'", 'Places validation below the field or beside its label.'),
         row('type', 'string', "'text'", 'Native input type.'),
         row('size', "'sm' | 'default' | 'lg'", "'default'", 'Control height, text size, and number-stepper size.'),
         row('disabled', 'boolean', 'false', 'Disables the native input.'),
+        row('readonly', 'boolean', 'false', 'Makes the native input read-only.'),
         row('optional', 'boolean', 'false', 'Adds a quiet “(optional)” suffix to the label.'),
         row('required', 'boolean', 'false', 'Enables native required-field validation.'),
+        row('reserveMessageSpace', 'boolean', 'false', 'Keeps support-message space for aligned layouts.'),
+        row('min', 'string | number', '-', 'Native minimum value.'),
+        row('max', 'string | number', '-', 'Native maximum value.'),
+        row('step', 'string | number', '-', 'Native step interval.'),
+        row('leading', 'Snippet', '-', 'Content before the input.'),
+        row('trailing', 'Snippet', '-', 'Content after the input.'),
+        row('leadingVisible', 'boolean', 'true', 'Shows the leading content.'),
+        row('trailingVisible', 'boolean', 'true', 'Shows the trailing content.'),
         row('aria-describedby', 'string', '-', 'Additional description ids.')
       ],
       'Native input attributes such as name, autocomplete, placeholder, required, and inputmode are forwarded.'
@@ -998,6 +1045,8 @@ export const componentApiByRoute = {
     props(
       [
         row('value', 'string | number', '-', 'Bindable selected value.'),
+        row('values', '(string | number)[]', '[]', 'Bindable selected values when multiple is set.'),
+        row('multiple', 'boolean', 'false', 'Allows selecting more than one option.'),
         row('options', 'SelectOption[]', '[]', 'Options with value, label, and optional disabled.'),
         row('label', 'string', '-', 'Visible label.'),
         row('description', 'string', '-', 'Supporting copy.'),
@@ -1048,7 +1097,8 @@ export const componentApiByRoute = {
         row('label', 'string', '-', 'Visible option label.'),
         row('description', 'string', '-', 'Supporting copy.'),
         row('name', 'string', '-', 'Native radio group name.'),
-        row('disabled', 'boolean', 'false', 'Disables the native radio.')
+        row('disabled', 'boolean', 'false', 'Disables the native radio.'),
+        row('readonly', 'boolean', 'false', 'Prevents changes while keeping the control focusable.')
       ],
       'Additional native input attributes are forwarded.'
     )
@@ -1057,6 +1107,12 @@ export const componentApiByRoute = {
     props(
       [
         row('orientation', "'vertical' | 'horizontal' | 'both'", "'vertical'", 'Enabled scroll axes.'),
+        row('type', "'hover' | 'scroll' | 'auto' | 'always'", "'hover'", 'When scrollbars are visible.'),
+        row('scrollHideDelay', 'number', '600', 'Delay before scrollbars hide, in milliseconds.'),
+        row('scrollbarSize', 'number', '8', 'Scrollbar thickness in pixels.'),
+        row('scrollbarClass', 'string', "''", 'Class on each scrollbar.'),
+        row('thumbClass', 'string', "''", 'Class on each thumb.'),
+        row('label', 'string', "'Scrollable content'", 'Accessible viewport label.'),
         row('ref', 'HTMLElement', 'null', 'Bindable root element reference.'),
         row('viewportRef', 'HTMLElement', 'null', 'Bindable scrolling viewport reference.'),
         row('children', 'Snippet', '-', 'Scrollable content.')
@@ -1068,6 +1124,7 @@ export const componentApiByRoute = {
     props(
       [
         row('title', 'string', "'Navigation'", 'Mobile header title.'),
+        row('showTitle', 'boolean', 'false', 'Shows the title above navigation.'),
         row('label', 'string', 'title', 'Accessible navigation label.'),
         row('variant', "'classic' | 'app'", "'classic'", 'Visual treatment. App is the denser treatment for application shells; Classic preserves the original design.'),
         row('mode', "'responsive' | 'desktop' | 'mobile'", "'responsive'", 'Responsive behavior, or an explicitly controlled presentation mode.'),
@@ -1101,7 +1158,11 @@ export const componentApiByRoute = {
         row('closeLabel', 'string', "'Close navigation'", 'Accessible close-button label.'),
         row('menuLabel', 'string', "'Open navigation'", 'Accessible menu-button label.'),
         row('onselect', '(item) => void', '-', 'Runs after an enabled item is selected.'),
+        row('onsectionaction', '(section, action) => void', '-', 'Runs when a section action is pressed.'),
         row('header', 'Snippet', '-', 'Optional workspace or brand content above navigation.'),
+        row('headerActions', 'Snippet', '-', 'Actions beside the title.'),
+        row('itemLeading', 'Snippet<[SidebarItem]>', '-', 'Custom content before each item label.'),
+        row('itemActions', 'Snippet<[SidebarItem]>', '-', 'Actions after each item.'),
         row('footer', 'Snippet', '-', 'Optional account or secondary content below navigation.')
       ],
       'Class, style, and additional attributes are forwarded to the sidebar root. In @aesir/html markup, pass the title with sidebar-title; the JavaScript property remains title.'
@@ -1133,7 +1194,13 @@ export const componentApiByRoute = {
         row('startLabel', 'string', 'derived', 'Range start label.'),
         row('endLabel', 'string', "'Today'", 'Range end label.'),
         row('tooltipPlacement', "'top' | 'bottom'", "'top'", 'Tooltip placement.'),
-        row('tooltip', 'Snippet<TooltipContext>', '-', 'Custom tooltip renderer.')
+        row('tooltip', 'Snippet<TooltipContext>', '-', 'Custom tooltip renderer.'),
+        row('interval', "number | 'minute' | '5-minutes' | 'quarter' | 'hour'", '-', 'Groups timestamped events into periods of this length, in milliseconds.'),
+        row('startDate', 'string | number | Date', 'now', 'End of the interval timeline.'),
+        row('defaultStatus', 'Status', "'unknown'", 'Status of periods without events.'),
+        row('getEvent', '(item) => StatusEvent', 'item', 'Maps an item to its event data.'),
+        row('getIntervalColor', '(period) => string', '-', 'Custom period color.'),
+        row('formatInterval', '(start: Date, end: Date) => string', '-', 'Formats period labels.')
       ],
       'Status is operational, degraded, outage, maintenance, or unknown.'
     )
@@ -1145,6 +1212,7 @@ export const componentApiByRoute = {
         row('label', 'string', '-', 'Visible setting label.'),
         row('description', 'string', '-', 'Supporting copy.'),
         row('disabled', 'boolean', 'false', 'Disables the native checkbox.'),
+        row('readonly', 'boolean', 'false', 'Prevents changes while keeping the control focusable.'),
         row('oncheckedchange', '(checked: boolean) => void', '-', 'Runs after the user changes the checked state.')
       ],
       'Native input attributes such as name, value, required, and onchange are forwarded.'
@@ -1162,6 +1230,7 @@ export const componentApiByRoute = {
           row('variant', "'default' | 'striped' | 'minimal'", "'default'", 'Table treatment.'),
           row('density', "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'default' | 'compact'", "'default'", 'Header and row size. default = lg; compact = sm.'),
           row('layout', "'auto' | 'fixed'", "'auto'", 'Fixed layout keeps column widths stable as rows reorder.'),
+          row('tableStyle', 'string', '-', 'Inline style on the table element.'),
           row('cell', 'Snippet<{ row, column, value }>', '-', 'Custom cell renderer.'),
           row('rowActions', 'Snippet<{ row, index }>', '-', 'Actions in a dedicated trailing column.'),
           row('copyable', 'boolean', 'false', 'Adds a copy action to each row.'),
@@ -1218,7 +1287,11 @@ export const componentApiByRoute = {
         row('variant', "'default' | 'line'", "'default'", 'Tab-list treatment.'),
         row('width', "'default' | 'full'", "'default'", 'Content-sized or full-width tab list. Full-width tabs share the available space equally.'),
         row('border', 'boolean', 'false', 'Adds an outline to the default list or extends the line-variant separator.'),
-        row('label', 'string', "'Tabs'", 'Accessible tab-list label.')
+        row('label', 'string', "'Tabs'", 'Accessible tab-list label.'),
+        row('orientation', "'horizontal' | 'vertical'", "'horizontal'", 'Tab-list direction.'),
+        row('activationMode', "'automatic' | 'manual'", "'automatic'", 'Activates tabs on focus, or on Enter and Space.'),
+        row('loop', 'boolean', 'true', 'Wraps arrow-key focus at the ends.'),
+        row('disabled', 'boolean', 'false', 'Disables every tab.')
       ],
       'Additional attributes are forwarded to the tabs container.'
     )
@@ -1255,7 +1328,8 @@ export const componentApiByRoute = {
     {
       title: 'Toaster Props',
       rows: [
-        row('coloredStates / colored-states', 'boolean', 'false', 'Uses tinted surfaces for info, success, warning, and error.'),
+        row('coloredStates', 'boolean', 'false', 'Uses tinted surfaces for info, success, warning, and error.'),
+        row('aria-label', 'string', "'Notifications'", 'Accessible region label.'),
         row('class', 'string', "''", 'Class applied to the portal toaster root.'),
         row('style', 'string', '-', 'Inline style applied to the portal toaster root.')
       ]
@@ -1289,6 +1363,7 @@ export const componentApiByRoute = {
         row('placement', "'top' | 'bottom'", "'top'", 'Preferred placement.'),
         row('offset', 'number', '8', 'Distance from the trigger in pixels.'),
         row('delay', 'number', '250', 'Initial hover delay in milliseconds.'),
+        row('disabled', 'boolean', 'false', 'Prevents the tooltip from opening.'),
         row('contentClass', 'string', "''", 'Class applied to the portal tooltip panel.'),
         row('contentStyle', 'string', '-', 'Inline style applied to the portal tooltip panel.'),
         row('trigger', 'Snippet<TriggerProps>', 'required', 'Trigger receiving hover, focus, and ARIA props.')

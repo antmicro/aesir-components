@@ -25,9 +25,9 @@
     editable
     active={active === 'comment'}
     onactivate={(nextActive) => activate('comment', nextActive)}
-    onedit={(value) => (comment = value)}
+    onedit={(index, value) => (comment = value)}
     onresolve={() => complete('Comment resolved')}
-    onremove={() => complete('Comment removed')}
+    onremovemessage={() => complete('Comment removed')}
     onreply={() => complete('Reply added')}
   />
 
