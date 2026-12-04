@@ -171,6 +171,23 @@ for (const [name, type, attributes] of [
   });
 }
 
+test('tooltip-label replaces the x value in the tooltip heading', async () => {
+  const data = JSON.stringify([
+    { label: 'Jan', value: 3, note: 'Pipeline #101' },
+    { label: 'Feb', value: 5, note: 'Pipeline #102' }
+  ]);
+  await mount(`<aesir-chart type="bar" label="Flips" tooltip-label="note" style="width: 400px" data='${data}'></aesir-chart>`);
+  const root = document.querySelector('aesir-chart').shadowRoot;
+  const tick = () => [...root.querySelectorAll('text.lc-axis-tick-label')].find((text) => text.textContent.trim() === 'Feb');
+  await expect.poll(tick).toBeTruthy();
+  const layer = root.querySelector('.lc-tooltip-context');
+  const plot = layer.getBoundingClientRect();
+  const label = tick().getBoundingClientRect();
+
+  await page.elementLocator(layer).hover({ position: { x: label.left + label.width / 2 - plot.left, y: plot.height / 2 } });
+  await expect.poll(() => root.querySelector('.lc-tooltip-content')?.textContent ?? '').toContain('Pipeline #102');
+});
+
 const twoSeries = JSON.stringify([
   { key: 'a', label: 'Alpha', color: 'red' },
   { key: 'b', label: 'Beta', color: 'blue' }

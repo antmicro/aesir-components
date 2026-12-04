@@ -56,6 +56,8 @@ Set `annotations` to a JSON array of reference marks, such as `[{"y":90,"label":
 
 Set `value-colors` to a JSON array of `{ "value", "color" }` stops to color a single-series line, area, or sparkline by value. The color blends between stops, for example from yellow to red as values rise.
 
+Set `tooltip-label` to a field name to use that field as the tooltip heading of each sample in place of its x value.
+
 ## Git submodule
 
 If the application uses Git submodules instead of npm, pin one of the generated distribution branches. Put the submodule in the application's public assets directory, for example `public/vendor/aesir-html` in Vite.

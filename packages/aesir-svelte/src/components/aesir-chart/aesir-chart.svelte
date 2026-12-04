@@ -68,6 +68,7 @@
     colors,
     annotations = [],
     valueColors,
+    tooltipLabel,
     loading = false,
     error,
     class: className,
@@ -85,6 +86,7 @@
     end: number;
     seriesKey?: string;
     radius?: number;
+    heading?: string;
   };
   type Band = ReturnType<typeof autoScale> & { paddingOuter(padding: number): Band };
   const types = ['line', 'area', 'scatter', 'sparkline', 'bar', 'pie', 'arc', 'radar', 'waterfall'];
@@ -190,7 +192,8 @@
       const x = xOf(sample);
       if (x === undefined || (axis ??= xKindOf(x)) !== xKindOf(x)) continue;
       const category = typeof x === 'string' ? x : word(sample.label) ? sample.label : String(x);
-      const point = (values: Record<string, number>, value: number): Point => ({ x, values, value, category, key: '', color: '', start: 0, end: 0 });
+      const heading = read(sample, accessorOr(tooltipLabel));
+      const point = (values: Record<string, number>, value: number): Point => ({ x, values, value, category, key: '', color: '', start: 0, end: 0, ...(word(heading) && { heading }) });
       if (grouped && kind !== 'scatter') {
         const group = groupOf(sample);
         const value = read(sample, yAccessor);
@@ -547,7 +550,9 @@
   <Tooltip.Root portal={false} variant="none">
     {#snippet children({ data })}
       <div class="metric-tooltip">
-        {#if data.x instanceof Date}
+        {#if data.heading}
+          <span class="axis-label">{data.heading}</span>
+        {:else if data.x instanceof Date}
           <time datetime={data.x.toISOString()}>{dateTime.format(data.x)}</time>
         {:else if kind === 'scatter'}
           <span class="axis-label">{typeof xAccessor === 'string' && xAccessor !== 'x' ? xAccessor : 'X'} {formatX(data.x)}</span>

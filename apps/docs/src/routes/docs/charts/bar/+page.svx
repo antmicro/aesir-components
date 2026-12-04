@@ -56,3 +56,9 @@ Bars below zero turn red.
 A `y` annotation draws a reference line across the bars.
 
 <ChartExample name="bar/target" title="Target line" />
+
+## Tooltip label
+
+`tooltipLabel` sets the tooltip heading of each bar.
+
+<ChartExample name="bar/tooltip-label" title="Tooltip label" />

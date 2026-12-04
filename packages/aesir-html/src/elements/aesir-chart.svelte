@@ -34,6 +34,7 @@
       scale: { type: 'Number' },
       annotations: {},
       valueColors: { attribute: 'value-colors' },
+      tooltipLabel: { attribute: 'tooltip-label' },
       loading: { type: 'Boolean' },
       error: {}
     }
