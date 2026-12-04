@@ -15,7 +15,14 @@
       mobileTrigger: { attribute: 'mobile-trigger' },
       minWidth: { type: 'Number', attribute: 'min-width' },
       maxWidth: { type: 'Number', attribute: 'max-width' },
-      width: { type: 'Number' }
+      width: { type: 'Number' },
+      collapseTrigger: { attribute: 'collapse-trigger' },
+      stickyTop: { attribute: 'sticky-top' },
+      closeLabel: { attribute: 'close-label' },
+      menuLabel: { attribute: 'menu-label' },
+      resizeLabel: { attribute: 'resize-label' },
+      collapseLabel: { attribute: 'collapse-label' },
+      expandLabel: { attribute: 'expand-label' }
     }
   }}
 />

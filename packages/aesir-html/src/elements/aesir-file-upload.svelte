@@ -6,7 +6,8 @@
       maxSize: { type: 'Number', attribute: 'max-size' },
       maxFiles: { type: 'Number', attribute: 'max-files' },
       disabled: { type: 'Boolean', reflect: true },
-      showList: { type: 'Boolean', attribute: 'show-list' }
+      showList: { type: 'Boolean', attribute: 'show-list' },
+      browseLabel: { attribute: 'browse-label' }
     }
   }}
 />

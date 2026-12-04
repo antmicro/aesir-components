@@ -3,7 +3,9 @@
     tag: 'aesir-selection-toolbar',
     props: {
       count: { type: 'Number' },
-      visible: { type: 'Boolean' }
+      visible: { type: 'Boolean' },
+      toolbarLabel: { attribute: 'toolbar-label' },
+      clearLabel: { attribute: 'clear-label' }
     }
   }}
 />

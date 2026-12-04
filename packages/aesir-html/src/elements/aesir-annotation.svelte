@@ -3,7 +3,10 @@
     tag: 'aesir-annotation',
     props: {
       active: { type: 'Boolean', reflect: true },
-      editable: { type: 'Boolean' }
+      editable: { type: 'Boolean' },
+      authorName: { attribute: 'author-name' },
+      avatarSrc: { attribute: 'avatar-src' },
+      avatarFallback: { attribute: 'avatar-fallback' }
     }
   }}
 />

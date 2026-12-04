@@ -1,7 +1,12 @@
 <svelte:options
   customElement={{
     tag: 'aesir-progress',
-    props: { value: { type: 'Number', reflect: true }, max: { type: 'Number', reflect: true }, showValue: { type: 'Boolean', reflect: true }, indeterminate: { type: 'Boolean', reflect: true } }
+    props: {
+      value: { type: 'Number', reflect: true },
+      max: { type: 'Number', reflect: true },
+      showValue: { type: 'Boolean', attribute: 'show-value', reflect: true },
+      indeterminate: { type: 'Boolean', reflect: true }
+    }
   }}
 />
 

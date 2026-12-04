@@ -60,6 +60,17 @@ describe('all-in-one HTML bundle', () => {
     for (const tag of tags) expect(customElements.get(tag), `${tag} is not registered`).toBeTypeOf('function');
   });
 
+  test('maps every camelCase property to a kebab-case attribute', async () => {
+    const missing = [];
+    for (const file of (await readdir(elementsUrl)).filter((file) => file.endsWith('.svelte'))) {
+      const options = (await readFile(resolve(elementsUrl, file), 'utf8')).match(/<svelte:options[\s\S]*?\/>/)[0];
+      for (const [, name, config] of options.matchAll(/(\w+[A-Z]\w*): \{([^}]*)\}/g)) {
+        if (!config.includes(`attribute: '${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}'`)) missing.push(`${file}: ${name}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
   test('mounts, disconnects, and reconnects every public Custom Element', async () => {
     const tags = (await readdir(elementsUrl)).filter((file) => file.endsWith('.svelte')).map((file) => file.replace(/\.svelte$/, ''));
     await checkPublicElementLifecycles(tags);

@@ -8,7 +8,7 @@ const settle = () => new Promise((resolve) => requestAnimationFrame(() => reques
 
 describe('HTML presentational component contracts', () => {
   test('chart parses JSON data and updates from properties', async () => {
-    await mount(`<aesir-chart label="CPU usage" unit="%" y-min="0" y-max="100" formatvalue="invalid"
+    await mount(`<aesir-chart label="CPU usage" unit="%" y-min="0" y-max="100" format-value="invalid"
       data='[{"timestamp":1767225600000,"value":28},{"timestamp":1767225660000,"value":43}]'></aesir-chart>`);
 
     const chart = document.querySelector('aesir-chart');

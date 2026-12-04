@@ -2,10 +2,14 @@
   customElement={{
     tag: 'aesir-navbar',
     props: {
-      mobileOpen: { type: 'Boolean', reflect: true },
+      mobileOpen: { type: 'Boolean', attribute: 'mobile-open', reflect: true },
       search: { type: 'Boolean' },
       menuOpenDelay: { type: 'Number', attribute: 'menu-open-delay' },
-      menuCloseDelay: { type: 'Number', attribute: 'menu-close-delay' }
+      menuCloseDelay: { type: 'Number', attribute: 'menu-close-delay' },
+      menuTrigger: { attribute: 'menu-trigger' },
+      brandPosition: { attribute: 'brand-position' },
+      searchLabel: { attribute: 'search-label' },
+      searchHint: { attribute: 'search-hint' }
     }
   }}
 />

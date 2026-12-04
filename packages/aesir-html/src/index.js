@@ -236,7 +236,7 @@ aesir-toaster {
  */
 aesir-dropdown[open],
 aesir-popover[open],
-aesir-navbar[mobileopen] {
+aesir-navbar[mobile-open] {
 	z-index: var(--aesir-overlay-z-popover) !important;
 }
 

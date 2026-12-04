@@ -5,8 +5,9 @@
       disabled: { type: 'Boolean', reflect: true },
       optional: { type: 'Boolean', reflect: true },
       required: { type: 'Boolean', reflect: true },
-      reserveMessageSpace: { type: 'Boolean', reflect: true },
-      showCount: { type: 'Boolean', reflect: true }
+      reserveMessageSpace: { type: 'Boolean', attribute: 'reserve-message-space', reflect: true },
+      showCount: { type: 'Boolean', attribute: 'show-count', reflect: true },
+      errorPlacement: { attribute: 'error-placement' }
     }
   }}
 />

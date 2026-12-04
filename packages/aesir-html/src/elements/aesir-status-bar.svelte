@@ -8,7 +8,8 @@
       statusLabel: { attribute: 'status-label' },
       startLabel: { attribute: 'start-label' },
       endLabel: { attribute: 'end-label' },
-      tooltipPlacement: { attribute: 'tooltip-placement' }
+      tooltipPlacement: { attribute: 'tooltip-placement' },
+      startDate: { attribute: 'start-date' }
     }
   }}
 />

@@ -9,7 +9,8 @@
       max: { type: 'Number' },
       maxHeight: { type: 'Number', attribute: 'max-height' },
       allowCustom: { type: 'Boolean', attribute: 'allow-custom' },
-      closeOnSelect: { type: 'Boolean', attribute: 'close-on-select' }
+      closeOnSelect: { type: 'Boolean', attribute: 'close-on-select' },
+      emptyText: { attribute: 'empty-text' }
     }
   }}
 />

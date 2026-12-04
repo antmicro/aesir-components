@@ -9,7 +9,7 @@
       unit: {},
       orientation: {},
       curve: {},
-      formatValue: {},
+      formatValue: { attribute: 'format-value' },
       x: {},
       y: {},
       seriesKey: { attribute: 'series-key' },

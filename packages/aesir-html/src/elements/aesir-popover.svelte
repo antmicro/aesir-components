@@ -6,9 +6,9 @@
       contentLabel: { attribute: 'content-label' },
       contentStyle: { attribute: 'content-style' },
       offset: { type: 'Number' },
-      openOnHover: { type: 'Boolean' },
-      openDelay: { type: 'Number' },
-      closeDelay: { type: 'Number' }
+      openOnHover: { type: 'Boolean', attribute: 'open-on-hover' },
+      openDelay: { type: 'Number', attribute: 'open-delay' },
+      closeDelay: { type: 'Number', attribute: 'close-delay' }
     }
   }}
 />

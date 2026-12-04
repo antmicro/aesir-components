@@ -5,7 +5,7 @@
       optional: { type: 'Boolean', reflect: true },
       required: { type: 'Boolean', reflect: true },
       disabled: { type: 'Boolean', reflect: true },
-      reserveMessageSpace: { type: 'Boolean', reflect: true }
+      reserveMessageSpace: { type: 'Boolean', attribute: 'reserve-message-space', reflect: true }
     }
   }}
 />

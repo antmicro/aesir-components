@@ -1,4 +1,4 @@
-<svelte:options customElement={{ tag: 'aesir-date-range-picker', props: { disabled: { type: 'Boolean' } } }} />
+<svelte:options customElement={{ tag: 'aesir-date-range-picker', props: { disabled: { type: 'Boolean' }, startLabel: { attribute: 'start-label' }, endLabel: { attribute: 'end-label' } } }} />
 
 <script>
   import { AesirDateRangePicker } from '@aesir/svelte/components/aesir-date-range-picker';

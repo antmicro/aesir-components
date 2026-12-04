@@ -2,7 +2,8 @@
   customElement={{
     tag: 'aesir-footer',
     props: {
-      hasBrandContent: { type: 'Boolean', attribute: 'has-brand-content', reflect: true }
+      hasBrandContent: { type: 'Boolean', attribute: 'has-brand-content', reflect: true },
+      legalLinks: { attribute: 'legal-links' }
     }
   }}
 />

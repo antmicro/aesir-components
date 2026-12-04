@@ -3,7 +3,10 @@
     tag: 'aesir-code-window',
     props: {
       embedded: { type: 'Boolean', reflect: true },
-      hideLineNumbers: { type: 'Boolean' }
+      hideLineNumbers: { type: 'Boolean', attribute: 'hide-line-numbers' },
+      highlightedLines: { attribute: 'highlighted-lines' },
+      addedLines: { attribute: 'added-lines' },
+      removedLines: { attribute: 'removed-lines' }
     }
   }}
 />

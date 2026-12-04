@@ -3,7 +3,8 @@
     tag: 'aesir-command-menu',
     props: {
       open: { type: 'Boolean', reflect: true },
-      showFooter: { type: 'Boolean', attribute: 'show-footer' }
+      showFooter: { type: 'Boolean', attribute: 'show-footer' },
+      emptyText: { attribute: 'empty-text' }
     }
   }}
 />
