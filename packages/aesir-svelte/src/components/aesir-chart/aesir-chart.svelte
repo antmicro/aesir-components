@@ -521,7 +521,8 @@
     <text class="annotation annotation-label" x={text.x} y={text.y} text-anchor={text.anchor} fill={text.color}>{text.label}</text>
   {/each}
   {#each shown as trace (trace.key)}
-    {#if showDots}<Points seriesKey={trace.key} r={4} fill={valueFill ?? trace.color} {...hoverPoints} />{/if}
+    <!-- Series props override Points' fill (an area's gradient), so the color goes in style. -->
+    {#if showDots}<Points seriesKey={trace.key} r={3} style={'fill: ' + (valueFill ?? trace.color) + '; fill-opacity: 1'} {...hoverPoints} />{/if}
     {#if showLabels}
       <Labels seriesKey={trace.key} placement={stacked ? 'inside' : 'outside'} offset={6} format={formatValueTick} fill="var(--ds-foreground-muted)" class="value-label" />
     {/if}
@@ -639,7 +640,7 @@
             padding={{ top: 28, right: 40, bottom: 28, left: 40 }}
             yRange={({ width, height }) => [0, Math.min(width, height) / 2]}
             yPadding={yDomain ? undefined : [0, 8]}
-            highlight={{ points: { ...hoverPoints, r: 4 } }}
+            highlight={{ points: { ...hoverPoints, r: 5 } }}
             props={{
               xAxis: { tickLength: 12, tickMarks: false, tickLabelProps },
               yAxis: { tickLength: 0, format: () => '' },
@@ -727,7 +728,7 @@
             yPadding={timelineYPadding}
             belowMarks={plotClip || kind === 'area' || valueFill || axes.belowMarks ? underlay : undefined}
             brush={brush && continuous && !compact}
-            highlight={{ lines: hoverRule, points: { ...hoverPoints, r: 4 } }}
+            highlight={{ lines: hoverRule, points: { ...hoverPoints, r: 5 } }}
             props={{
               ...axisProps,
               xAxis: { ...axisProps.xAxis, ticks: integerTicks },
