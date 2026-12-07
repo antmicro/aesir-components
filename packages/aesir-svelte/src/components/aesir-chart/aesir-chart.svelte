@@ -25,6 +25,7 @@
 </script>
 
 <script lang="ts">
+  import { scaleUtc } from 'd3-scale';
   import { SvelteSet } from 'svelte/reactivity';
   import { cubicOut } from 'svelte/easing';
   import { prefersReducedMotion, Tween } from 'svelte/motion';
@@ -73,6 +74,7 @@
     tooltipLabel,
     onselect,
     selected = $bindable(),
+    timeZone,
     loading = false,
     error,
     class: className,
@@ -101,9 +103,16 @@
   const colorAt = (index: number) => palette[index % palette.length];
   const signColor = (value: number) => (value < 0 ? loss : gain);
   const clock = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } as const;
-  const time = new Intl.DateTimeFormat('en', clock);
-  const day = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' });
-  const dateTime = new Intl.DateTimeFormat('en-GB', { ...clock, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const zone = $derived.by(() => {
+    try {
+      return timeZone ? new Intl.DateTimeFormat('en', { timeZone }).resolvedOptions().timeZone : undefined;
+    } catch {
+      return undefined;
+    }
+  });
+  const dateTime = $derived(
+    new Intl.DateTimeFormat('en-GB', { ...clock, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: zone, timeZoneName: zone ? 'short' : undefined })
+  );
   const formatTick = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format;
   const formatNumber = new Intl.NumberFormat('en', { maximumFractionDigits: 1 }).format;
   const formatPlain = new Intl.NumberFormat('en', { maximumFractionDigits: 2, useGrouping: false }).format;
@@ -445,11 +454,23 @@
     easing: cubicOut
   });
   const [visibleStart, visibleEnd] = $derived(slideWindow ? windowMotion.current : [start, end]);
-  const timeFormat = $derived(visibleEnd - visibleStart > 86_400_000 ? day.format : time.format);
+  const dailyLabels = $derived(visibleEnd - visibleStart > 86_400_000);
+  const timeFormat = $derived(new Intl.DateTimeFormat('en', { ...(dailyLabels ? { month: 'short', day: 'numeric' } : clock), timeZone: zone }).format);
+  const utcScale = $derived(zone && xKind === 'time' ? scaleUtc() : undefined);
+  const distinctDays = (dates: Date[]) => dates.filter((date, index) => !index || timeFormat(date) !== timeFormat(dates[index - 1]));
   const formatX = (value: Point['x']) => (value instanceof Date ? timeFormat(value) : typeof value === 'number' ? (Math.abs(value) >= 1e5 ? formatTick(value) : formatPlain(value)) : value);
   // Whole-number axes such as years would otherwise get fractional ticks.
   const integerTicks = $derived(
     xKind === 'number' && points.every(({ x }) => Number.isInteger(x)) ? (axisScale: { ticks?(): unknown[] }) => (axisScale.ticks?.() ?? []).filter(Number.isInteger) : undefined
+  );
+  // The axis can generate sub-day ticks even when the labels only show dates.
+  const axisTicks = $derived(
+    utcScale && dailyLabels
+      ? (scale: { range(): unknown[]; ticks?(count: number): Date[] }) => {
+          const [left, right] = scale.range().map(Number);
+          return distinctDays(scale.ticks?.(Math.round(Math.abs(right - left) / 80) || 1) ?? []);
+        }
+      : integerTicks
   );
   const caption = $derived(axisLabel ?? (title ? undefined : unit ? label + ' (' + unit + ')' : label));
   const xDomain = $derived(continuous && visibleEnd > visibleStart ? [visibleStart, visibleEnd].map((value) => (xKind === 'time' ? new Date(value) : value)) : undefined);
@@ -665,7 +686,8 @@
     const interval = Math.max(1, Math.ceil(span / step / Math.max(1, width / 40))) * step;
     // Keep the cadence fixed as the window moves, so existing tick labels keep their positions in time.
     const bucket = (x: Point['x']) => Math.floor(+x / interval);
-    return points.filter(({ x }, index) => index === 0 || bucket(x) !== bucket(points[index - 1].x)).map(({ x }) => new Date(+x));
+    const dates = points.filter(({ x }, index) => index === 0 || bucket(x) !== bucket(points[index - 1].x)).map(({ x }) => new Date(+x));
+    return zone && dailyLabels ? distinctDays(dates) : dates;
   }
 </script>
 
@@ -1206,7 +1228,7 @@
                 : shown}
             axis={slideWindow && !compact ? windowAxes : axes.axis}
             xPadding={timelineXPadding}
-            xScale={categoryScale}
+            xScale={utcScale ?? categoryScale}
             seriesLayout={layout === 'group' ? 'overlap' : layout}
             yPadding={timelineYPadding}
             belowMarks={plotClip || kind === 'area' || valueFill || axes.belowMarks ? underlay : undefined}
@@ -1214,7 +1236,7 @@
             highlight={{ lines: hoverRule, points: { ...hoverPoints, r: 5 } }}
             props={{
               ...axisProps,
-              xAxis: { ...axisProps.xAxis, ticks: integerTicks },
+              xAxis: { ...axisProps.xAxis, ticks: axisTicks },
               area: { curve: timeCurve, 'clip-path': plotClip },
               line: { strokeWidth: 2 },
               spline: { curve: timeCurve, 'clip-path': plotClip, strokeWidth: 2 },

@@ -316,6 +316,31 @@ test('a flow chart keeps a selected entity pinned when the data is reordered', a
   await expect.poll(() => chart.shadowRoot.querySelector('.flow-card strong')?.textContent).toBe('First');
 });
 
+test('time-zone shows axis and tooltip times in that zone', async () => {
+  // 12:00 UTC is 21:00 in Tokyo, which has no daylight saving time
+  const start = Date.UTC(2026, 0, 1, 12, 0);
+  const data = JSON.stringify(Array.from({ length: 6 }, (_, index) => ({ timestamp: start + index * 60_000, value: 20 + index })));
+  await mount(`<aesir-chart label="CPU" time-zone="Asia/Tokyo" style="width: 400px" data='${data}'></aesir-chart>`);
+  const root = document.querySelector('aesir-chart').shadowRoot;
+  const ticks = () => [...root.querySelectorAll('.lc-axis.placement-bottom text')].map((text) => text.textContent.trim());
+  await expect.poll(ticks).toContain('21:00');
+  expect(ticks()).not.toContain('12:00');
+
+  const layer = root.querySelector('.lc-tooltip-context');
+  const plot = layer.getBoundingClientRect();
+  await page.elementLocator(layer).hover({ position: { x: plot.width / 2, y: plot.height / 2 } });
+  await expect.poll(() => root.querySelector('.lc-tooltip-content time')?.textContent ?? '').toMatch(/^Thu, 1 Jan 2026, 21:0\d GMT\+9$/);
+});
+
+test('an unknown time-zone falls back to the browser zone', async () => {
+  const start = Date.UTC(2026, 0, 1, 12, 0);
+  const data = JSON.stringify(Array.from({ length: 6 }, (_, index) => ({ timestamp: start + index * 60_000, value: 20 + index })));
+  const local = new Intl.DateTimeFormat('en', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(start);
+  await mount(`<aesir-chart label="CPU" time-zone="Not/AZone" style="width: 400px" data='${data}'></aesir-chart>`);
+  const root = document.querySelector('aesir-chart').shadowRoot;
+  await expect.poll(() => [...root.querySelectorAll('.lc-axis.placement-bottom text')].map((text) => text.textContent.trim())).toContain(local);
+});
+
 const twoSeries = JSON.stringify([
   { key: 'a', label: 'Alpha', color: 'red' },
   { key: 'b', label: 'Beta', color: 'blue' }

@@ -58,6 +58,8 @@ Set `value-colors` to a JSON array of `{ "value", "color" }` stops to color a si
 
 Set `tooltip-label` to a field name to use that field as the tooltip heading of each sample in place of its x value.
 
+Set `time-zone` to an IANA time zone, such as `UTC`, to show times on the axis and in tooltips in that zone instead of the browser's.
+
 ## Git submodule
 
 If the application uses Git submodules instead of npm, pin one of the generated distribution branches. Put the submodule in the application's public assets directory, for example `public/vendor/aesir-html` in Vite.

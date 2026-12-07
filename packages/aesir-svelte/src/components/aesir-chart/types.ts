@@ -89,6 +89,8 @@ export type ChartProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onse
   onselect?: (selection: ChartSelection) => void;
   /** Id of the pinned Flow entity. Bindable; clicking an entity, Enter, Escape and the card's close button update it. */
   selected?: string | number;
+  /** IANA time zone, such as `UTC`, for times on the axis and in tooltips. Defaults to the browser's zone. */
+  timeZone?: string;
   /** Shows a skeleton in place of the plot while data loads. */
   loading?: boolean;
   /** Shows this message in place of the plot, for example when data failed to load. */

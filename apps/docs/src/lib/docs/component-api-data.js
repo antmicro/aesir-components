@@ -126,6 +126,7 @@ const chartRows = (type) => {
     has(timelineCharts) && row('valueColors', 'readonly ChartValueColor[]', 'none', 'Colors a single-series line or area by value. Each stop is { value, color }; colors blend between stops.'),
     row('tooltipLabel', 'string | (sample) => string', 'x value', 'Field for the tooltip heading of each sample.'),
     type !== 'pie' && type !== 'arc' && row('onselect', '(selection: ChartSelection) => void', '-', 'Runs with a clicked x value or Flow entity and the samples behind it.'),
+    has(timelineCharts) && row('timeZone', 'string', "browser's zone", 'IANA time zone, such as UTC, for times on the axis and in tooltips.'),
     row('loading', 'boolean', 'false', 'Shows a skeleton in place of the plot while data loads.'),
     row('error', 'string', 'none', 'Message shown in place of the plot, for example when data failed to load.')
   ].filter(Boolean);

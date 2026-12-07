@@ -38,6 +38,7 @@
       valueColors: { attribute: 'value-colors' },
       tooltipLabel: { attribute: 'tooltip-label' },
       selected: {},
+      timeZone: { attribute: 'time-zone' },
       loading: { type: 'Boolean' },
       error: {}
     }
