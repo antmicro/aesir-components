@@ -83,7 +83,7 @@
           {/each}
         </div>
       {/if}
-      <AesirPopover class="recipient-picker" bind:open={pickerOpen} placement="bottom" align="start" contentClass="new-message-recipient-popover">
+      <AesirPopover class="recipient-picker" bind:open={pickerOpen} modal={false} placement="bottom" align="start" contentClass="new-message-recipient-popover">
         {#snippet trigger()}
           <AesirInput
             aria-label="Choose people or a channel"

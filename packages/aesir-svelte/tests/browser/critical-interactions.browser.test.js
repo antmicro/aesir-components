@@ -113,7 +113,8 @@ describe('critical interactions in a browser', () => {
 
     await trigger.click();
     await expect.element(page.getByText('Popover content')).toBeInTheDocument();
-    await page.getByRole('button', { name: 'Outside' }).click();
+    // The click lands on the modal backdrop over the outside button.
+    await page.getByRole('button', { name: 'Outside' }).click({ force: true });
 
     await expect.element(page.getByText('Popover content')).not.toBeInTheDocument();
   });
@@ -149,7 +150,7 @@ describe('critical interactions in a browser', () => {
     const trigger = page.getByRole('button', { name: 'Display options' });
 
     await trigger.click();
-    await page.getByRole('button', { name: 'Outside' }).click({ button: 'right' });
+    await page.getByRole('button', { name: 'Outside' }).click({ button: 'right', force: true });
 
     await expect.element(page.getByText('Popover content')).toBeInTheDocument();
     await expect.element(trigger).toHaveAttribute('aria-expanded', 'true');

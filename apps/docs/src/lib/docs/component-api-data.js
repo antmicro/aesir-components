@@ -1097,6 +1097,7 @@ export const componentApiByRoute = {
         row('align', "'start' | 'center' | 'end'", "'center'", 'Aligns the panel along the trigger.'),
         row('offset', 'number', '8', 'Distance from the trigger in pixels.'),
         row('openOnHover', 'boolean', 'false', 'Opens from mouse hover while preserving click interaction.'),
+        row('modal', 'boolean', 'true', 'Blocks page scroll and interaction outside a popover opened by click.'),
         row('openDelay', 'number', '700', 'Delay before opening from hover in milliseconds.'),
         row('closeDelay', 'number', '300', 'Delay before closing after leaving the hover grace area.'),
         row('contentClass', 'string', "''", 'Class applied to the portal popover panel.'),

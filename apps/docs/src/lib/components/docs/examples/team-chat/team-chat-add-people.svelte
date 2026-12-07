@@ -84,6 +84,7 @@
     <AesirPopover
       class="add-people-picker"
       bind:open={pickerOpen}
+      modal={false}
       placement="bottom"
       align="start"
       contentClass="add-people-suggestions"
