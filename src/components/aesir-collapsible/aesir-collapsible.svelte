@@ -4,8 +4,10 @@
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import { AesirIconSwap } from '../aesir-icon-swap/index.js';
 
+  type CollapsibleVariant = 'default' | 'ghost';
   type CollapsibleProps = Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'children' | 'title'> & {
     class?: string;
+    variant?: CollapsibleVariant;
     open?: boolean;
     title?: string;
     disabled?: boolean;
@@ -15,7 +17,18 @@
     children?: Snippet;
   };
 
-  let { class: className = '', open = $bindable(false), title, disabled = false, triggerPosition = 'top', indicator = 'chevron', trigger, children, ...restProps }: CollapsibleProps = $props();
+  let {
+    class: className = '',
+    variant = 'default',
+    open = $bindable(false),
+    title,
+    disabled = false,
+    triggerPosition = 'top',
+    indicator = 'chevron',
+    trigger,
+    children,
+    ...restProps
+  }: CollapsibleProps = $props();
   const collapsibleId = $props.id();
   const contentId = `${collapsibleId}-content`;
   let triggerRef = $state<HTMLButtonElement>();
@@ -37,6 +50,7 @@
   part="root"
   {...restProps}
   data-slot="collapsible"
+  data-variant={variant}
   data-state={open ? 'open' : 'closed'}
   data-disabled={disabled || undefined}
   data-trigger-position={triggerPosition}
@@ -68,6 +82,11 @@
       border-radius: var(--ds-radius-lg);
       background: var(--ds-background);
       color: var(--ds-foreground);
+    }
+
+    .aesir-collapsible[data-variant='ghost'] {
+      border-color: transparent;
+      background: transparent;
     }
 
     .aesir-collapsible__trigger {

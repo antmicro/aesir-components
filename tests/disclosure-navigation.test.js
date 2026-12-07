@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { tick } from 'svelte';
 import { describe, expect, test } from 'vitest';
 import Accordion from '../src/components/aesir-accordion/aesir-accordion.svelte';
+import Collapsible from '../src/components/aesir-collapsible/aesir-collapsible.svelte';
 import Tabs from '../src/components/aesir-tabs/aesir-tabs.svelte';
 import DisclosureNavigationFixture from './fixtures/disclosure-navigation-fixture.svelte';
 
@@ -274,6 +275,14 @@ describe('AesirAccordion', () => {
 });
 
 describe('AesirCollapsible', () => {
+  test('marks its root with the selected variant', async () => {
+    const { rerender } = render(Collapsible, { title: 'Ghost disclosure', variant: 'ghost' });
+    expect(screen.getByRole('button', { name: 'Ghost disclosure' }).closest('.aesir-collapsible').dataset.variant).toBe('ghost');
+
+    await rerender({ title: 'Default disclosure', variant: 'default' });
+    expect(screen.getByRole('button', { name: 'Default disclosure' }).closest('.aesir-collapsible').dataset.variant).toBe('default');
+  });
+
   test('keeps its trigger and content state in sync', async () => {
     const user = userEvent.setup();
     render(DisclosureNavigationFixture);
