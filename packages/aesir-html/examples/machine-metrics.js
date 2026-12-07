@@ -150,6 +150,7 @@ function setupMetricChart(card, name, source, options, getSnapshot) {
     reading.textContent = '';
     status.hidden = false;
     status.textContent = 'Loading metrics…';
+    chart.loading = true;
     chart.data = [];
 
     const query = { name, ...nextWindow };
@@ -159,6 +160,8 @@ function setupMetricChart(card, name, source, options, getSnapshot) {
     if (points.length) draw();
     else status.textContent = Array.isArray(samples) ? 'No samples in this period.' : 'Could not load metric history.';
     appendSnapshot(getSnapshot());
+    chart.loading = false;
+    if (Array.isArray(samples) && !points.length) draw();
   }
 
   function selectMetric(value) {

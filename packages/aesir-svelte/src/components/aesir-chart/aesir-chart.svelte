@@ -25,7 +25,7 @@
 </script>
 
 <script lang="ts">
-  import { scaleUtc } from 'd3-scale';
+  import { scaleTime, scaleUtc } from 'd3-scale';
   import { SvelteSet } from 'svelte/reactivity';
   import { cubicOut } from 'svelte/easing';
   import { prefersReducedMotion, Tween } from 'svelte/motion';
@@ -454,10 +454,11 @@
     duration: (previous) => (slideWindow && previous[1] > previous[0] && !prefersReducedMotion.current ? 240 : 0),
     easing: cubicOut
   });
-  const [visibleStart, visibleEnd] = $derived(slideWindow ? windowMotion.current : [start, end]);
+  const emptyWindow = $derived(xKind === 'time' && fixedWindow && !compact && !latest);
+  const [visibleStart, visibleEnd] = $derived(slideWindow && !emptyWindow ? windowMotion.current : [start, end]);
   const dailyLabels = $derived(visibleEnd - visibleStart > 86_400_000);
   const timeFormat = $derived(new Intl.DateTimeFormat('en', { ...(dailyLabels ? { month: 'short', day: 'numeric' } : clock), timeZone: zone }).format);
-  const utcScale = $derived(zone && xKind === 'time' ? scaleUtc() : undefined);
+  const timeScale = $derived(xKind === 'time' ? (zone ? scaleUtc() : scaleTime()) : undefined);
   const distinctDays = (dates: Date[]) => dates.filter((date, index) => !index || timeFormat(date) !== timeFormat(dates[index - 1]));
   const formatX = (value: Point['x']) => (value instanceof Date ? timeFormat(value) : typeof value === 'number' ? (Math.abs(value) >= 1e5 ? formatTick(value) : formatPlain(value)) : value);
   // Whole-number axes such as years would otherwise get fractional ticks.
@@ -466,7 +467,7 @@
   );
   // The axis can generate sub-day ticks even when the labels only show dates.
   const axisTicks = $derived(
-    utcScale && dailyLabels
+    timeScale && dailyLabels
       ? (scale: { range(): unknown[]; ticks?(count: number): Date[] }) => {
           const [left, right] = scale.range().map(Number);
           return distinctDays(scale.ticks?.(Math.round(Math.abs(right - left) / 80) || 1) ?? []);
@@ -686,9 +687,11 @@
     const step = span > 86_400_000 ? 86_400_000 : 60_000;
     const interval = Math.max(1, Math.ceil(span / step / Math.max(1, width / 40))) * step;
     // Keep the cadence fixed as the window moves, so existing tick labels keep their positions in time.
-    const bucket = (x: Point['x']) => Math.floor(+x / interval);
-    const dates = points.filter(({ x }, index) => index === 0 || bucket(x) !== bucket(points[index - 1].x)).map(({ x }) => new Date(+x));
-    return zone && dailyLabels ? distinctDays(dates) : dates;
+    const dates: Date[] = [];
+    const firstTick = Math.ceil(start / interval) * interval;
+    for (let tick = firstTick; tick <= end; tick += interval) dates.push(new Date(tick));
+    if (!dates.length) dates.push(new Date(start));
+    return dailyLabels ? distinctDays(dates) : dates;
   }
 </script>
 
@@ -870,11 +873,20 @@
       </div>
     {:else if word(error)}
       <p class="empty-text" data-state="error" role="img" aria-label={label + '. ' + error}>{error}</p>
-    {:else if kind === 'flow' ? !flow.entities.length : !first}
+    {:else if kind === 'flow' ? !flow.entities.length : !first && !emptyWindow}
       <p class="empty-text" role="img" aria-label={label + '. No data.'}>No data</p>
     {:else}
       <div class="plot" role={kind === 'flow' ? 'group' : 'img'} aria-label={name}>
-        {#if kind === 'flow'}
+        {#if emptyWindow}
+          <Chart data={[]} xScale={timeScale} {xDomain} yDomain={yDomain ?? [0, 1]} padding={axes.padding}>
+            {#snippet children({ context })}
+              <Layer>
+                {@render windowAxes({ context })}
+              </Layer>
+            {/snippet}
+          </Chart>
+          <p class="empty-window">No data</p>
+        {:else if kind === 'flow'}
           <Chart data={flow.entities} padding={{ top: 8, right: flowLabelWidth, bottom: axisBottom, left: 0 }}>
             {#snippet children({ context })}
               {@const layout = flowLayout(context.width, context.height)}
@@ -1229,7 +1241,7 @@
                 : shown}
             axis={slideWindow && !compact ? windowAxes : axes.axis}
             xPadding={timelineXPadding}
-            xScale={utcScale ?? categoryScale}
+            xScale={timeScale ?? categoryScale}
             seriesLayout={layout === 'group' ? 'overlap' : layout}
             yPadding={timelineYPadding}
             belowMarks={plotClip || kind === 'area' || valueFill || axes.belowMarks ? underlay : undefined}
@@ -1339,6 +1351,16 @@
     flex: none;
     width: auto;
     aspect-ratio: 1;
+  }
+  .empty-window {
+    position: absolute;
+    inset: 0 0 30px;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: var(--ds-foreground-muted);
+    font-size: var(--ds-font-size-sm);
+    pointer-events: none;
   }
   .plot {
     position: relative;

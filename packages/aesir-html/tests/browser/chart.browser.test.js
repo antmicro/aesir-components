@@ -388,3 +388,29 @@ for (const [type, data, attributes] of [
     await expect.poll(() => painted('red')).toBeGreaterThan(0);
   });
 }
+
+test('a time axis covers both ends of a sparse range and survives empty results', async () => {
+  const hour = 3_600_000;
+  const from = new Date(2026, 0, 1).getTime();
+  const to = from + 24 * hour;
+  await mount('<aesir-chart label="CPU" style="width: 800px" animate-window y-min="0" y-max="100"></aesir-chart>');
+  const chart = document.querySelector('aesir-chart');
+  Object.assign(chart, {
+    from,
+    to,
+    data: [
+      { timestamp: from + 12 * hour, value: 25 },
+      { timestamp: from + 13 * hour, value: 26 }
+    ]
+  });
+  const coversRange = () => {
+    const labels = [...chart.shadowRoot.querySelectorAll('.lc-axis.placement-bottom text')].filter((label) => Number(label.getAttribute('x')) >= 0).map((label) => label.textContent.trim());
+    return labels.some((label) => label > '01:00' && label < '10:00') && labels.some((label) => label > '14:00');
+  };
+  await expect.poll(coversRange).toBe(true);
+  chart.data = [];
+  await expect.poll(() => chart.shadowRoot.querySelector('.empty-window')?.textContent).toBe('No data');
+  await expect.poll(coversRange).toBe(true);
+  chart.removeAttribute('animate-window');
+  await expect.poll(coversRange).toBe(true);
+});
