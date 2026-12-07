@@ -107,7 +107,7 @@ const chartRows = (type) => {
         'annotations',
         'readonly ChartAnnotation[]',
         '[]',
-        'Reference lines and bands. y is a value, x a position on the category or time axis; a [from, to] pair shades a band. Each takes an optional label and color.'
+        'Reference lines and bands. y is a value, x a position on the category or time axis; a [from, to] pair shades a band. Each takes an optional label and color; pattern: "hatch" hatches a band.'
       ),
     has(timelineCharts) && row('valueColors', 'readonly ChartValueColor[]', 'none', 'Colors a single-series line or area by value. Each stop is { value, color }; colors blend between stops.'),
     row('tooltipLabel', 'string | (sample) => string', 'x value', 'Field for the tooltip heading of each sample.'),

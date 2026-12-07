@@ -29,6 +29,8 @@ export type ChartAnnotation = {
   y?: number | readonly [number, number];
   label?: string;
   color?: string;
+  /** `hatch` fills a band with diagonal lines, for example a span with no data. */
+  pattern?: 'hatch';
 };
 
 /** A clicked mark: its x value and the samples behind it. */
