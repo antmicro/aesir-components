@@ -15,6 +15,7 @@
       seriesKey: { attribute: 'series-key' },
       colors: {},
       dots: { type: 'Boolean' },
+      bars: { type: 'Boolean' },
       labels: { type: 'Boolean' },
       brush: { type: 'Boolean' },
       zoom: { type: 'Boolean' },

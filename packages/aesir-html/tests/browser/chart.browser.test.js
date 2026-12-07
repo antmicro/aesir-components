@@ -188,6 +188,26 @@ test('tooltip-label replaces the x value in the tooltip heading', async () => {
   await expect.poll(() => root.querySelector('.lc-tooltip-content')?.textContent ?? '').toContain('Pipeline #102');
 });
 
+test('a bar sparkline draws stacked bars and a hatched band without axes, grid or legend', async () => {
+  const data = JSON.stringify([
+    { label: '#1', a: 2, b: 1 },
+    { label: '#2', a: 1, b: 0 },
+    { label: '#3', a: 3, b: 2 }
+  ]);
+  const series = JSON.stringify([
+    { key: 'a', label: 'Flips' },
+    { key: 'b', label: 'Tolerated' }
+  ]);
+  await mount(
+    `<aesir-chart type="sparkline" bars series-layout="stack" label="Flips" style="width: 300px" data='${data}' series='${series}' annotations='[{"x":["#2","#3"],"pattern":"hatch"}]'></aesir-chart>`
+  );
+  const root = document.querySelector('aesir-chart').shadowRoot;
+
+  await expect.poll(() => root.querySelectorAll('path[fill]').length).toBe(2);
+  expect(root.querySelector('rect.annotation').getAttribute('fill')).toMatch(/^url\(#.*-hatch-0\)$/);
+  expect(root.querySelector('.lc-axis, .lc-grid, .legend')).toBeNull();
+});
+
 test('a secondary series is drawn as a line on a right axis over the bars', async () => {
   const data = JSON.stringify([
     { label: 'W1', runs: 30, rate: 100 },
@@ -203,6 +223,19 @@ test('a secondary series is drawn as a line on a right axis over the bars', asyn
   await expect.poll(() => root.querySelectorAll('.lc-bar').length).toBe(2);
   expect(root.querySelector('path.secondary').getAttribute('stroke')).toBe('red');
   expect(root.querySelector('.lc-axis.placement-right')).toBeTruthy();
+});
+
+test('a stacked bar sparkline draws negative values below the zero line', async () => {
+  const data = JSON.stringify([
+    { label: '#1', a: 2, b: -1 },
+    { label: '#2', a: 1, b: -2 }
+  ]);
+  await mount(`<aesir-chart type="sparkline" bars series-layout="stack" label="Net" style="width: 300px" data='${data}' series='${twoSeries}'></aesir-chart>`);
+  const root = document.querySelector('aesir-chart').shadowRoot;
+  await expect.poll(() => root.querySelectorAll('path[fill]').length).toBe(2);
+
+  const [gain, loss] = [...root.querySelectorAll('path[fill]')].map((path) => path.getBBox());
+  expect(loss.y).toBeGreaterThanOrEqual(gain.y + gain.height - 0.5);
 });
 
 const twoSeries = JSON.stringify([

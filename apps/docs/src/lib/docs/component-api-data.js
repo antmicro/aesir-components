@@ -49,7 +49,15 @@ const seriesCharts = [...timelineCharts, 'bar', 'radar', 'scatter', 'pie', 'arc'
 const chartRows = (type) => {
   const all = !type;
   const has = (types) => all || types.includes(type);
-  const xDefault = all ? "'timestamp', 'x', or 'label'" : timelineCharts.includes(type) ? "'timestamp'" : type === 'scatter' ? "'x'" : "'label'";
+  const xDefault = all
+    ? "'timestamp', 'x', or 'label'"
+    : type === 'sparkline'
+      ? "'timestamp'; 'label' with bars"
+      : timelineCharts.includes(type)
+        ? "'timestamp'"
+        : type === 'scatter'
+          ? "'x'"
+          : "'label'";
   const yDefault = all ? "'value' or 'y'" : type === 'scatter' ? "'y'" : "'value'";
   const arc = type === 'arc';
   return [
@@ -81,6 +89,7 @@ const chartRows = (type) => {
     has(timelineCharts) && row('animateWindow', 'boolean', 'false', 'Slides a time axis when from and to change.'),
     has(timelineCharts) && row('curve', "'linear' | 'monotone' | 'step'", "'linear'", 'Interpolation between samples.'),
     has([...timelineCharts, 'radar']) && row('dots', 'boolean', 'false', 'Marks every sample.'),
+    has(['sparkline']) && row('bars', 'boolean', 'false', 'Draws bars on a category axis instead of a line.'),
     has(['bar', 'line', 'area']) && row('labels', 'boolean', 'false', 'Prints values on the plot.'),
     has(['line', 'area']) && row('brush', 'boolean', 'false', 'Drag across the plot to zoom. Double-click resets.'),
     has(['pie']) && row('solid', 'boolean', 'false', 'Full pie without the center hole and total.'),
@@ -88,7 +97,7 @@ const chartRows = (type) => {
     has(['radar']) && row('radarFill', 'boolean', 'false', 'Shades the rings of the grid.'),
     has(['arc', 'pie']) && row('arcRange', 'readonly [number, number]', '[0, 360]', 'Start and end angles in degrees.'),
     has(['bar']) && row('orientation', "'vertical' | 'horizontal'", "'vertical'", 'Direction of the bars.'),
-    has(['bar', 'area']) && row('seriesLayout', "'group' | 'stack' | 'stackExpand'", "'group'", 'Side by side or overlapping, stacked, or stacked to 100%.'),
+    has(['bar', 'area', 'sparkline']) && row('seriesLayout', "'group' | 'stack' | 'stackExpand'", "'group'", 'Side by side or overlapping, stacked, or stacked to 100%.'),
     has(['scatter']) && row('radiusKey', 'string', 'none', 'Numeric field that sets the point radius.'),
     has(['scatter']) && row('radiusRange', 'readonly [number, number]', '[3, 14]', 'Minimum and maximum radius in pixels.'),
     type !== 'pie' && row('yMin', 'number', arc ? '0' : all ? 'automatic; Arc 0' : 'automatic', 'Lower bound of the value axis, after scale. Set with yMax.'),
@@ -102,7 +111,7 @@ const chartRows = (type) => {
     row('colors', 'readonly string[]', 'chartColors', 'Palette for series and categories, in order. Repeats when exhausted.'),
     has(['scatter']) && row('zoom', 'boolean', 'false', 'Ctrl + scroll, pinch, or double-click zooms. Shift + double-click zooms out. Dragging pans.'),
     row('scale', 'number', '1', 'Divisor applied to values before plotting.'),
-    has(['line', 'area', 'bar', 'waterfall', 'scatter']) &&
+    has(['line', 'area', 'bar', 'waterfall', 'scatter', 'sparkline']) &&
       row(
         'annotations',
         'readonly ChartAnnotation[]',

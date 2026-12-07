@@ -18,3 +18,9 @@ Show a trend in a compact chart without axes or grid.
 ## Multiple series
 
 <ChartExample name="sparkline/series" title="Multiple series" />
+
+## Bars
+
+`bars` draws each sample as a bar. Bars stack with `seriesLayout` and take `x` bands from `annotations`.
+
+<ChartExample name="sparkline/bars" title="Bars" />

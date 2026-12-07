@@ -259,6 +259,19 @@ test('AesirChart lists labelled annotations in its accessible name', () => {
   expect(screen.getByRole('img', { name: 'Visitors, bar chart. 2 samples. Marked: Target, Normal range.' })).toBeTruthy();
 });
 
+test('AesirChart draws a bar sparkline on a category axis with annotation bands', () => {
+  const data = [
+    { label: '#1', value: 2 },
+    { label: '#2', value: 0 }
+  ];
+  const annotations = [{ x: ['#1', '#2'], label: 'Active' }];
+  render(AesirChart, { type: 'sparkline', bars: true, label: 'Flips', data, annotations });
+  expect(screen.getByRole('img', { name: 'Flips, sparkline chart. 2 samples. Marked: Active.' })).toBeTruthy();
+
+  render(AesirChart, { type: 'sparkline', label: 'Trend', x: 'label', data, annotations });
+  expect(screen.getByRole('img', { name: /^Trend/ }).getAttribute('aria-label')).not.toContain('Marked');
+});
+
 test('AesirChart ignores annotations on charts without axes and invalid entries', () => {
   render(AesirChart, {
     type: 'pie',

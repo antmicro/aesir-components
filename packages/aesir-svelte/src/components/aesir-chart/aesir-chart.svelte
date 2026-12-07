@@ -50,6 +50,7 @@
     animateWindow = false,
     curve,
     dots = false,
+    bars = false,
     labels = false,
     brush = false,
     zoom = false,
@@ -126,14 +127,15 @@
   const format = $derived(typeof formatValue === 'function' ? formatValue : (value: number) => formatNumber(value / divisor) + (unit === '%' || !unit ? unit : ' ' + unit));
   const kind = $derived(types.includes(type) ? type : 'line');
   const Renderer = $derived(kind === 'area' ? AreaChart : LineChart);
-  const timeline = $derived(kind === 'line' || kind === 'area' || kind === 'sparkline');
   const compact = $derived(kind === 'sparkline');
+  const barChart = $derived(kind === 'bar' || (compact && bars));
+  const timeline = $derived((kind === 'line' || kind === 'area' || compact) && !barChart);
   const xAccessor = $derived(accessorOr(xProp, kind === 'scatter' ? 'x' : timeline ? 'timestamp' : 'label'));
   const yAccessor = $derived(accessorOr(yProp, kind === 'scatter' ? 'y' : 'value'));
   const groupAccessor = $derived(accessorOr(seriesKey));
   // Long-format data: one row per x and series, split into series by seriesKey.
   // Kinds that draw one mark per series; pie and arc use series entries to style their categories instead.
-  const seriesKind = $derived(timeline || kind === 'bar' || kind === 'radar' || kind === 'scatter');
+  const seriesKind = $derived(timeline || barChart || kind === 'radar' || kind === 'scatter');
   const grouped = $derived(groupAccessor !== undefined && seriesKind);
   const groupOf = (sample: ChartSample) => {
     const value = read(sample, groupAccessor ?? 'series');
@@ -255,6 +257,26 @@
     return timeline && axis !== 'category' ? result.sort((a, b) => +a.x - +b.x) : result;
   });
 
+  // Each series of a bar sparkline as one path, stacked or side by side like the bars it replaces.
+  function sparkPaths({ xScale, yScale }: { xScale: Scale; yScale: Scale }) {
+    const band = xScale.bandwidth?.() ?? 0;
+    const width = stacked ? band : band / plotted.length;
+    const bases = points.map(() => [0, 0]);
+    return plotted.map((trace, index) =>
+      points
+        .map((point, column) => {
+          const value = trace.value(point) ?? 0;
+          if (!value) return '';
+          const side = value < 0 ? 1 : 0;
+          const base = stacked ? bases[column][side] : 0;
+          if (stacked) bases[column][side] += value;
+          const x = xScale(point.x) + (stacked ? 0 : index * width);
+          return `M${x},${yScale(base)}V${yScale(base + value)}h${width}V${yScale(base)}Z`;
+        })
+        .join('')
+    );
+  }
+
   const first = $derived(points[0]);
   const last = $derived(points.at(-1));
   const xKind = $derived(first ? xKindOf(first.x) : 'time');
@@ -289,10 +311,10 @@
       ? [points.some(({ values }) => Object.values(values).some((value) => value < 0)) ? 12 : 0, points.some(({ values }) => Object.values(values).some((value) => value > 0)) ? 12 : 0]
       : undefined
   );
-  const stacked = $derived((kind === 'bar' || kind === 'area') && (seriesLayout === 'stack' || seriesLayout === 'stackExpand') && traces.length > 1);
+  const stacked = $derived((barChart || kind === 'area') && (seriesLayout === 'stack' || seriesLayout === 'stackExpand') && traces.length > 1);
   const expanded = $derived(stacked && seriesLayout === 'stackExpand');
   // stackDiverging stacks negative values below zero instead of end to end with the positive ones.
-  const layout = $derived(stacked ? (expanded ? 'stackExpand' : 'stackDiverging') : kind === 'bar' ? 'group' : 'overlap');
+  const layout = $derived(stacked ? (expanded ? 'stackExpand' : 'stackDiverging') : barChart ? 'group' : 'overlap');
   const valueDomain = $derived(expanded ? undefined : yDomain);
   const formatValueTick = $derived(expanded ? (value: number) => Math.round(value * 100) + '%' : (value: number) => formatTick(value) + (unit === '%' ? '%' : ''));
   const valueAxis = $derived({ format: formatValueTick, ticks: 4, ...tick });
@@ -355,7 +377,7 @@
     return [Math.min(0, ...values), Math.max(0, ...values)];
   });
   // Single-series bars turn red below zero, like waterfall decreases.
-  const signed = $derived(kind === 'bar' && traces.length === 1 && points.some(({ value }) => value < 0));
+  const signed = $derived(barChart && traces.length === 1 && points.some(({ value }) => value < 0));
   const showDots = $derived((dots && (timeline || kind === 'radar')) || (timeline && points.length === 1));
   const showLabels = $derived(labels && (kind === 'bar' || kind === 'line' || kind === 'area'));
   function toggle(key: string) {
@@ -372,7 +394,7 @@
   const position = (value: unknown) => finite(value) || validDate(value) || word(value);
   const annotationAt = (value: unknown) => position(value) || (Array.isArray(value) && value.length === 2 && value.every(position));
   const marks = $derived(
-    annotationKinds.includes(kind) && Array.isArray(annotations)
+    (barChart || annotationKinds.includes(kind)) && Array.isArray(annotations)
       ? annotations
           .filter((item): item is ChartAnnotation => !!item && typeof item === 'object' && (annotationAt(item.x) || annotationAt(item.y)) && (item.y === undefined || !expanded))
           .map((item, index) => ({
@@ -419,7 +441,8 @@
   function placeLabels(context: Parameters<typeof placeMarks>[0], placed: Mark[]) {
     const kept: { left: number; right: number; top: number; bottom: number }[] = [];
     return placed.flatMap(({ key, label, color, band, x, y }) => {
-      if (!label) return [];
+      // A sparkline has no room for labels, which stay in its accessible name.
+      if (!label || compact) return [];
       const start = x[0] === x[1] || (band && (x[0] > 0 || x[1] < context.width));
       const position = { x: start ? x[0] + 4 : x[1] - 4, y: band || x[0] === x[1] ? y[0] + 12 : y[0] - 4 };
       const width = label.length * 6.5;
@@ -480,7 +503,7 @@
   });
 
   // Loading placeholders follow the outline of each chart type: bars, a circle, or a plot-sized block.
-  const skeletonShape = $derived(kind === 'bar' || kind === 'waterfall' ? 'bars' : kind === 'pie' || kind === 'arc' || kind === 'radar' ? 'round' : 'block');
+  const skeletonShape = $derived(barChart || kind === 'waterfall' ? 'bars' : kind === 'pie' || kind === 'arc' || kind === 'radar' ? 'round' : 'block');
   const skeletonBars = [55, 80, 40, 95, 65, 75, 50];
 
   function windowTicks(width: number) {
@@ -597,6 +620,13 @@
   {/each}
 {/snippet}
 
+<!-- Hundreds of sparklines can share a page, so each series is one path instead of a component per bar. -->
+{#snippet sparkBars({ context }: { context: { xScale: Scale; yScale: Scale } })}
+  {#each sparkPaths(context) as d, index (plotted[index].key)}
+    <path {d} fill={plotted[index].color} />
+  {/each}
+{/snippet}
+
 {#snippet tooltipRow(color: string, name: string, value: number)}
   <div class="metric-tooltip-value">
     <span class="dot" style:background={color} aria-hidden="true"></span>
@@ -606,7 +636,8 @@
 {/snippet}
 
 {#snippet tooltip()}
-  <Tooltip.Root portal={false} variant="none">
+  <!-- A sparkline is too short to hold its tooltip, so it keeps to the window and flips above near the bottom edge. -->
+  <Tooltip.Root portal={false} variant="none" contained={compact ? 'window' : 'container'}>
     {#snippet children({ data })}
       <div class="metric-tooltip">
         {#if data.heading}
@@ -712,7 +743,7 @@
               tooltip: { context: { mode: 'voronoi' } }
             }}
           />
-        {:else if kind === 'bar' || kind === 'waterfall'}
+        {:else if barChart || kind === 'waterfall'}
           {@const barProps = {
             ...axes,
             highlight: { area: { fill: 'var(--ds-foreground)', fillOpacity: 0.04 }, motion: 'none' as const },
@@ -721,7 +752,7 @@
               bars: { strokeWidth: 0, radius: 3 }
             }
           }}
-          {#if kind === 'bar'}
+          {#if barChart}
             <BarChart
               {...barProps}
               x={horizontal ? y : 'x'}
@@ -730,12 +761,12 @@
               xNice={horizontal && valueDomain ? false : undefined}
               yDomain={horizontal ? undefined : valueDomain}
               orientation={horizontal ? 'horizontal' : 'vertical'}
-              grid={{ x: horizontal, y: !horizontal, stroke: 'var(--ds-border)' }}
+              grid={!compact && { x: horizontal, y: !horizontal, stroke: 'var(--ds-border)' }}
               padding={horizontal ? { top: 8, right: 12, bottom: axisBottom, left: 64 } : axes.padding}
               props={horizontal ? { ...barProps.props, xAxis: barProps.props.yAxis, yAxis: barProps.props.xAxis } : barProps.props}
               series={plotted}
               seriesLayout={layout}
-              marks={signed ? signedBars : undefined}
+              marks={signed ? signedBars : compact ? sparkBars : undefined}
               bandPadding={0.28}
               groupPadding={0.07}
             />
@@ -806,7 +837,7 @@
           />
         {/if}
       </div>
-      {#if legend.length}
+      {#if legend.length && !compact}
         <ul class="legend">
           {#each legend as item (item.key)}
             <li>
@@ -963,7 +994,10 @@
   .metric-tooltip {
     display: grid;
     gap: var(--ds-spacing-2);
+    /* Natural width, so a tooltip near the right edge of a narrow chart doesn't shrink and wrap. */
+    width: max-content;
     min-width: 10rem;
+    max-width: 24rem;
     padding: var(--ds-spacing-2) var(--ds-spacing-3);
     background: var(--ds-background-secondary);
     border: 1px solid var(--ds-border);

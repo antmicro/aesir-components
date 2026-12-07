@@ -56,6 +56,8 @@ export type ChartProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onse
   animateWindow?: boolean;
   curve?: 'linear' | 'monotone' | 'step';
   dots?: boolean;
+  /** Draws a Sparkline as bars on a category axis instead of a line. */
+  bars?: boolean;
   labels?: boolean;
   brush?: boolean;
   zoom?: boolean;
@@ -72,7 +74,7 @@ export type ChartProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onse
   scale?: number;
   formatValue?: (value: number) => string;
   colors?: readonly string[];
-  /** Reference lines and bands, such as thresholds or events. Line, Area, Bar, Waterfall and Scatter only. */
+  /** Reference lines and bands, such as thresholds or events. Line, Area, Bar, Waterfall, Scatter and bar Sparkline only. */
   annotations?: readonly ChartAnnotation[];
   /**
    * Colors a single-series Line, Area or Sparkline by value, as a vertical gradient through the stops.
