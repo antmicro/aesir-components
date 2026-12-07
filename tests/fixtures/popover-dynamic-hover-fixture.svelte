@@ -8,7 +8,7 @@
 <button type="button" onclick={() => (openOnHover = false)}>Disable hover opening</button>
 <output aria-label="Popover state">{open ? 'open' : 'closed'}</output>
 
-<AesirPopover bind:open {openOnHover} openDelay={100} closeDelay={0}>
+<AesirPopover bind:open modal={false} {openOnHover} openDelay={100} closeDelay={0}>
   {#snippet trigger(props)}
     <button type="button" {...props}>Open preview</button>
   {/snippet}

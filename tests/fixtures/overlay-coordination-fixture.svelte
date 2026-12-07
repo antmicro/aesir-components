@@ -11,7 +11,7 @@
   {/snippet}
 </AesirDropdown>
 
-<AesirPopover>
+<AesirPopover {modal}>
   {#snippet trigger(triggerProps)}
     <AesirButton {...triggerProps}>Open popover</AesirButton>
   {/snippet}

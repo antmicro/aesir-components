@@ -54,6 +54,18 @@ describe('AesirPopover', () => {
     expect(screen.getByRole('status', { name: 'Popover state' }).textContent).toBe('closed');
   });
 
+  test('locks page scroll while open from a click', async () => {
+    const user = userEvent.setup();
+    render(PopoverFixture);
+
+    await user.click(screen.getByRole('button', { name: 'Display options' }));
+    await screen.findByRole('dialog');
+    expect(document.documentElement.style.overflow).toBe('hidden');
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(document.documentElement.style.overflow).toBe(''));
+  });
+
   test('ignores secondary outside presses', async () => {
     const user = userEvent.setup();
     render(PopoverFixture);

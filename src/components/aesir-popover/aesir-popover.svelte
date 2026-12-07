@@ -25,6 +25,7 @@
     align?: 'start' | 'center' | 'end';
     offset?: number;
     openOnHover?: boolean;
+    modal?: boolean;
     openDelay?: number;
     closeDelay?: number;
     trigger?: Snippet<[PopoverTriggerProps]>;
@@ -42,6 +43,7 @@
     align = 'center',
     offset = 8,
     openOnHover = false,
+    modal = true,
     openDelay = 700,
     closeDelay = 300,
     trigger,
@@ -125,6 +127,8 @@
     return registerDismissableOverlay(triggerRef.ownerDocument, {
       branches: () => [triggerRef, contentRef],
       exclusive: true,
+      // A popover opened by hover stays non-modal, so moving the pointer away still reaches the page.
+      modal: modal && !openedFromHover,
       onDismiss: (reason: string) => {
         close({ skipMotion: reason === 'escape' });
         if (reason === 'escape' && triggerRef)
