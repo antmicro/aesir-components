@@ -41,7 +41,7 @@ export function portal(node, options = {}) {
 
 // Modular HTML bundles must coordinate layers and scroll locks on the same page.
 const overlayStateKey = Symbol.for('aesir.overlay-state.v1');
-const documentOverlayState = (ownerDocument) => (ownerDocument[overlayStateKey] ??= { locks: 0, registry: undefined, exclusive: new Map(), rootOverflow: undefined });
+const documentOverlayState = (ownerDocument) => (ownerDocument[overlayStateKey] ??= { locks: 0, registry: undefined, exclusive: new Map(), rootOverflow: undefined, rootGutter: undefined });
 
 // Closing on pointerdown must not let the remainder of that gesture click through.
 const swallowPointerClick = (ownerDocument, pointerTarget) => {
@@ -218,6 +218,9 @@ export function lockDocumentOverlay(ownerDocument = document) {
 
   if (state.locks === 0) {
     state.rootOverflow = root.style.overflow;
+    state.rootGutter = root.style.scrollbarGutter;
+    // Hiding a classic scrollbar would widen the page and shift it sideways, so its space is kept.
+    if (ownerDocument.defaultView.innerWidth > root.clientWidth) root.style.scrollbarGutter = 'stable';
     root.style.overflow = 'hidden';
   }
   state.locks += 1;
@@ -230,7 +233,9 @@ export function lockDocumentOverlay(ownerDocument = document) {
     state.locks -= 1;
     if (state.locks) return;
     root.style.overflow = state.rootOverflow ?? '';
+    root.style.scrollbarGutter = state.rootGutter ?? '';
     state.rootOverflow = undefined;
+    state.rootGutter = undefined;
     delete root.dataset.overlayOpen;
   };
 }
