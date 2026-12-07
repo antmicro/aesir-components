@@ -43,7 +43,7 @@ import '@aesir/html/components/aesir-chart';
 - `x` and `y` name the fields to plot, so API data can be passed as it is.
 - **Wide data** has one field per series, such as `{ month: 'Jan', desktop: 148, mobile: 92 }`. List the fields in `series`.
 - **Long data** has one row per x value and series, such as `{ year: 2018, fruit: 'apples', value: 1600 }`. Set `seriesKey` to the field that names the series.
-- Missing values leave a gap. Stacked layouts count them as 0.
+- Use a `null` value at a known x position to break a line. Stacked layouts count missing values as 0.
 - Click a legend entry to hide or show its series.
 - In HTML, pass `data` and `series` as JSON attributes or assign arrays to the properties.
 

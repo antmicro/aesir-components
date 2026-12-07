@@ -26,6 +26,14 @@ test('a modular rolling chart retains time labels as they move in a narrow plot'
   expect(tick(12)).toBeTruthy();
 });
 
+test('a null measurement splits a line while zero remains a plotted value', async () => {
+  const start = 1_767_268_800_000;
+  const data = [1, 0, null, 2, 3].map((value, index) => ({ timestamp: start + index * 60_000, value }));
+  await mount(`<aesir-chart label="CPU" style="width: 400px" data='${JSON.stringify(data)}'></aesir-chart>`);
+  const root = document.querySelector('aesir-chart').shadowRoot;
+  await expect.poll(() => [...root.querySelectorAll('path[d]')].some((path) => /^M[^M]*L[^M]*M[^M]*L[^M]*$/.test(path.getAttribute('d')))).toBe(true);
+});
+
 test('a modular chart shows loading and error states from attributes', async () => {
   await mount('<aesir-chart label="CPU" loading></aesir-chart>');
   const chart = document.querySelector('aesir-chart');

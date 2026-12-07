@@ -109,7 +109,8 @@ function setupMetricChart(card, name, source, options, getSnapshot) {
     const [label, format, axisLabel = label] = metrics[name];
     const max = points.reduce((largest, { value }) => Math.max(largest, value), 0);
     const [unit, scale] = format === bytes ? byteUnit(max) : format === uptime ? timeUnit(max) : ['', 1];
-    reading.textContent = format(points.at(-1).value);
+    const latest = points.findLast(({ value }) => Number.isFinite(value));
+    reading.textContent = latest ? format(latest.value) : '';
     Object.assign(chart, {
       from,
       to,
@@ -129,14 +130,14 @@ function setupMetricChart(card, name, source, options, getSnapshot) {
     if (!points || !snapshot || snapshot.timestamp <= timeWindow.to) return;
     const { timestamp, values } = snapshot;
     const value = values[name];
-    if (!Number.isFinite(value)) return;
+    if (value !== null && !Number.isFinite(value)) return;
     const duration = timeWindow.to - timeWindow.from;
     const from = timestamp - duration;
     timeWindow = { from, to: timestamp };
     points = points.slice(Math.max(0, points.findLastIndex((point) => point.timestamp < from)));
     if (points.length >= 2 * historyBuckets) {
       const bucket = (point) => Math.floor(point.timestamp / (duration / historyBuckets));
-      points = points.filter((point, index) => index === points.length - 1 || bucket(point) !== bucket(points[index + 1]));
+      points = points.filter((point, index) => index === points.length - 1 || (point.value === null) !== (points[index + 1].value === null) || bucket(point) !== bucket(points[index + 1]));
     }
     points.push({ timestamp, value });
     draw();
@@ -154,7 +155,7 @@ function setupMetricChart(card, name, source, options, getSnapshot) {
     const query = { name, ...nextWindow };
     const samples = await read(() => source.query(query));
     if (currentRequest !== request || options.signal.aborted) return;
-    points = Array.isArray(samples) ? samples.filter((point) => Number.isFinite(point?.timestamp) && Number.isFinite(point.value)).sort((a, b) => a.timestamp - b.timestamp) : [];
+    points = Array.isArray(samples) ? samples.filter((point) => Number.isFinite(point?.timestamp) && (point.value === null || Number.isFinite(point.value))).sort((a, b) => a.timestamp - b.timestamp) : [];
     if (points.length) draw();
     else status.textContent = Array.isArray(samples) ? 'No samples in this period.' : 'Could not load metric history.';
     appendSnapshot(getSnapshot());

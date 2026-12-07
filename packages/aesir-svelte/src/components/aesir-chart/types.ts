@@ -7,9 +7,9 @@ export type ChartSample = {
   label?: string;
   series?: string;
   x?: number;
-  y?: number;
-  value?: number;
-  [key: string]: number | string | Date | undefined;
+  y?: number | null;
+  value?: number | null;
+  [key: string]: number | string | Date | null | undefined;
 };
 
 /** A field name of each sample, or a function that reads the value from a sample. */
@@ -44,7 +44,7 @@ export type ChartProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onse
   data?: readonly ChartSample[];
   series?: readonly ChartSeries[];
   x?: ChartAccessor<number | string | Date | undefined>;
-  y?: ChartAccessor<number | undefined>;
+  y?: ChartAccessor<number | null | undefined>;
   seriesKey?: ChartAccessor<number | string | undefined>;
   /** Field that identifies each entity of a Flow chart across periods. */
   entityKey?: ChartAccessor<number | string | undefined>;
