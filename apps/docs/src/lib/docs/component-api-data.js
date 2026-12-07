@@ -105,6 +105,7 @@ const chartRows = (type) => {
       ),
     has(timelineCharts) && row('valueColors', 'readonly ChartValueColor[]', 'none', 'Colors a single-series line or area by value. Each stop is { value, color }; colors blend between stops.'),
     row('tooltipLabel', 'string | (sample) => string', 'x value', 'Field for the tooltip heading of each sample.'),
+    type !== 'pie' && type !== 'arc' && row('onselect', '(selection: ChartSelection) => void', '-', 'Runs with a clicked x value and the samples behind it.'),
     row('loading', 'boolean', 'false', 'Shows a skeleton in place of the plot while data loads.'),
     row('error', 'string', 'none', 'Message shown in place of the plot, for example when data failed to load.')
   ].filter(Boolean);
@@ -112,7 +113,15 @@ const chartRows = (type) => {
 const formatValueRow = row('formatValue', '(value: number) => string', 'none', 'Formats values in tooltips and summaries. Receives the value before scale.');
 const chartApi = (type) => ({
   svelte: [props([...chartRows(type), formatValueRow])],
-  html: htmlGroups([props(chartRows(type), 'Pass the title with chart-title. Assign a function to the formatValue property to format values in tooltips and summaries.')])
+  html: htmlGroups([
+    props(
+      [
+        ...chartRows(type).filter(({ name }) => name !== 'onselect'),
+        type !== 'pie' && type !== 'arc' && row('select', 'CustomEvent<ChartSelection>', '-', 'Bubbling, composed event dispatched with a clicked x value and the samples behind it.')
+      ].filter(Boolean),
+      'Pass the title with chart-title. Assign a function to the formatValue property to format values in tooltips and summaries.'
+    )
+  ])
 });
 
 export const componentApiByRoute = {

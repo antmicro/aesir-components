@@ -1,0 +1,19 @@
+<aesir-chart
+  id="visitors"
+  type="bar"
+  label="Visitors"
+  x="month"
+  y="visitors"
+  data='[
+    {"month":"Jan","visitors":148},
+    {"month":"Feb","visitors":216},
+    {"month":"Mar","visitors":185},
+    {"month":"Apr","visitors":268}
+  ]'
+></aesir-chart>
+<p>Selected: <output id="visitors-selected">none</output></p>
+<script>
+  document.querySelector('#visitors').addEventListener('select', (event) => {
+    document.querySelector('#visitors-selected').textContent = event.detail.x;
+  });
+</script>

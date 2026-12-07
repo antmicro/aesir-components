@@ -30,10 +30,13 @@ export type ChartAnnotation = {
   color?: string;
 };
 
+/** A clicked mark: its x value and the samples behind it. */
+export type ChartSelection = { x: number | string | Date; samples: readonly ChartSample[] };
+
 /** A color the line takes on at `value`. Between two stops the color blends from one to the other. */
 export type ChartValueColor = { value: number; color: string };
 
-export type ChartProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
+export type ChartProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onselect'> & {
   type?: ChartType;
   data?: readonly ChartSample[];
   series?: readonly ChartSeries[];
@@ -75,6 +78,8 @@ export type ChartProps = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
   valueColors?: readonly ChartValueColor[];
   /** Reads the tooltip heading of each sample, in place of its x value. */
   tooltipLabel?: ChartAccessor<string | undefined>;
+  /** Called with the clicked mark. */
+  onselect?: (selection: ChartSelection) => void;
   /** Shows a skeleton in place of the plot while data loads. */
   loading?: boolean;
   /** Shows this message in place of the plot, for example when data failed to load. */

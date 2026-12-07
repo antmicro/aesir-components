@@ -62,3 +62,10 @@ A `y` annotation draws a reference line across the bars.
 `tooltipLabel` sets the tooltip heading of each bar.
 
 <ChartExample name="bar/tooltip-label" title="Tooltip label" />
+
+
+## Select
+
+`onselect` runs with the clicked x value and its samples.
+
+<ChartExample name="bar/select" title="Select" />

@@ -46,6 +46,7 @@
   import { parseJson } from '../parse.js';
 
   let { data = [], series = [], colors, arcRange, radiusRange, annotations, valueColors, ...props } = $props();
+  const host = $host();
 </script>
 
 <AesirChart
@@ -57,6 +58,7 @@
   radiusRange={parseJson(radiusRange)}
   annotations={parseJson(annotations)}
   valueColors={parseJson(valueColors)}
+  onselect={(selection) => host.dispatchEvent(new CustomEvent('select', { detail: selection, bubbles: true, composed: true }))}
 />
 
 <style>
