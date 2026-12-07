@@ -3,6 +3,7 @@
 /** @typedef {import('./types.js').ChartSeries} ChartSeries */
 /** @typedef {import('./types.js').ChartAnnotation} ChartAnnotation */
 /** @typedef {import('./types.js').ChartValueColor} ChartValueColor */
+/** @typedef {import('./types.js').ChartSelection} ChartSelection */
 /** @typedef {import('./types.js').ChartAccessor} ChartAccessor */
 /** @typedef {import('./types.js').ChartProps} ChartProps */
 

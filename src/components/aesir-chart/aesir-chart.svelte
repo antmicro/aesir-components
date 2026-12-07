@@ -69,6 +69,7 @@
     annotations = [],
     valueColors,
     tooltipLabel,
+    onselect,
     loading = false,
     error,
     class: className,
@@ -87,6 +88,7 @@
     seriesKey?: string;
     radius?: number;
     heading?: string;
+    samples: ChartSample[];
   };
   type Band = ReturnType<typeof autoScale> & { paddingOuter(padding: number): Band };
   const types = ['line', 'area', 'scatter', 'sparkline', 'bar', 'pie', 'arc', 'radar', 'waterfall'];
@@ -193,7 +195,18 @@
       if (x === undefined || (axis ??= xKindOf(x)) !== xKindOf(x)) continue;
       const category = typeof x === 'string' ? x : word(sample.label) ? sample.label : String(x);
       const heading = read(sample, accessorOr(tooltipLabel));
-      const point = (values: Record<string, number>, value: number): Point => ({ x, values, value, category, key: '', color: '', start: 0, end: 0, ...(word(heading) && { heading }) });
+      const point = (values: Record<string, number>, value: number): Point => ({
+        x,
+        values,
+        value,
+        category,
+        key: '',
+        color: '',
+        start: 0,
+        end: 0,
+        samples: [sample],
+        ...(word(heading) && { heading })
+      });
       if (grouped && kind !== 'scatter') {
         const group = groupOf(sample);
         const value = read(sample, yAccessor);
@@ -204,7 +217,7 @@
           row = point(Object.create(null), value);
           merged.set(id, row);
           result.push(row);
-        }
+        } else row.samples.push(sample);
         // Repeated x and series pairs are summed, so finer-grained rows aggregate into one value.
         row.values[group] = (row.values[group] ?? 0) + value;
         continue;
@@ -319,6 +332,10 @@
       }));
   }
   const toggleable = $derived(seriesKind && traces.length > 1);
+  function select(point: Point | undefined) {
+    if (point && onselect) onselect({ x: point.x, samples: point.samples });
+  }
+  const selectable = $derived(onselect ? { onclick: (_: MouseEvent, { data }: { data: Point }) => select(data) } : true);
   const names = $derived(
     traces.map(({ key, label, color }) => ({
       key,
@@ -417,6 +434,7 @@
     grid: !compact && { x: false, y: true, stroke: 'var(--ds-border)' },
     belowMarks: marks.some(({ band }) => band) ? underlay : undefined,
     aboveMarks: showDots || showLabels || marks.length ? overlay : undefined,
+    tooltipContext: selectable,
     tooltip
   });
   const axisProps = $derived({ xAxis: { ...tick, format: formatX }, yAxis: valueAxis });
