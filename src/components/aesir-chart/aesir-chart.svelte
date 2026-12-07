@@ -367,7 +367,7 @@
   // Annotations are drawn from the chart's own scales, so values follow `scale` and categories sit on band centers.
   type Scale = ((value: unknown) => number) & { domain(): unknown[]; bandwidth?: () => number };
   type SecondaryScale = ((value: number) => number) & { domain(domain: number[]): SecondaryScale; range(range: [number, number]): SecondaryScale; nice(): SecondaryScale };
-  type Mark = { key: string; label?: string; color: string; band: boolean; x: [number, number]; y: [number, number] };
+  type Mark = { key: string; label?: string; color: string; band: boolean; hatch: boolean; x: [number, number]; y: [number, number] };
   const annotationKinds = ['line', 'area', 'bar', 'waterfall', 'scatter'];
   const position = (value: unknown) => finite(value) || validDate(value) || word(value);
   const annotationAt = (value: unknown) => position(value) || (Array.isArray(value) && value.length === 2 && value.every(position));
@@ -380,6 +380,7 @@
             label: word(item.label) ? item.label : undefined,
             color: word(item.color) ? item.color : 'var(--ds-foreground-muted)',
             band: Array.isArray(item.x) || Array.isArray(item.y),
+            hatch: item.pattern === 'hatch',
             at: { x: item.x, y: item.y }
           }))
       : []
@@ -535,7 +536,20 @@
   {/if}
   {#each placeMarks(context) as mark (mark.key)}
     {#if mark.band}
-      <rect class="annotation" x={mark.x[0]} y={mark.y[0]} width={mark.x[1] - mark.x[0]} height={mark.y[1] - mark.y[0]} fill={mark.color} fill-opacity="0.1" />
+      {#if mark.hatch}
+        <pattern id={clipId + '-hatch-' + mark.key} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line y2="6" stroke={mark.color} stroke-opacity="0.4" />
+        </pattern>
+      {/if}
+      <rect
+        class="annotation"
+        x={mark.x[0]}
+        y={mark.y[0]}
+        width={Math.max(0, mark.x[1] - mark.x[0])}
+        height={Math.max(0, mark.y[1] - mark.y[0])}
+        fill={mark.hatch ? 'url(#' + clipId + '-hatch-' + mark.key + ')' : mark.color}
+        fill-opacity={mark.hatch ? 1 : 0.1}
+      />
     {/if}
   {/each}
 {/snippet}
