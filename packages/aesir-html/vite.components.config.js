@@ -26,7 +26,6 @@ const inlineElements = new Set([
   'aesir-button-group',
   'aesir-checkbox',
   'aesir-dropdown',
-  'aesir-icon',
   'aesir-icon-swap',
   'aesir-kbd',
   'aesir-loader',
@@ -39,6 +38,8 @@ const inlineElements = new Set([
   'aesir-tooltip'
 ]);
 const contentsElements = new Set(['aesir-portal']);
+// An inline-block icon sits on the text baseline and leaves a descender gap below its svg.
+const flexElements = new Set(['aesir-icon']);
 const positionedElements = new Set([
   'aesir-autocomplete-box',
   'aesir-command-menu',
@@ -72,7 +73,7 @@ const componentEntry = (selectedTag) => ({
     if (id !== `${resolvedVirtualPrefix}${selectedTag}`) return;
     const tag = selectedTag;
     const options = {
-      display: contentsElements.has(tag) ? 'contents' : inlineElements.has(tag) ? 'inline-block' : 'block',
+      display: contentsElements.has(tag) ? 'contents' : flexElements.has(tag) ? 'inline-flex' : inlineElements.has(tag) ? 'inline-block' : 'block',
       ...(positionedElements.has(tag) ? { position: 'relative' } : {}),
       ...(zIndexes[tag] ? { zIndex: zIndexes[tag] } : {})
     };

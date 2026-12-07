@@ -198,7 +198,6 @@ aesir-button,
 aesir-button-group,
 aesir-checkbox,
 aesir-dropdown,
-aesir-icon,
 aesir-icon-swap,
 aesir-kbd,
 aesir-pill,
@@ -209,6 +208,11 @@ aesir-switch,
 aesir-toggle,
 aesir-tooltip {
 	display: inline-block;
+}
+
+/* An inline-block icon sits on the text baseline and leaves a descender gap below its svg. */
+aesir-icon {
+	display: inline-flex;
 }
 
 aesir-portal {
