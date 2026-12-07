@@ -272,6 +272,17 @@ test('AesirChart draws a bar sparkline on a category axis with annotation bands'
   expect(screen.getByRole('img', { name: /^Trend/ }).getAttribute('aria-label')).not.toContain('Marked');
 });
 
+test('AesirChart names a flow chart after its periods', () => {
+  const data = [
+    { label: 'W1', series: 'open', id: 1 },
+    { label: 'W1', series: 'open', id: 2 },
+    { label: 'W2', series: 'done', id: 1 },
+    { label: 'W2', series: 'open', id: 2 }
+  ];
+  render(AesirChart, { type: 'flow', label: 'Tickets', data });
+  expect(screen.getByRole('group', { name: 'Tickets, flow chart. 2 periods.' })).toBeTruthy();
+});
+
 test('AesirChart ignores annotations on charts without axes and invalid entries', () => {
   render(AesirChart, {
     type: 'pie',

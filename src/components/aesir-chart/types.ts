@@ -1,6 +1,6 @@
 import type { HTMLAttributes } from 'svelte/elements';
 
-export type ChartType = 'line' | 'area' | 'bar' | 'pie' | 'arc' | 'radar' | 'scatter' | 'sparkline' | 'waterfall';
+export type ChartType = 'line' | 'area' | 'bar' | 'pie' | 'arc' | 'radar' | 'scatter' | 'sparkline' | 'waterfall' | 'flow';
 
 export type ChartSample = {
   timestamp?: number;
@@ -15,8 +15,8 @@ export type ChartSample = {
 /** A field name of each sample, or a function that reads the value from a sample. */
 export type ChartAccessor<T = unknown> = string | ((sample: ChartSample) => T);
 
-/** `axis: 'secondary'` draws the series of a vertical Bar chart as a line on its own value axis on the right. */
-export type ChartSeries = { key: string; label: string; color?: string; axis?: 'secondary' };
+/** `axis: 'secondary'` draws the series of a vertical Bar chart as a line on its own value axis on the right. `below` stacks a Flow category under the baseline. */
+export type ChartSeries = { key: string; label: string; color?: string; axis?: 'secondary'; below?: boolean };
 
 type ChartPosition = number | string | Date;
 
@@ -33,8 +33,8 @@ export type ChartAnnotation = {
   pattern?: 'hatch';
 };
 
-/** A clicked mark: its x value and the samples behind it. */
-export type ChartSelection = { x: number | string | Date; samples: readonly ChartSample[] };
+/** A clicked mark: its x value or Flow period, its Flow category, and the samples behind it. */
+export type ChartSelection = { x: number | string | Date; series?: string; samples: readonly ChartSample[] };
 
 /** A color the line takes on at `value`. Between two stops the color blends from one to the other. */
 export type ChartValueColor = { value: number; color: string };
@@ -46,6 +46,8 @@ export type ChartProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onse
   x?: ChartAccessor<number | string | Date | undefined>;
   y?: ChartAccessor<number | undefined>;
   seriesKey?: ChartAccessor<number | string | undefined>;
+  /** Field that identifies each entity of a Flow chart across periods. */
+  entityKey?: ChartAccessor<number | string | undefined>;
   title?: string;
   description?: string;
   label?: string;
@@ -85,6 +87,8 @@ export type ChartProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'onse
   tooltipLabel?: ChartAccessor<string | undefined>;
   /** Called with the clicked mark. */
   onselect?: (selection: ChartSelection) => void;
+  /** Id of the pinned Flow entity. Bindable; clicking an entity, Enter, Escape and the card's close button update it. */
+  selected?: string | number;
   /** Shows a skeleton in place of the plot while data loads. */
   loading?: boolean;
   /** Shows this message in place of the plot, for example when data failed to load. */
