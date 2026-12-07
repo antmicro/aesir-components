@@ -188,6 +188,23 @@ test('tooltip-label replaces the x value in the tooltip heading', async () => {
   await expect.poll(() => root.querySelector('.lc-tooltip-content')?.textContent ?? '').toContain('Pipeline #102');
 });
 
+test('a secondary series is drawn as a line on a right axis over the bars', async () => {
+  const data = JSON.stringify([
+    { label: 'W1', runs: 30, rate: 100 },
+    { label: 'W2', runs: 20, rate: 50 }
+  ]);
+  const series = JSON.stringify([
+    { key: 'runs', label: 'Runs' },
+    { key: 'rate', label: 'Rate', axis: 'secondary', color: 'red' }
+  ]);
+  await mount(`<aesir-chart type="bar" label="Runs" style="width: 400px" data='${data}' series='${series}'></aesir-chart>`);
+  const root = document.querySelector('aesir-chart').shadowRoot;
+
+  await expect.poll(() => root.querySelectorAll('.lc-bar').length).toBe(2);
+  expect(root.querySelector('path.secondary').getAttribute('stroke')).toBe('red');
+  expect(root.querySelector('.lc-axis.placement-right')).toBeTruthy();
+});
+
 const twoSeries = JSON.stringify([
   { key: 'a', label: 'Alpha', color: 'red' },
   { key: 'b', label: 'Beta', color: 'blue' }

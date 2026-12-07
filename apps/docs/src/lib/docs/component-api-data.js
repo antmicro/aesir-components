@@ -55,7 +55,13 @@ const chartRows = (type) => {
   return [
     row('type', "'area' | 'line' | 'bar' | 'pie' | 'arc' | 'radar' | 'scatter' | 'sparkline' | 'waterfall'", "'line'", 'Chart type.'),
     row('data', 'readonly ChartSample[]', '[]', 'Samples to plot.'),
-    has(seriesCharts) && row('series', 'readonly ChartSeries[]', '[]', 'Keys, labels, and optional colors of series. In Pie and Arc, keys match categories.'),
+    has(seriesCharts) &&
+      row(
+        'series',
+        'readonly ChartSeries[]',
+        '[]',
+        'Keys, labels, and optional colors of series. In Pie and Arc, keys match categories.' + (has(['bar']) ? " In Bar, axis: 'secondary' draws a series as a line on a right axis." : '')
+      ),
     row(
       'x',
       'string | (sample) => number | string | Date',

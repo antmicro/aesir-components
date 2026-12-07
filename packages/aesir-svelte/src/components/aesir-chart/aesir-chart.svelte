@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import { curveLinearClosed, curveMonotoneX, curveStep, type CurveFactory } from 'd3-shape';
+  import { curveLinearClosed, curveMonotoneX, curveStep, line, type CurveFactory } from 'd3-shape';
 
   /** Default series colors, from the `--ds-chart-1` to `--ds-chart-8` tokens. Spread them into `colors` to add more. */
   export const chartColors: readonly string[] = Array.from({ length: 8 }, (_, index) => 'var(--ds-chart-' + (index + 1) + ')');
@@ -346,6 +346,14 @@
   );
   // Hidden series are left out instead of using LayerChart's selection, which doesn't re-sync once all are shown again.
   const shown = $derived(names.filter(({ key }) => !hidden.has(key)));
+  // Series marked as secondary become a line on their own value axis on the right of a vertical bar chart.
+  const secondaryKeys = $derived(new Set(kind === 'bar' && !horizontal ? declared.filter(({ axis }) => axis === 'secondary').map(({ key }) => key) : []));
+  const secondary = $derived(names.some(({ key }) => !secondaryKeys.has(key)) ? shown.filter(({ key }) => secondaryKeys.has(key)) : []);
+  const plotted = $derived(secondary.length ? shown.filter(({ key }) => !secondaryKeys.has(key)) : shown);
+  const secondaryDomain = $derived.by(() => {
+    const values = points.flatMap((point) => secondary.map(({ value }) => value(point)).filter(finite));
+    return [Math.min(0, ...values), Math.max(0, ...values)];
+  });
   // Single-series bars turn red below zero, like waterfall decreases.
   const signed = $derived(kind === 'bar' && traces.length === 1 && points.some(({ value }) => value < 0));
   const showDots = $derived((dots && (timeline || kind === 'radar')) || (timeline && points.length === 1));
@@ -355,9 +363,10 @@
     else if (shown.length > 1) hidden.add(key);
   }
   const scatterSeries = $derived(kind === 'scatter' ? traces.filter(({ key }) => !hidden.has(key)).map((trace) => ({ ...trace, data: points.filter((point) => point.seriesKey === trace.key) })) : []);
-  const y = $derived(kind === 'waterfall' ? ['start', 'end'] : shown.length === 1 ? shown[0].value : shown.map((item) => item.value));
+  const y = $derived(kind === 'waterfall' ? ['start', 'end'] : plotted.length === 1 ? plotted[0].value : plotted.map((item) => item.value));
   // Annotations are drawn from the chart's own scales, so values follow `scale` and categories sit on band centers.
   type Scale = ((value: unknown) => number) & { domain(): unknown[]; bandwidth?: () => number };
+  type SecondaryScale = ((value: number) => number) & { domain(domain: number[]): SecondaryScale; range(range: [number, number]): SecondaryScale; nice(): SecondaryScale };
   type Mark = { key: string; label?: string; color: string; band: boolean; x: [number, number]; y: [number, number] };
   const annotationKinds = ['line', 'area', 'bar', 'waterfall', 'scatter'];
   const position = (value: unknown) => finite(value) || validDate(value) || word(value);
@@ -428,12 +437,12 @@
     xDomain,
     yDomain: valueDomain,
     ...(valueDomain && { yNice: false }),
-    padding: compact ? 8 : { top: 8, right: slideWindow ? windowAxisGutter : categoryScale ? 16 : 0, bottom: axisBottom, left: unit === '%' ? 45 : 38 },
+    padding: compact ? 8 : { top: 8, right: slideWindow ? windowAxisGutter : categoryScale ? 16 : secondary.length ? 38 : 0, bottom: axisBottom, left: unit === '%' ? 45 : 38 },
     axis: !compact,
     rule: false,
     grid: !compact && { x: false, y: true, stroke: 'var(--ds-border)' },
     belowMarks: marks.some(({ band }) => band) ? underlay : undefined,
-    aboveMarks: showDots || showLabels || marks.length ? overlay : undefined,
+    aboveMarks: showDots || showLabels || marks.length || secondary.length ? overlay : undefined,
     tooltipContext: selectable,
     tooltip
   });
@@ -541,7 +550,25 @@
   {#each placeLabels(context, placed) as text (text.key)}
     <text class="annotation annotation-label" x={text.x} y={text.y} text-anchor={text.anchor} fill={text.color}>{text.label}</text>
   {/each}
-  {#each shown as trace (trace.key)}
+  {#if secondary.length}
+    {@const scale = (autoScale(secondaryDomain) as SecondaryScale).domain(secondaryDomain).range([context.height, 0]).nice()}
+    {@const center = (point: Point) => context.xScale(point.x) + (context.xScale.bandwidth?.() ?? 0) / 2}
+    <Axis placement="right" {scale} {...valueAxis} format={formatTick} />
+    {#each secondary as trace (trace.key)}
+      {@const defined = points.filter((point) => finite(trace.value(point)))}
+      <path
+        class="secondary"
+        d={line<Point>()
+          .x(center)
+          .y((point) => scale(trace.value(point)!))(defined)}
+        stroke={trace.color}
+      />
+      {#each defined as point (point.key)}
+        <circle cx={center(point)} cy={scale(trace.value(point)!)} r="3" fill={trace.color} />
+      {/each}
+    {/each}
+  {/if}
+  {#each plotted as trace (trace.key)}
     <!-- Series props override Points' fill (an area's gradient), so the color goes in style. -->
     {#if showDots}<Points seriesKey={trace.key} r={3} style={'fill: ' + (valueFill ?? trace.color) + '; fill-opacity: 1'} {...hoverPoints} />{/if}
     {#if showLabels}
@@ -692,7 +719,7 @@
               grid={{ x: horizontal, y: !horizontal, stroke: 'var(--ds-border)' }}
               padding={horizontal ? { top: 8, right: 12, bottom: axisBottom, left: 64 } : axes.padding}
               props={horizontal ? { ...barProps.props, xAxis: barProps.props.yAxis, yAxis: barProps.props.xAxis } : barProps.props}
-              series={shown}
+              series={plotted}
               seriesLayout={layout}
               marks={signed ? signedBars : undefined}
               bandPadding={0.28}
@@ -940,6 +967,10 @@
     width: var(--ds-spacing-2);
     height: var(--ds-spacing-2);
     border-radius: 50%;
+  }
+  .secondary {
+    fill: none;
+    stroke-width: 2;
   }
   .outline {
     fill: none;

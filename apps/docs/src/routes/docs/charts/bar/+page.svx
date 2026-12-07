@@ -63,6 +63,11 @@ A `y` annotation draws a reference line across the bars.
 
 <ChartExample name="bar/tooltip-label" title="Tooltip label" />
 
+## Secondary axis
+
+A series with `axis: 'secondary'` is drawn as a line on its own value axis on the right.
+
+<ChartExample name="bar/secondary-axis" title="Secondary axis" />
 
 ## Select
 
