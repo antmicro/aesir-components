@@ -926,6 +926,7 @@ export const componentApiByRoute = {
   '/docs/components/collapsible/': [
     props(
       [
+        row('variant', "'default' | 'ghost'", "'default'", 'Visual treatment. Ghost removes the border and fill for disclosures over bordered or tinted surfaces.'),
         row('open', 'boolean', 'false', 'Bindable expanded state.'),
         row('title', 'string', '-', 'Default trigger label when a custom trigger snippet is not provided.'),
         row('disabled', 'boolean', 'false', 'Disables the disclosure trigger.'),

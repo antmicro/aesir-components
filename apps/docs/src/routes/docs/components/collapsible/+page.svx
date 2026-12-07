@@ -17,6 +17,9 @@ icon: ChevronDown
 	import CollapsibleFaqExample from '$lib/components/docs/examples/collapsible-faq-example.svelte';
 	import collapsibleFaqExampleSource from '$lib/components/docs/examples/collapsible-faq-example.svelte?example';
 	import collapsibleFaqExampleHtmlSource from '$lib/components/docs/examples/collapsible-faq-example.html?example';
+	import CollapsibleGhostExample from '$lib/components/docs/examples/collapsible-ghost-example.svelte';
+	import collapsibleGhostExampleSource from '$lib/components/docs/examples/collapsible-ghost-example.svelte?example';
+	import collapsibleGhostExampleHtmlSource from '$lib/components/docs/examples/collapsible-ghost-example.html?example';
 	import CollapsibleSettingsExample from '$lib/components/docs/examples/collapsible-settings-example.svelte';
 	import collapsibleSettingsExampleSource from '$lib/components/docs/examples/collapsible-settings-example.svelte?example';
 	import collapsibleSettingsExampleHtmlSource from '$lib/components/docs/examples/collapsible-settings-example.html?example';
@@ -45,3 +48,9 @@ Bind `open` when another part of the interface needs to observe or control the s
 Use `triggerPosition="bottom"` when the summary is already visible and the disclosure action belongs after the details.
 
 <DocsExample title="Infrastructure usage collapsible with bottom trigger example" source={collapsibleBillingExampleSource} htmlSource={collapsibleBillingExampleHtmlSource}><CollapsibleBillingExample /></DocsExample>
+
+## Ghost variant
+
+Use `variant="ghost"` for a borderless, transparent disclosure placed over a surface that already provides its own boundary or tint. The trigger keeps its hover and focus treatments.
+
+<DocsExample title="Release notes collapsible with ghost variant example" source={collapsibleGhostExampleSource} htmlSource={collapsibleGhostExampleHtmlSource}><CollapsibleGhostExample /></DocsExample>
