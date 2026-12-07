@@ -45,7 +45,7 @@ const calendarProps = [
 ];
 
 const timelineCharts = ['line', 'area', 'sparkline'];
-const seriesCharts = [...timelineCharts, 'bar', 'radar', 'scatter', 'pie', 'arc'];
+const seriesCharts = [...timelineCharts, 'bar', 'radar', 'scatter', 'pie', 'arc', 'flow'];
 const chartRows = (type) => {
   const all = !type;
   const has = (types) => all || types.includes(type);
@@ -61,14 +61,16 @@ const chartRows = (type) => {
   const yDefault = all ? "'value' or 'y'" : type === 'scatter' ? "'y'" : "'value'";
   const arc = type === 'arc';
   return [
-    row('type', "'area' | 'line' | 'bar' | 'pie' | 'arc' | 'radar' | 'scatter' | 'sparkline' | 'waterfall'", "'line'", 'Chart type.'),
+    row('type', "'area' | 'line' | 'bar' | 'pie' | 'arc' | 'radar' | 'scatter' | 'sparkline' | 'waterfall' | 'flow'", "'line'", 'Chart type.'),
     row('data', 'readonly ChartSample[]', '[]', 'Samples to plot.'),
     has(seriesCharts) &&
       row(
         'series',
         'readonly ChartSeries[]',
         '[]',
-        'Keys, labels, and optional colors of series. In Pie and Arc, keys match categories.' + (has(['bar']) ? " In Bar, axis: 'secondary' draws a series as a line on a right axis." : '')
+        'Keys, labels, and optional colors of series. In Pie, Arc, and Flow, keys match categories.' +
+          (has(['flow']) ? ' In Flow, below: true stacks a category under the baseline.' : '') +
+          (has(['bar']) ? " In Bar, axis: 'secondary' draws a series as a line on a right axis." : '')
       ),
     row(
       'x',
@@ -79,6 +81,9 @@ const chartRows = (type) => {
     row('y', 'string | (sample) => number', yDefault, 'Field for the plotted value.'),
     has([...timelineCharts, 'bar', 'radar', 'scatter']) &&
       row('seriesKey', 'string | (sample) => string | number', 'none', 'Field that names the series in long-format data. Duplicate x and series rows are summed.'),
+    type === 'flow' && row('seriesKey', 'string | (sample) => string | number', "'series'", 'Field for the category of each entity in a period.'),
+    has(['flow']) && row('entityKey', 'string | (sample) => string | number', "'id'", 'Field that identifies an entity across periods.'),
+    has(['flow']) && row('selected', 'string | number', 'none', 'Id of the pinned entity, set by clicking it or pressing Enter and cleared with Escape.', ['bindable']),
     row('title', 'string', 'none', 'Heading above the chart.'),
     row('description', 'string', 'none', 'Supporting text under the title.'),
     row('label', 'string', "title or 'Chart'", 'Accessible name, and the caption when there is no title.'),
@@ -120,7 +125,7 @@ const chartRows = (type) => {
       ),
     has(timelineCharts) && row('valueColors', 'readonly ChartValueColor[]', 'none', 'Colors a single-series line or area by value. Each stop is { value, color }; colors blend between stops.'),
     row('tooltipLabel', 'string | (sample) => string', 'x value', 'Field for the tooltip heading of each sample.'),
-    type !== 'pie' && type !== 'arc' && row('onselect', '(selection: ChartSelection) => void', '-', 'Runs with a clicked x value and the samples behind it.'),
+    type !== 'pie' && type !== 'arc' && row('onselect', '(selection: ChartSelection) => void', '-', 'Runs with a clicked x value or Flow entity and the samples behind it.'),
     row('loading', 'boolean', 'false', 'Shows a skeleton in place of the plot while data loads.'),
     row('error', 'string', 'none', 'Message shown in place of the plot, for example when data failed to load.')
   ].filter(Boolean);
@@ -132,7 +137,8 @@ const chartApi = (type) => ({
     props(
       [
         ...chartRows(type).filter(({ name }) => name !== 'onselect'),
-        type !== 'pie' && type !== 'arc' && row('select', 'CustomEvent<ChartSelection>', '-', 'Bubbling, composed event dispatched with a clicked x value and the samples behind it.')
+        type !== 'pie' && type !== 'arc' && row('select', 'CustomEvent<ChartSelection>', '-', 'Bubbling, composed event dispatched with a clicked x value or Flow entity and the samples behind it.'),
+        type === 'flow' && row('change', 'CustomEvent<{ selected }>', '-', 'Bubbling, composed event dispatched when the pinned entity changes or is cleared.')
       ].filter(Boolean),
       'Pass the title with chart-title. Assign a function to the formatValue property to format values in tooltips and summaries.'
     )
@@ -141,7 +147,7 @@ const chartApi = (type) => ({
 
 export const componentApiByRoute = {
   '/docs/charts/': chartApi(),
-  ...Object.fromEntries(['area', 'line', 'bar', 'pie', 'radar', 'arc', 'scatter', 'sparkline', 'waterfall'].map((type) => ['/docs/charts/' + type + '/', chartApi(type)])),
+  ...Object.fromEntries(['area', 'line', 'bar', 'pie', 'radar', 'arc', 'scatter', 'sparkline', 'waterfall', 'flow'].map((type) => ['/docs/charts/' + type + '/', chartApi(type)])),
   '/docs/components/alert-dialog/': {
     svelte: [
       props([

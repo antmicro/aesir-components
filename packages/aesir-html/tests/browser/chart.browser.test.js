@@ -238,6 +238,84 @@ test('a stacked bar sparkline draws negative values below the zero line', async 
   expect(loss.y).toBeGreaterThanOrEqual(gain.y + gain.height - 0.5);
 });
 
+test('a flow chart dispatches select with the history of a clicked entity', async () => {
+  const data = JSON.stringify([
+    { label: 'W1', series: 'open', id: 1 },
+    { label: 'W1', series: 'open', id: 2 },
+    { label: 'W2', series: 'done', id: 1 },
+    { label: 'W2', series: 'open', id: 2 }
+  ]);
+  const series = JSON.stringify([
+    { key: 'open', label: 'Open' },
+    { key: 'done', label: 'Done', below: true }
+  ]);
+  await mount(`<aesir-chart type="flow" label="Tickets" style="width: 400px" data='${data}' series='${series}'></aesir-chart>`);
+  const chart = document.querySelector('aesir-chart');
+  const root = chart.shadowRoot;
+  await expect.poll(() => root.querySelectorAll('.flow-node').length).toBe(3);
+  expect(root.querySelectorAll('.flow-thread')).toHaveLength(1);
+
+  const selected = new Promise((resolve) => chart.addEventListener('select', (event) => resolve(event.detail)));
+  const done = [...root.querySelectorAll('.flow-node')].at(-1).getBoundingClientRect();
+  root.querySelector('.flow-hit').dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: done.x + done.width / 2, clientY: done.y + done.height / 2 }));
+  const detail = await selected;
+  expect(detail).toMatchObject({ x: 'W2', series: 'done' });
+  expect(detail.samples).toHaveLength(2);
+  expect(root.querySelector('.flow-card').textContent).toContain('W2: Done');
+});
+
+const tickets = [
+  { label: 'W1', series: 'open', id: 1, name: 'First' },
+  { label: 'W1', series: 'open', id: 2, name: 'Second' },
+  { label: 'W2', series: 'done', id: 1, name: 'First' },
+  { label: 'W2', series: 'open', id: 2, name: 'Second' }
+];
+const ticketSeries = JSON.stringify([
+  { key: 'open', label: 'Open' },
+  { key: 'done', label: 'Done', below: true }
+]);
+
+test('a flow chart stacks below categories under the baseline', async () => {
+  await mount(`<aesir-chart type="flow" label="Tickets" style="width: 400px" data='${JSON.stringify(tickets)}' series='${ticketSeries}'></aesir-chart>`);
+  const root = document.querySelector('aesir-chart').shadowRoot;
+  await expect.poll(() => root.querySelectorAll('.flow-node').length).toBe(3);
+
+  const baseline = Number(root.querySelector('.flow-baseline').getAttribute('y1'));
+  const below = [...root.querySelectorAll('.flow-node')].filter((node) => node.y.baseVal.value > baseline);
+  expect(below.map((node) => node.getAttribute('fill'))).toEqual([root.querySelectorAll('.flow-node')[2].getAttribute('fill')]);
+});
+
+test('a flow chart pins entities from the keyboard and reports the pin as selected', async () => {
+  await mount(`<aesir-chart type="flow" label="Tickets" tooltip-label="name" style="width: 400px" data='${JSON.stringify(tickets)}' series='${ticketSeries}'></aesir-chart>`);
+  const chart = document.querySelector('aesir-chart');
+  const root = chart.shadowRoot;
+  await expect.poll(() => root.querySelectorAll('.flow-node').length).toBe(3);
+  const changes = [];
+  chart.addEventListener('change', (event) => changes.push(event.detail.selected));
+  const hit = root.querySelector('.flow-hit');
+  const press = (key) => hit.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+
+  hit.focus();
+  press('ArrowDown');
+  press('ArrowRight');
+  await expect.poll(() => root.querySelector('[aria-live]').textContent.trim()).toBe('Second, Open, W2');
+  press('Enter');
+  await expect.poll(() => root.querySelector('.flow-card')?.textContent).toContain('Second');
+  press('Escape');
+  await expect.poll(() => root.querySelector('.flow-card')).toBeNull();
+  expect(changes).toEqual([2, undefined]);
+});
+
+test('a flow chart keeps a selected entity pinned when the data is reordered', async () => {
+  await mount(`<aesir-chart type="flow" label="Tickets" tooltip-label="name" selected="1" style="width: 400px" series='${ticketSeries}'></aesir-chart>`);
+  const chart = document.querySelector('aesir-chart');
+  chart.data = tickets;
+  await expect.poll(() => chart.shadowRoot.querySelector('.flow-card strong')?.textContent).toBe('First');
+
+  chart.data = [...tickets].reverse();
+  await expect.poll(() => chart.shadowRoot.querySelector('.flow-card strong')?.textContent).toBe('First');
+});
+
 const twoSeries = JSON.stringify([
   { key: 'a', label: 'Alpha', color: 'red' },
   { key: 'b', label: 'Beta', color: 'blue' }

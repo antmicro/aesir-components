@@ -3,7 +3,7 @@
   import { resolveInternalHref } from '$lib/utils.js';
   import { chartExamples } from './chart-example.svelte';
 
-  const types = ['area', 'line', 'bar', 'pie', 'radar', 'arc', 'scatter', 'sparkline', 'waterfall'].filter((type) => chartExamples[type]);
+  const types = ['area', 'line', 'bar', 'pie', 'radar', 'arc', 'scatter', 'sparkline', 'waterfall', 'flow'].filter((type) => chartExamples[type]);
 </script>
 
 <div class="chart-gallery">

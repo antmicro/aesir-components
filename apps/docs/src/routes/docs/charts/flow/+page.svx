@@ -1,0 +1,20 @@
+---
+title: Flow
+group: Charts
+order: 10
+icon: git-merge
+---
+
+<script>
+  import ChartExample from '$lib/components/docs/examples/chart-example.svelte';
+</script>
+
+# Flow
+
+Show how entities move between categories from one period to the next. Each row gives one entity's category in one period.
+
+<ChartExample name="flow" title="Flow chart" />
+
+Periods follow the order they first appear in. Each entity is a thread through its periods, and threads that change category stand out. Series with `below: true` stack under the baseline. Hover an entity to trace it, and click it to pin its history and get its samples in `onselect`. Bind `selected` to the pinned entity's id to pin one from outside the chart. With the chart focused, arrow keys move between periods and entities, Enter pins, and Escape unpins.
+
+Rows without an entity give period totals. Series that match their fields draw above the flow: bars, or a line with `axis: 'secondary'`.

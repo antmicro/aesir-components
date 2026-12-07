@@ -13,6 +13,7 @@
       x: {},
       y: {},
       seriesKey: { attribute: 'series-key' },
+      entityKey: { attribute: 'entity-key' },
       colors: {},
       dots: { type: 'Boolean' },
       bars: { type: 'Boolean' },
@@ -36,6 +37,7 @@
       annotations: {},
       valueColors: { attribute: 'value-colors' },
       tooltipLabel: { attribute: 'tooltip-label' },
+      selected: {},
       loading: { type: 'Boolean' },
       error: {}
     }
@@ -46,8 +48,13 @@
   import { AesirChart } from '@aesir/svelte/components/aesir-chart';
   import { parseJson } from '../parse.js';
 
-  let { data = [], series = [], colors, arcRange, radiusRange, annotations, valueColors, ...props } = $props();
+  let { data = [], series = [], colors, arcRange, radiusRange, annotations, valueColors, selected = $bindable(), ...props } = $props();
   const host = $host();
+
+  function pin(next) {
+    selected = next;
+    host.dispatchEvent(new CustomEvent('change', { detail: { selected: next }, bubbles: true, composed: true }));
+  }
 </script>
 
 <AesirChart
@@ -59,6 +66,7 @@
   radiusRange={parseJson(radiusRange)}
   annotations={parseJson(annotations)}
   valueColors={parseJson(valueColors)}
+  bind:selected={() => selected, pin}
   onselect={(selection) => host.dispatchEvent(new CustomEvent('select', { detail: selection, bubbles: true, composed: true }))}
 />
 
