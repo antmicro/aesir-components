@@ -15,7 +15,8 @@ export type ChartSample = {
 /** A field name of each sample, or a function that reads the value from a sample. */
 export type ChartAccessor<T = unknown> = string | ((sample: ChartSample) => T);
 
-export type ChartSeries = { key: string; label: string; color?: string };
+/** `axis: 'secondary'` draws the series of a vertical Bar chart as a line on its own value axis on the right. */
+export type ChartSeries = { key: string; label: string; color?: string; axis?: 'secondary' };
 
 type ChartPosition = number | string | Date;
 
