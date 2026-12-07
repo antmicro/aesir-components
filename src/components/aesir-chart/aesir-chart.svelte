@@ -224,46 +224,47 @@
       if (grouped && kind !== 'scatter') {
         const group = groupOf(sample);
         const value = read(sample, yAccessor);
-        if (group === undefined || !traceByKey.has(group) || !finite(value)) continue;
+        if (group === undefined || !traceByKey.has(group) || !(finite(value) || (timeline && value === null))) continue;
         const id = typeof x === 'string' ? x : +x;
         let row = merged.get(id);
         if (!row) {
-          row = point(Object.create(null), value);
+          row = point(Object.create(null), Number.NaN);
           merged.set(id, row);
           result.push(row);
         } else row.samples.push(sample);
         // Repeated x and series pairs are summed, so finer-grained rows aggregate into one value.
-        row.values[group] = (row.values[group] ?? 0) + value;
+        if (finite(value)) row.values[group] = (row.values[group] ?? 0) + value;
         continue;
       }
       const values: Record<string, number> = Object.create(null);
+      const sampleValue = wide ? undefined : read(sample, yAccessor);
       if (wide) {
         for (const { key } of traces) {
           if (finite(sample[key])) values[key] = sample[key];
         }
-      } else if (kind !== 'scatter') {
-        const value = read(sample, yAccessor);
-        if (finite(value)) values[traces[0].key] = value;
+      } else if (kind !== 'scatter' && finite(sampleValue)) {
+        values[traces[0].key] = sampleValue;
       }
-      const value = kind === 'scatter' ? read(sample, yAccessor) : (values[traces[0].key] ?? Object.values(values)[0]);
-      if (!finite(value) || (kind === 'pie' && value <= 0)) continue;
+      const value = kind === 'scatter' ? sampleValue : (values[traces[0].key] ?? Object.values(values)[0]);
+      const gap = timeline && (wide ? traces.some(({ key }) => sample[key] === null) : sampleValue === null);
+      if (finite(value) ? kind === 'pie' && value <= 0 : !gap) continue;
       const radius = radiusField ? sample[radiusField] : undefined;
       const group = groupOf(sample);
       result.push({
-        ...point(values, value),
+        ...point(values, finite(value) ? value : Number.NaN),
         ...(kind === 'scatter' && { seriesKey: group !== undefined && traceByKey.has(group) ? group : traces[0].key }),
         ...(radiusField && { radius: Math.max(0, finite(radius) ? radius : 0) })
       });
     }
     let total = 0;
     result.forEach((point, index) => {
-      if (merged.size) point.value = point.values[traces[0].key] ?? Object.values(point.values)[0];
+      if (merged.size) point.value = point.values[traces[0].key] ?? Object.values(point.values)[0] ?? Number.NaN;
       point.key = String(index);
       const style = kind === 'pie' || kind === 'arc' ? declaredByKey.get(point.category) : undefined;
       point.color = word(style?.color) ? style.color : colorAt(index);
       if (style) point.category = style.label;
       point.start = total;
-      total += point.value / divisor;
+      if (finite(point.value)) total += point.value / divisor;
       point.end = total;
     });
     return timeline && axis !== 'category' ? result.sort((a, b) => +a.x - +b.x) : result;
@@ -438,7 +439,7 @@
     );
   }
 
-  const first = $derived(points[0]);
+  const first = $derived(points.some(({ value }) => finite(value)) ? points[0] : undefined);
   const last = $derived(points.at(-1));
   const xKind = $derived(first ? xKindOf(first.x) : 'time');
   const timeCurve = $derived(curve === 'monotone' ? curveMonotoneX : curve === 'step' ? (xKind === 'category' ? curveStepBands : curveStep) : undefined);
@@ -447,7 +448,7 @@
   const start = $derived(continuous ? (bound(from) ? from : Number(first?.x)) : 0);
   const end = $derived(continuous ? (bound(to) && to > start ? to : Number(last?.x)) : 0);
   const fixedWindow = $derived(continuous && end > start && (bound(from) || bound(to)));
-  const latest = $derived(fixedWindow ? points.filter(({ x }) => +x >= start && +x <= end).at(-1) : last);
+  const latest = $derived(points.filter(({ x, value }) => finite(value) && (!fixedWindow || (+x >= start && +x <= end))).at(-1));
   const slideWindow = $derived(animateWindow && xKind === 'time' && fixedWindow && bound(from) && bound(to) && to > from);
   const windowMotion = Tween.of(() => (slideWindow ? [start, end] : [0, 0]), {
     duration: (previous) => (slideWindow && previous[1] > previous[0] && !prefersReducedMotion.current ? 240 : 0),
@@ -516,7 +517,7 @@
   // Area fills keep the value colors and fade out toward the baseline, like the default fill.
   // Color and opacity both change linearly between these values, so stops at each of them reproduce the blend exactly.
   function fadeStops(low: number, high: number) {
-    const top = Math.min(high, Math.max(...points.map(({ value }) => value / divisor)));
+    const top = Math.min(high, Math.max(...points.map(({ value }) => value / divisor).filter(finite)));
     const values = [low, high, top, ...valueStops.map(({ value }) => value)].filter((value) => value >= low && value <= high);
     return [...new Set(values)]
       .sort((a, b) => a - b)
@@ -528,7 +529,7 @@
   }
   const toggleable = $derived(seriesKind && traces.length > 1);
   function select(point: Point | undefined) {
-    if (point && onselect) onselect({ x: point.x, samples: point.samples });
+    if (point && finite(point.value) && onselect) onselect({ x: point.x, samples: point.samples });
   }
   const selectable = $derived(onselect ? { onclick: (_: MouseEvent, { data }: { data: Point }) => select(data) } : true);
   const names = $derived(
@@ -1128,7 +1129,7 @@
             padding={8}
             {tooltip}
           />
-          {#if points.length === 1}<span class="plot-total">{format(first.value)}</span>{/if}
+          {#if first && points.length === 1}<span class="plot-total">{format(first.value)}</span>{/if}
         {:else if kind === 'radar'}
           <LineChart
             {...axes}
