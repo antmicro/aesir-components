@@ -1,27 +1,8 @@
 <script lang="ts" module>
-  import { curveLinearClosed, curveMonotoneX, curveStep, line, type CurveFactory } from 'd3-shape';
+  import { curveLinearClosed, curveMonotoneX, curveStep, line } from 'd3-shape';
 
   /** Default series colors, from the `--ds-chart-1` to `--ds-chart-8` tokens. Spread them into `colors` to add more. */
   export const chartColors: readonly string[] = Array.from({ length: 8 }, (_, index) => 'var(--ds-chart-' + (index + 1) + ')');
-
-  // A step curve whose first and last steps reach the edges of their categories, so each value spans its whole band.
-  const curveStepBands: CurveFactory = (context) => {
-    const step = curveStep(context);
-    let points: [number, number][] = [];
-    return {
-      areaStart: () => step.areaStart(),
-      areaEnd: () => step.areaEnd(),
-      lineStart: () => (points = []),
-      point: (x, y) => void points.push([x, y]),
-      lineEnd() {
-        const half = points.length > 1 ? (points[1][0] - points[0][0]) / 2 : 0;
-        const [first, last] = [points[0], points.at(-1)];
-        step.lineStart();
-        if (first && last) for (const [x, y] of [[first[0] - half, first[1]], ...points, [last[0] + half, last[1]]]) step.point(x, y);
-        step.lineEnd();
-      }
-    };
-  };
 </script>
 
 <script lang="ts">
@@ -32,7 +13,8 @@
   import { ArcChart, AreaChart, Axis, Bar, BarChart, Chart, ChartClipPath, Labels, Layer, LineChart, PieChart, Points, RectClipPath, ScatterChart, Tooltip } from 'layerchart/svg';
   import { autoScale } from 'layerchart';
   import { AesirSkeleton } from '../aesir-skeleton/index.js';
-  import FlowChart, { textWidth, type FlowData, type FlowEntity } from './flow-chart.svelte';
+  import { curveStepBands, span, textWidth, type FlowData, type FlowEntity, type Scale } from './chart-geometry.js';
+  import FlowChart from './flow-chart.svelte';
   import type { ChartAccessor, ChartAnnotation, ChartProps, ChartSample } from './types.js';
 
   let {
@@ -453,7 +435,6 @@
   const scatterSeries = $derived(kind === 'scatter' ? traces.filter(({ key }) => !hidden.has(key)).map((trace) => ({ ...trace, data: points.filter((point) => point.seriesKey === trace.key) })) : []);
   const y = $derived(kind === 'waterfall' ? ['start', 'end'] : plotted.length === 1 ? plotted[0].value : plotted.map((item) => item.value));
   // Annotations are drawn from the chart's own scales, so values follow `scale` and categories sit on band centers.
-  type Scale = ((value: unknown) => number) & { domain(): unknown[]; bandwidth?: () => number };
   type SecondaryScale = ((value: number) => number) & { domain(domain: number[]): SecondaryScale; range(range: [number, number]): SecondaryScale; nice(): SecondaryScale };
   type Mark = { key: string; label?: string; color: string; band: boolean; hatch: boolean; x: [number, number]; y: [number, number] };
   const annotationKinds = ['line', 'area', 'bar', 'waterfall', 'scatter'];
@@ -473,31 +454,11 @@
           }))
       : []
   );
-  // Converts an annotation position to pixels on one scale, clamped to its domain. Undefined means it is out of view.
-  function span(axis: Scale, value: unknown, full: [number, number], onValueAxis: boolean): [number, number] | undefined {
-    if (value === undefined) return full;
-    const ends = (Array.isArray(value) ? value : [value, value]) as unknown[];
-    if (axis.bandwidth) {
-      const width = axis.bandwidth();
-      const starts = ends.map((edge) => (axis.domain().includes(String(edge)) ? axis(String(edge)) : undefined));
-      if (!starts.every(finite)) return undefined;
-      const [low, high] = [Math.min(...starts), Math.max(...starts)];
-      return Array.isArray(value) ? [low, high + width] : [low + width / 2, low + width / 2];
-    }
-    const toNumber = (edge: unknown) => (onValueAxis ? +(edge as number) / divisor : edge instanceof Date ? +edge : xKind === 'time' && word(edge) ? Date.parse(edge) : +(edge as number));
-    const domain = axis.domain().map(Number);
-    const [min, max] = [Math.min(...domain), Math.max(...domain)];
-    const [low, high] = [Math.min(...ends.map(toNumber)), Math.max(...ends.map(toNumber))];
-    if (!finite(low) || !finite(high) || high < min || low > max) return undefined;
-    const toPixel = (edge: number) => axis(xKind === 'time' && !onValueAxis ? new Date(edge) : edge);
-    const pixels = [toPixel(Math.max(low, min)), toPixel(Math.min(high, max))];
-    return [Math.min(...pixels), Math.max(...pixels)];
-  }
   function placeMarks(context: { xScale: Scale; yScale: Scale; width: number; height: number }): Mark[] {
     const [valueAxisScale, categoryAxisScale] = horizontal ? [context.xScale, context.yScale] : [context.yScale, context.xScale];
     return marks.flatMap(({ at, ...mark }) => {
-      const value = span(valueAxisScale, at.y, horizontal ? [0, context.width] : [0, context.height], true);
-      const category = span(categoryAxisScale, at.x, horizontal ? [0, context.height] : [0, context.width], false);
+      const value = span(valueAxisScale, at.y, horizontal ? [0, context.width] : [0, context.height], { divisor });
+      const category = span(categoryAxisScale, at.x, horizontal ? [0, context.height] : [0, context.width], { time: xKind === 'time' });
       if (!value || !category) return [];
       return [{ ...mark, x: horizontal ? value : category, y: horizontal ? category : value }];
     });

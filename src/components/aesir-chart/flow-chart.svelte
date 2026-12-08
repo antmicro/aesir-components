@@ -1,16 +1,8 @@
-<script lang="ts" module>
-  import type { ChartSample, ChartSelection, ChartSeries } from './types.js';
-
-  export type FlowEntity = { id: unknown; name: string; samples: (ChartSample | undefined)[]; keys: (string | undefined)[] };
-  export type FlowData = { periods: string[]; entities: FlowEntity[]; columns: number[][]; totals: ChartSample[]; metrics: (ChartSeries & { color: string })[] };
-
-  // SVG text is not measured before layout, so label widths are estimated from their length.
-  export const textWidth = (text: string) => text.length * 6.5;
-</script>
-
 <script lang="ts">
   import { line } from 'd3-shape';
   import { Chart, Layer } from 'layerchart/svg';
+  import { endLabels, finite, flowGap, flowLayout, flowNode, flowPanel, route, textWidth, thread, type FlowData, type FlowLayout } from './chart-geometry.js';
+  import type { ChartSelection, ChartSeries } from './types.js';
 
   type FlowChartProps = {
     flow: FlowData;
@@ -24,73 +16,11 @@
   let { flow, traces, series, format, selected = $bindable(), onselect }: FlowChartProps = $props();
 
   const gradientId = $props.id();
-  const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
   const traceByKey = $derived(new Map(traces.map((trace, index) => [trace.key, { ...trace, index }])));
-  const flowNode = 14;
-  const flowGap = 6;
-  const flowPanel = 64;
   // Clears the week's count labels beside the hovered node, so the tooltip never covers them.
   const flowCounts = 40;
-  function flowLayout(width: number, height: number) {
-    const { periods, entities, columns, totals, metrics } = flow;
-    const below = (key: string | undefined) => key !== undefined && series.find((item) => item.key === key)?.below === true;
-    const top = metrics.length ? flowPanel + 32 : 0;
-    const step = periods.length > 1 ? (width - flowNode) / (periods.length - 1) : 0;
-    const above = columns.map((ids, column) => ids.filter((id) => !below(entities[id].keys[column])).length);
-    const maxAbove = Math.max(0, ...above);
-    const unit = (height - top - flowGap) / Math.max(1, maxAbove + Math.max(0, ...columns.map((ids, column) => ids.length - above[column])));
-    const baseline = top + maxAbove * unit;
-    const y = entities.map(() => [] as number[]);
-    const blocks = columns.flatMap((ids, column) => {
-      const found: { column: number; key: string; y0: number; y1: number; count: number }[] = [];
-      ids.forEach((id, index) => {
-        const key = entities[id].keys[column]!;
-        y[id][column] = index < above[column] ? baseline - (above[column] - index) * unit : baseline + flowGap + (index - above[column]) * unit;
-        const last = found.at(-1);
-        if (last?.key === key) [last.y1, last.count] = [y[id][column] + unit, last.count + 1];
-        else found.push({ column, key, y0: y[id][column], y1: y[id][column] + unit, count: 1 });
-      });
-      return found;
-    });
-    const scales = metrics.map(({ key }) => Math.max(0, ...totals.map((row) => row[key]).filter(finite)) || 1);
-    return { step, unit, baseline, top, panel: top - 24, y, blocks, scales, x: (column: number) => column * step };
-  }
-  type FlowLayout = ReturnType<typeof flowLayout>;
   // Room for the longest category label at the right edge.
   const flowLabelWidth = $derived(12 + Math.max(0, ...traces.map(({ label }) => textWidth(label))));
-  // End labels at their last-period blocks, pushed apart where small neighbouring blocks would make them overlap.
-  function endLabels(layout: FlowLayout) {
-    let floor = -Infinity;
-    return layout.blocks
-      .filter((block) => block.column === flow.periods.length - 1)
-      .map((block) => {
-        floor = Math.max((block.y0 + block.y1) / 2, floor + 14);
-        return { key: block.key, y: floor };
-      });
-  }
-  // A level thread gets a hair of slope: a gradient stroke spans the path's bounding box and draws nothing when it has no height.
-  const thread = (start: number, from: number, end: number, to: number) => {
-    const middle = (start + end) / 2;
-    return `M${start},${from}C${middle},${from} ${middle},${to} ${end},${to + (to === from ? 0.01 : 0)}`;
-  };
-  // The pinned or hovered entity's route through node centers, with the arrival curve from the top.
-  function route(layout: FlowLayout, id: number) {
-    const { keys } = flow.entities[id];
-    const center = (column: number) => layout.y[id][column] + layout.unit / 2;
-    return keys
-      .map((key, column) => {
-        if (key === undefined) return '';
-        const [x, y] = [layout.x(column), center(column)];
-        const arrival =
-          keys[column - 1] === undefined ? (column ? `M${x - layout.step / 2},${layout.top}C${x - layout.step / 4},${layout.top} ${x - layout.step / 4},${y} ${x},${y}` : `M${x},${y}`) : '';
-        const next =
-          keys[column + 1] === undefined
-            ? ''
-            : `C${x + flowNode + (layout.step - flowNode) / 2},${y} ${layout.x(column + 1) - (layout.step - flowNode) / 2},${center(column + 1)} ${layout.x(column + 1)},${center(column + 1)}`;
-        return `${arrival}H${x + flowNode}${next}`;
-      })
-      .join('');
-  }
   let flowColumn = $state<number>();
   let flowHover = $state<number>();
   let flowFocused = $state(false);
@@ -136,7 +66,7 @@
 
 <Chart data={flow.entities} padding={{ top: 8, right: flowLabelWidth, bottom: 30, left: 0 }}>
   {#snippet children({ context })}
-    {@const layout = flowLayout(context.width, context.height)}
+    {@const layout = flowLayout(flow, series, context.width, context.height)}
     <Layer>
       <defs>
         {#each traces as source, from (source.key)}
@@ -218,7 +148,7 @@
       </g>
       <line class="flow-baseline" x1={0} x2={context.width} y1={layout.baseline + flowGap / 2} y2={layout.baseline + flowGap / 2} />
       {#if flowActive !== undefined}
-        <path class="flow-route" d={route(layout, flowActive)} />
+        <path class="flow-route" d={route(layout, flowActive, flow.entities[flowActive].keys)} />
         {#each flow.entities[flowActive].keys as key, column (column)}
           {#if key !== undefined}
             <rect class="flow-mark" x={layout.x(column)} y={layout.y[flowActive][column] + layout.unit / 2 - 1.5} width={flowNode} height={3} fill={traceByKey.get(key)?.color} />
@@ -255,7 +185,7 @@
       {#each flow.periods as period, column (column)}
         <text class={['flow-period', column === flowColumn && 'active']} x={layout.x(column) + flowNode / 2} y={context.height + 18} text-anchor="middle">{period}</text>
       {/each}
-      {#each endLabels(layout) as block (block.key)}
+      {#each endLabels(layout, flow.periods.length - 1) as block (block.key)}
         <text class="flow-end" x={context.width + 8} y={block.y} dominant-baseline="middle" fill={traceByKey.get(block.key)?.color}>
           {traceByKey.get(block.key)?.label}
         </text>
