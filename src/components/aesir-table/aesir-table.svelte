@@ -301,6 +301,7 @@
   :global {
     .aesir-table-wrap {
       box-sizing: border-box;
+      position: relative;
       width: 100%;
       overflow: auto;
       border: var(--ds-spacing-px) solid var(--ds-border);

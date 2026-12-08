@@ -3,7 +3,7 @@
   import type { HTMLAttributes, MouseEventHandler } from 'svelte/elements';
   import { getContext, onDestroy, setContext, tick } from 'svelte';
   import { matchesShortcut } from '../keyboard/shortcut.js';
-  import { floatingZIndexStyle } from '../overlay/overlay.js';
+  import { floatingZIndexStyle, showInTopLayer } from '../overlay/overlay.js';
   import ContextMenuPortal from './context-menu-portal.svelte';
   import type { ContextMenuContext } from './types.js';
 
@@ -134,6 +134,7 @@
   <ContextMenuPortal {...portalProps}>
     <div
       bind:this={localRef}
+      use:showInTopLayer
       data-slot="context-menu-content"
       role="menu"
       tabindex="-1"
@@ -151,6 +152,9 @@
 
 <style>
   .context-menu-content {
+    inset: 0 auto auto 0;
+    margin: 0;
+    color: inherit;
     position: fixed;
     z-index: var(--aesir-overlay-z-popover, 50);
     display: grid;

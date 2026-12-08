@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { onDestroy } from 'svelte';
-  import { autoUpdateAnchoredPosition, canShowTooltip, portal, registerDismissableOverlay } from '../overlay/overlay.js';
+  import { autoUpdateAnchoredPosition, canShowTooltip, portal, registerDismissableOverlay, showInTopLayer } from '../overlay/overlay.js';
   import { listenShared } from '../../utils/shared-event.js';
 
   type TriggerProps = {
@@ -150,6 +150,7 @@
 {#if visible && content}
   <div
     use:portal
+    use:showInTopLayer
     bind:this={card}
     id={cardId}
     role="group"
@@ -176,6 +177,9 @@
     display: inline-flex;
   }
   :global(.aesir-hover-card) {
+    inset: 0 auto auto 0;
+    margin: 0;
+    overflow: auto;
     position: fixed;
     z-index: var(--aesir-overlay-z-popover, 50);
     max-width: min(24rem, calc(100vw - 2rem));

@@ -3,7 +3,7 @@
   import { tick } from 'svelte';
   import { AesirIcon } from '../aesir-icon/index.js';
   import { isEditableTarget, isReservedShortcut, matchesShortcut } from '../keyboard/shortcut.js';
-  import { autoUpdateAnchoredPosition, portal, registerDismissableOverlay } from '../overlay/overlay.js';
+  import { autoUpdateAnchoredPosition, portal, registerDismissableOverlay, showInTopLayer, tabOutOfPanel } from '../overlay/overlay.js';
   import { listenShared } from '../../utils/shared-event.js';
   type MenuValue = string | null;
   type MenubarItem = {
@@ -84,6 +84,18 @@
       const start = current < 0 ? (direction > 0 ? -1 : 0) : current;
       all[(start + direction + all.length) % all.length]?.focus();
     }
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      (event.key === 'Home' ? all[0] : all.at(-1))?.focus();
+    }
+    if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      const key = event.key.toLocaleLowerCase();
+      const match = [...all.slice(current + 1), ...all.slice(0, current + 1)].find((item) => item.textContent?.trim().toLocaleLowerCase().startsWith(key));
+      if (match) {
+        event.preventDefault();
+        match.focus();
+      }
+    }
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault();
       const allTriggers = triggers();
@@ -92,7 +104,7 @@
       const nextTrigger = allTriggers[(currentTrigger + direction + allTriggers.length) % allTriggers.length];
       if (nextTrigger) value = nextTrigger.dataset.menuValue ?? null;
     }
-    if (event.key === 'Tab') close();
+    if (activeAnchor && content && tabOutOfPanel(event, content, activeAnchor, root)) close();
   };
   $effect(() => {
     if (!value || !activeAnchor || !content) return;
@@ -175,7 +187,18 @@
   {@const activeMenu = menus.find((menu) => (menu.value ?? menu.label) === value)}
   {#if activeMenu}
     {@const hasIndicators = activeMenu.items?.some((item) => item.icon || item.role === 'menuitemcheckbox' || item.role === 'menuitemradio')}
-    <div use:portal bind:this={content} class="menubar__content aesir-overlay-motion" data-motion="popover" data-state="open" role="menu" tabindex="-1" style={position} onkeydown={onContentKeydown}>
+    <div
+      use:portal
+      use:showInTopLayer
+      bind:this={content}
+      class="menubar__content aesir-overlay-motion"
+      data-motion="popover"
+      data-state="open"
+      role="menu"
+      tabindex="-1"
+      style={position}
+      onkeydown={onContentKeydown}
+    >
       {#each activeMenu.items ?? [] as item, index (item.value ?? item.label ?? index)}
         {@const itemRole = item.role ?? 'menuitem'}
         <button
@@ -232,6 +255,9 @@
     outline: none;
   }
   :global(.menubar__content) {
+    inset: 0 auto auto 0;
+    margin: 0;
+    color: inherit;
     position: fixed;
     z-index: var(--aesir-overlay-z-popover, 50);
     box-sizing: border-box;

@@ -3,7 +3,7 @@
   import { AesirBadge } from '../aesir-badge/index.js';
   import { AesirIcon } from '../aesir-icon/index.js';
   import { restoreOnFormReset } from '../form-reset.svelte.js';
-  import { portal } from '../overlay/overlay.js';
+  import { portal, showInTopLayer } from '../overlay/overlay.js';
   import { listboxPopup, nextEnabled } from '../listbox.svelte.js';
   import { createPresence } from '../overlay/presence.svelte.js';
 
@@ -173,7 +173,11 @@
       else if (allowCustom && query.trim()) add({ label: query.trim(), value: query.trim() });
     } else if (event.key === 'Backspace' && !query && selected.length) {
       remove(selected.at(-1));
-    } else if (event.key === 'Escape' || event.key === 'Tab') {
+    } else if (event.key === 'Escape' && open) {
+      // Handled here, so a dialog or popover around the field stays open.
+      event.preventDefault();
+      close();
+    } else if (event.key === 'Tab') {
       close();
     }
   };
@@ -252,6 +256,7 @@
   {#if presence.present && !disabled && !full}
     <div
       use:portal
+      use:showInTopLayer
       bind:this={list}
       id={listId}
       class="aesir-tag-input__list aesir-overlay-motion"
@@ -296,6 +301,7 @@
     .aesir-tag-input > label {
       font-size: var(--ds-font-size-sm);
       font-weight: var(--ds-font-weight-medium);
+      overflow-wrap: anywhere;
     }
 
     .aesir-tag-input__control {
@@ -320,7 +326,7 @@
       box-shadow: 0 0 0 var(--ds-spacing-0-5) var(--ds-accent-ring);
     }
 
-    .aesir-tag-input__badge {
+    .aesir-tag-input .aesir-tag-input__badge {
       box-sizing: border-box;
       min-width: 0;
       max-width: 100%;
@@ -384,6 +390,8 @@
     }
 
     .aesir-tag-input__list {
+      inset: 0 auto auto 0;
+      margin: 0;
       box-sizing: border-box;
       position: fixed;
       z-index: var(--aesir-overlay-z-popover, 50);

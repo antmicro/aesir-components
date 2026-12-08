@@ -200,12 +200,15 @@ describe('overlay layer registry', () => {
   ])('rounds the untransformed $boxSizing width up instead of clipping a fractional glyph', ({ boxSizing, width }) => {
     const anchor = document.createElement('button');
     const overlay = document.createElement('div');
-    overlay.style.cssText = `box-sizing:${boxSizing};width:${width}px;padding:6px 8px;border:1px solid;transform:scale(0.97)`;
+    const style = document.createElement('style');
+    style.textContent = `.overlay{width:${width}px}`;
+    overlay.className = 'overlay';
+    overlay.style.cssText = `box-sizing:${boxSizing};padding:6px 8px;border:1px solid;transform:scale(0.97)`;
     Object.defineProperties(overlay, {
       offsetWidth: { value: 61 },
       scrollWidth: { value: 61 }
     });
-    document.body.append(anchor, overlay);
+    document.body.append(style, anchor, overlay);
 
     expect(getAnchoredPosition(anchor, overlay).style).toContain('width:62px;');
     expect(getAnchoredPosition(anchor, overlay, { width: 80 }).style).toContain('width:80px;');

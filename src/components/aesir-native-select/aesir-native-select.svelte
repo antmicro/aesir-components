@@ -125,6 +125,7 @@
       width: 100%;
       gap: var(--ds-spacing-1-5);
       color: var(--ds-foreground);
+      overflow-wrap: anywhere;
     }
 
     .aesir-native-select__label {

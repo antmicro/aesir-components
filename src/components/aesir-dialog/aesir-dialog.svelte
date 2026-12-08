@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
-  import { portal, registerModalOverlay, trapFocus } from '../overlay/overlay.js';
+  import { portal, registerModalOverlay, showInTopLayer, trapFocus } from '../overlay/overlay.js';
   import { createPresence } from '../overlay/presence.svelte.js';
 
   type CloseOptions = { skipMotion?: boolean };
@@ -59,6 +59,7 @@
 {#if presence.present}
   <div
     use:portal
+    use:showInTopLayer
     class="aesir-dialog__backdrop aesir-overlay-motion"
     data-motion="fade"
     data-state={presence.state}
@@ -156,6 +157,12 @@
     .aesir-dialog__backdrop {
       position: fixed;
       inset: 0;
+      width: auto;
+      height: auto;
+      margin: 0;
+      border: 0;
+      overflow: visible;
+      color: inherit;
       z-index: var(--aesir-overlay-z-dialog, 70);
       display: grid;
       place-items: center;

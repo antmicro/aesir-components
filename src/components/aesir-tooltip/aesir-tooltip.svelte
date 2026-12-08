@@ -7,7 +7,7 @@
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { onDestroy } from 'svelte';
-  import { autoUpdateAnchoredPosition, canShowTooltip, portal, registerDismissableOverlay } from '../overlay/overlay.js';
+  import { autoUpdateAnchoredPosition, canShowTooltip, portal, registerDismissableOverlay, showInTopLayer } from '../overlay/overlay.js';
   import { createPresence } from '../overlay/presence.svelte.js';
   import { listenShared } from '../../utils/shared-event.js';
 
@@ -59,22 +59,6 @@
   let timer: ReturnType<typeof setTimeout> | undefined;
   const tooltipId = $props.id();
   const presence = createPresence(() => open, 100);
-
-  const showInTopLayer = (node: HTMLDivElement) => {
-    let destroyed = false;
-    // The portal moves first; moving an open popover would close it.
-    queueMicrotask(() => {
-      if (!destroyed && node.isConnected && typeof node.showPopover === 'function') {
-        node.popover = 'manual';
-        node.showPopover();
-      }
-    });
-    return {
-      destroy() {
-        destroyed = true;
-      }
-    };
-  };
 
   const hasTooltipPointer = () => {
     const ownerWindow = triggerRef?.ownerDocument.defaultView;
@@ -259,7 +243,7 @@
 
     .aesir-tooltip {
       position: fixed;
-      inset: auto;
+      inset: 0 auto auto 0;
       z-index: var(--aesir-overlay-z-tooltip, 80);
       margin: 0;
       max-width: var(--ds-sizing-3xs);

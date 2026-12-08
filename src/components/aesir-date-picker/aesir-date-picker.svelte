@@ -4,7 +4,7 @@
   import { AesirCalendar } from '../aesir-calendar/index.js';
   import { AesirIcon } from '../aesir-icon/index.js';
   import { restoreOnFormReset } from '../form-reset.svelte.js';
-  import { autoUpdateAnchoredPosition, portal, registerDismissableOverlay } from '../overlay/overlay.js';
+  import { autoUpdateAnchoredPosition, portal, registerDismissableOverlay, showInTopLayer, tabOutOfPanel } from '../overlay/overlay.js';
   type DatePickerProps = Omit<HTMLAttributes<HTMLDivElement>, 'class' | 'onselect'> & {
     value?: string;
     open?: boolean;
@@ -95,6 +95,7 @@
 {#if open}
   <div
     use:portal
+    use:showInTopLayer
     bind:this={calendar}
     id={calendarId}
     class="date-picker__calendar aesir-overlay-motion"
@@ -104,6 +105,9 @@
     aria-label="Choose date"
     tabindex="-1"
     style={position}
+    onkeydown={(event) => {
+      if (tabOutOfPanel(event, calendar, trigger)) open = false;
+    }}
   >
     <AesirCalendar bind:this={calendarControl} value={{ start: value, end: '' }} {locale} {min} {max} {weekStartsOn} {isDateUnavailable} onselect={({ start }) => select(start)} />
   </div>
@@ -161,6 +165,10 @@
     flex: 1;
   }
   .date-picker__calendar {
+    inset: 0 auto auto 0;
+    margin: 0;
+    overflow: auto;
+    color: inherit;
     position: fixed;
     z-index: var(--aesir-overlay-z-popover, 50);
     padding: var(--ds-spacing-3);

@@ -3,7 +3,7 @@
   import { tick } from 'svelte';
   import AesirIcon from '../aesir-icon/aesir-icon.svelte';
   import { AesirKbd } from '../aesir-kbd/index.js';
-  import { portal, registerModalOverlay, trapFocus } from '../overlay/overlay.js';
+  import { portal, registerModalOverlay, showInTopLayer, trapFocus } from '../overlay/overlay.js';
   import { createPresence } from '../overlay/presence.svelte.js';
   import { listenShared } from '../../utils/shared-event.js';
   import { searchCommandGroups } from './search.js';
@@ -53,7 +53,7 @@
   let inputRef = $state<HTMLInputElement>();
   let listRef = $state<HTMLDivElement>();
   let dialogRef = $state<HTMLElement>();
-  let previousFocus: HTMLElement | null = null;
+  let restoreFocusOnClose = true;
   let instant = $state(false);
   let skipNextOpenMotion = false;
   let shortcutBuffer: string[] = [];
@@ -192,8 +192,8 @@
   const close = ({ restoreFocus = true, skipMotion = false }: CommandMenuCloseOptions = {}) => {
     clearShortcutBuffer();
     instant = skipMotion;
+    restoreFocusOnClose = restoreFocus;
     open = false;
-    if (restoreFocus) queueMicrotask(() => previousFocus?.focus?.());
   };
 
   const runItem = (item: CommandItem | undefined) => {
@@ -262,10 +262,6 @@
     if ((event.key === 'Backspace' || event.key === 'ArrowLeft') && !query && currentPage) {
       event.preventDefault();
       leavePage();
-    } else if (event.key === 'Escape' && currentPage) {
-      event.preventDefault();
-      event.stopPropagation();
-      leavePage();
     } else if (content) {
       return;
     } else if (event.key === 'ArrowDown') {
@@ -295,11 +291,11 @@
     if (!open) return;
     instant = skipNextOpenMotion;
     skipNextOpenMotion = false;
-    previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    restoreFocusOnClose = true;
     query = '';
     activeKey = null;
     pageStack = [];
-    const releaseOverlay = registerModalOverlay(document, { branches: () => [dialogRef], onEscape: () => close({ skipMotion: true }), restoreFocus: false });
+    const releaseOverlay = registerModalOverlay(document, { branches: () => [dialogRef], onEscape: () => leavePage() || close({ skipMotion: true }), restoreFocus: () => restoreFocusOnClose });
     tick().then(() => inputRef?.focus());
 
     return () => {
@@ -355,6 +351,7 @@
 {#if presence.present}
   <div
     use:portal
+    use:showInTopLayer
     class="aesir-command-menu__backdrop aesir-overlay-motion"
     data-state={presence.state}
     data-instant={instant || undefined}
@@ -562,6 +559,12 @@
     .aesir-command-menu__backdrop {
       position: fixed;
       inset: 0;
+      width: auto;
+      height: auto;
+      margin: 0;
+      border: 0;
+      overflow: visible;
+      color: inherit;
       z-index: var(--aesir-overlay-z-dialog, 70);
       display: flex;
       align-items: flex-start;

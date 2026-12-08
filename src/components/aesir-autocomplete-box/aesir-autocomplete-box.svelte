@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import { AesirIcon } from '../aesir-icon/index.js';
-  import { portal } from '../overlay/overlay.js';
+  import { portal, showInTopLayer } from '../overlay/overlay.js';
   import { listboxPopup, nextEnabled } from '../listbox.svelte.js';
   import { restoreOnFormReset } from '../form-reset.svelte.js';
   type AutocompleteValue = string | number;
@@ -153,7 +153,11 @@
     } else if (event.key === 'Enter' && open && filtered[active]) {
       event.preventDefault();
       choose(filtered[active]);
-    } else if (event.key === 'Escape' || event.key === 'Tab') close();
+    } else if (event.key === 'Escape' && open) {
+      // Handled here, so a dialog or popover around the field stays open.
+      event.preventDefault();
+      close();
+    } else if (event.key === 'Tab') close();
   };
   listboxPopup({
     open: () => open,
@@ -244,7 +248,7 @@
     <span id={`${uid}-message`} class="message-error" aria-live="polite">{validationError}</span>
   {:else if !validationError && description}<span id={`${uid}-message`} class="description">{description}</span>{/if}
   {#if open}
-    <div use:portal bind:this={list} id={listId} class="autocomplete-box__list aesir-overlay-motion" data-motion="popover" data-state="open" role="listbox" style={position}>
+    <div use:portal use:showInTopLayer bind:this={list} id={listId} class="autocomplete-box__list aesir-overlay-motion" data-motion="popover" data-state="open" role="listbox" style={position}>
       {#each filteredGroups as group, groupIndex (`${group.label ?? 'ungrouped'}-${groupIndex}`)}
         {#if group.label}
           <div role="group" aria-label={group.label} class="autocomplete-box__group">
@@ -331,6 +335,9 @@
     color: var(--ds-foreground-muted);
   }
   .autocomplete-box__list {
+    inset: 0 auto auto 0;
+    margin: 0;
+    color: inherit;
     box-sizing: border-box;
     position: fixed;
     z-index: var(--aesir-overlay-z-popover, 50);

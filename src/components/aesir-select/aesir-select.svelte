@@ -3,7 +3,7 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { onDestroy } from 'svelte';
   import { AesirIcon } from '../aesir-icon/index.js';
-  import { portal } from '../overlay/overlay.js';
+  import { portal, showInTopLayer } from '../overlay/overlay.js';
   import { listboxPopup, nextEnabled } from '../listbox.svelte.js';
   import { restoreOnFormReset } from '../form-reset.svelte.js';
 
@@ -201,6 +201,7 @@
 {#if open}
   <div
     use:portal
+    use:showInTopLayer
     bind:this={content}
     id={listId}
     class="aesir-select__list aesir-overlay-motion"
@@ -327,6 +328,9 @@
     pointer-events: none;
   }
   :global(.aesir-select__list) {
+    inset: 0 auto auto 0;
+    margin: 0;
+    color: inherit;
     box-sizing: border-box;
     position: fixed;
     z-index: var(--aesir-overlay-z-popover, 50);

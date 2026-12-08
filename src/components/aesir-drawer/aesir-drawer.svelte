@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { AesirIcon } from '../aesir-icon/index.js';
-  import { portal, registerModalOverlay, trapFocus } from '../overlay/overlay.js';
+  import { portal, registerModalOverlay, showInTopLayer, trapFocus } from '../overlay/overlay.js';
   import { createPresence } from '../overlay/presence.svelte.js';
 
   type DrawerSnippetProps = { close: () => void };
@@ -50,6 +50,7 @@
 {#if presence.present}
   <div
     use:portal
+    use:showInTopLayer
     class="aesir-drawer__backdrop"
     data-state={presence.state}
     role="presentation"
@@ -91,6 +92,13 @@
   .aesir-drawer__backdrop {
     position: fixed;
     inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    color: inherit;
     z-index: var(--aesir-overlay-z-dialog, 70);
     background: color-mix(in oklch, var(--ds-background) 74%, transparent);
     opacity: 1;
@@ -194,6 +202,8 @@
     min-height: 0;
     flex: 1;
     overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ds-border-hover) transparent;
   }
 
   @starting-style {

@@ -83,6 +83,7 @@
       gap: var(--ds-spacing-3);
       color: var(--ds-foreground);
       cursor: pointer;
+      overflow-wrap: anywhere;
     }
 
     .aesir-switch__control-label {

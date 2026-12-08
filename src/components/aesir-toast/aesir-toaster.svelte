@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
   import { AesirIcon } from '../aesir-icon/index.js';
-  import { portal } from '../overlay/overlay.js';
+  import { portal, showInTopLayer } from '../overlay/overlay.js';
 
   import { dismissToast, toastColors, toasts, type ToastColor, type ToastVariant } from './toast-store.js';
 
@@ -85,6 +85,7 @@
 
 <div
   use:portal
+  use:showInTopLayer={{ pinned: true }}
   {...restProps}
   class={`aesir-toaster ${className}`.trim()}
   data-expanded={expanded}
@@ -225,6 +226,13 @@
 
     .aesir-toaster {
       position: fixed;
+      inset: auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: visible;
+      color: inherit;
+      background: none;
       right: var(--ds-spacing-4);
       bottom: var(--ds-spacing-4);
       z-index: var(--aesir-overlay-z-toast, 90);

@@ -1,4 +1,4 @@
-import { autoUpdateAnchoredPosition, registerDismissableOverlay } from './overlay/overlay.js';
+import { autoUpdateOverlayPosition, getAnchoredPosition, registerDismissableOverlay } from './overlay/overlay.js';
 
 type Node = HTMLElement | null | undefined;
 
@@ -24,16 +24,26 @@ export function listboxPopup(options: {
   optionId: (index: number) => string;
   ondismiss: (reason: string) => void;
 }) {
+  let positioned = $state(false);
   $effect(() => {
     const anchor = options.anchor();
     const list = options.list();
     if (!options.open() || !anchor || !list) return;
-    return autoUpdateAnchoredPosition(anchor, list, options.placement(), (next: { style: string }) => options.onposition(next.style));
+    // Placement is read on every update, as a width taken from the anchor changes with it.
+    const stop = autoUpdateOverlayPosition(anchor, list, () => {
+      options.onposition(getAnchoredPosition(anchor, list, options.placement()).style);
+      positioned = true;
+    });
+    return () => {
+      stop();
+      positioned = false;
+    };
   });
   $effect(() => {
     const active = options.active();
     const option = options.list()?.querySelector(`[id="${options.optionId(active)}"]`);
-    if (options.open() && active >= 0) option?.scrollIntoView({ block: 'nearest' });
+    // Before the list is shown and sized, scrolling it to the option has no effect.
+    if (positioned && active >= 0) option?.scrollIntoView({ block: 'nearest' });
   });
   $effect(() => {
     const root = options.root();

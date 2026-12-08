@@ -5,7 +5,7 @@
   import { AesirIcon } from '../aesir-icon/index.js';
   import { AesirSeparator } from '../aesir-separator/index.js';
   import { AesirTooltip } from '../aesir-tooltip/index.js';
-  import { portal } from '../overlay/overlay.js';
+  import { portal, showInTopLayer } from '../overlay/overlay.js';
   import { createPresence } from '../overlay/presence.svelte.js';
 
   type SelectionToolbarProps = Omit<HTMLAttributes<HTMLDivElement>, 'class'> & {
@@ -39,6 +39,7 @@
 {#if presence.present}
   <div
     use:portal={{ disabled: position !== 'fixed' }}
+    {@attach position === 'fixed' && ((node) => showInTopLayer(node).destroy)}
     class={`aesir-selection-toolbar aesir-overlay-motion ${className}`.trim()}
     data-position={position}
     data-state={presence.state}
@@ -103,8 +104,8 @@
 
     .aesir-selection-toolbar[data-position='fixed'] {
       position: fixed;
-      bottom: max(var(--ds-spacing-6), env(safe-area-inset-bottom));
-      left: 50%;
+      inset: auto auto max(var(--ds-spacing-6), env(safe-area-inset-bottom)) 50%;
+      margin: 0;
       transform: translateX(-50%);
     }
 
