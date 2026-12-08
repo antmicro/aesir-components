@@ -117,11 +117,12 @@
     }
 
     .aesir-collapsible__trigger:focus-visible {
-      box-shadow: 0 0 0 var(--ds-spacing-0-5) var(--ds-accent-surface);
+      box-shadow: 0 0 0 var(--ds-spacing-0-5) var(--ds-accent-ring);
     }
 
     .aesir-collapsible__trigger-content {
       min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .aesir-collapsible__icon {

@@ -3,7 +3,7 @@
   import type { HTMLAttributes } from 'svelte/elements';
   import { onDestroy } from 'svelte';
   import { cubicOut } from 'svelte/easing';
-  import { autoUpdateOverlayPosition, floatingZIndexStyle, getFixedPositionOffset, getFocusableElements, portal, registerDismissableOverlay } from '../overlay/overlay.js';
+  import { autoUpdateOverlayPosition, floatingZIndexStyle, getFixedPositionOffset, getFocusableElements, portal, registerDismissableOverlay, showInTopLayer } from '../overlay/overlay.js';
   import { createPresence } from '../overlay/presence.svelte.js';
   import { matchesShortcut } from '../keyboard/shortcut.js';
   import AesirButton from '../aesir-button/aesir-button.svelte';
@@ -410,6 +410,7 @@
 {#if presence.present}
   <div
     use:portal
+    use:showInTopLayer
     bind:this={menuRef}
     class={`aesir-dropdown aesir-overlay-motion ${contentClass}`.trim()}
     part="content"
@@ -565,6 +566,9 @@
     }
 
     .aesir-dropdown {
+      inset: 0 auto auto 0;
+      margin: 0;
+      color: inherit;
       box-sizing: border-box;
       position: fixed;
       z-index: var(--aesir-overlay-z-popover, 50);
@@ -634,7 +638,9 @@
     .aesir-dropdown__scroll-area {
       height: auto;
       grid-column: 1 / -1;
-      max-height: min(var(--aesir-dropdown-max-height, var(--ds-spacing-96)), var(--aesir-dropdown-available-height, calc(100dvh - var(--ds-spacing-4))));
+      max-height: calc(
+        min(var(--aesir-dropdown-max-height, var(--ds-spacing-96)), var(--aesir-dropdown-available-height, calc(100dvh - var(--ds-spacing-4)))) - 2 * (var(--ds-spacing-1) + var(--ds-spacing-px))
+      );
     }
 
     .aesir-dropdown__scroll-area [data-slot='scroll-area-viewport'] {

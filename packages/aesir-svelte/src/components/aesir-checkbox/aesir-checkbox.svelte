@@ -91,6 +91,7 @@
       gap: var(--ds-spacing-2);
       color: var(--ds-foreground);
       cursor: pointer;
+      overflow-wrap: anywhere;
     }
 
     .aesir-checkbox__control-label {

@@ -3,6 +3,7 @@ import { page } from 'vitest/browser';
 import { describe, expect, test } from 'vitest';
 import VisualRegressionFixture from '../fixtures/visual-regression-fixture.svelte';
 import MobileDropdownFixture from '../fixtures/mobile-dropdown-fixture.svelte';
+import LongDropdownFixture from '../fixtures/long-dropdown-fixture.svelte';
 import { applyTheme } from './setup.js';
 
 describe('responsive geometry for long content', () => {
@@ -27,5 +28,16 @@ describe('responsive geometry for floating menus', () => {
     const menu = page.getByRole('menu', { name: 'Editor actions' });
     await expect.element(menu).toBeInTheDocument();
     expect(menu.element().getBoundingClientRect().right).toBeLessThanOrEqual(document.documentElement.clientWidth);
+  });
+
+  test('scrolls a long dropdown to its last item', async () => {
+    await render(LongDropdownFixture);
+    await page.getByRole('button', { name: 'Metric' }).click();
+    const menu = page.getByRole('menu', { name: 'Metric' }).element();
+    const viewport = menu.querySelector('[data-slot="scroll-area-viewport"]');
+    viewport.scrollTop = viewport.scrollHeight;
+    await expect.poll(() => viewport.scrollTop).toBeGreaterThan(0);
+    const last = page.getByRole('menuitem', { name: 'Metric 30' }).element().getBoundingClientRect();
+    expect(last.bottom).toBeLessThanOrEqual(menu.getBoundingClientRect().bottom - menu.clientTop);
   });
 });

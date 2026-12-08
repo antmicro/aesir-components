@@ -156,6 +156,7 @@
       height: 100%;
       min-height: 0;
       grid-template-columns: minmax(0, var(--aesir-panel-size)) 0 minmax(0, 1fr);
+      isolation: isolate;
     }
     .aesir-resizable-panels[data-orientation='vertical'] {
       grid-template-columns: minmax(0, 1fr);

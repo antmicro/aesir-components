@@ -114,6 +114,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--ds-spacing-2);
+    isolation: isolate;
   }
   .aesir-toggle-group[data-spacing='0'] {
     gap: 0;

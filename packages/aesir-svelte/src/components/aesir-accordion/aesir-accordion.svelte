@@ -286,6 +286,7 @@
       min-width: 0;
       align-items: center;
       gap: var(--ds-spacing-2-5);
+      overflow-wrap: anywhere;
     }
     .aesir-accordion__item-icon {
       width: var(--ds-spacing-4);

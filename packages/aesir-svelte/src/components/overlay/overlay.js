@@ -1,4 +1,4 @@
-import { tick } from 'svelte';
+import { tick, untrack } from 'svelte';
 
 const resolvePortalTarget = (node, to, originRoot) => {
   if (to?.nodeType === 1 || to?.nodeType === 11) return to;
@@ -41,7 +41,8 @@ export function portal(node, options = {}) {
 
 // Modular HTML bundles must coordinate layers and scroll locks on the same page.
 const overlayStateKey = Symbol.for('aesir.overlay-state.v1');
-const documentOverlayState = (ownerDocument) => (ownerDocument[overlayStateKey] ??= { locks: 0, registry: undefined, exclusive: new Map(), rootOverflow: undefined, rootGutter: undefined });
+const documentOverlayState = (ownerDocument) =>
+  (ownerDocument[overlayStateKey] ??= { locks: 0, registry: undefined, exclusive: new Map(), pinned: new Set(), shown: [], rootOverflow: undefined, rootGutter: undefined });
 
 // Closing on pointerdown must not let the remainder of that gesture click through.
 const swallowPointerClick = (ownerDocument, pointerTarget) => {
@@ -71,14 +72,93 @@ const swallowPointerClick = (ownerDocument, pointerTarget) => {
   ownerDocument.addEventListener('pointerdown', cleanup, true);
 };
 
-export function registerExclusiveOverlay(ownerDocument, group, close) {
+// Panels waiting for the top layer are measured only once there, where their size and containing block are final.
+const pendingTopLayer = new WeakSet();
+const topLayerShown = 'aesir:top-layer-shown';
+
+/**
+ * Shows a portaled floating panel in the browser top layer, above every stacking context of the page.
+ * @param {HTMLElement} node
+ * @param {{ pinned?: boolean }} [options] A pinned node stays above top-layer content shown after it.
+ */
+export function showInTopLayer(node, { pinned = false } = {}) {
+  let destroyed = false;
+  const pinnedNodes = documentOverlayState(node.ownerDocument).pinned;
+  if (pinned) pinnedNodes.add(node);
+  pendingTopLayer.add(node);
+  // Portals, an ancestor's included, move in a microtask queued before this one runs; moving an open popover would close it.
+  queueMicrotask(() =>
+    queueMicrotask(() => {
+      pendingTopLayer.delete(node);
+      if (destroyed) return;
+      if (node.isConnected && typeof node.showPopover === 'function') {
+        node.popover = 'manual';
+        node.showPopover();
+        trackTopLayer(node);
+        raisePinned(node.ownerDocument);
+      }
+      node.dispatchEvent(new (node.ownerDocument.defaultView?.Event ?? Event)(topLayerShown));
+    })
+  );
+  return {
+    destroy() {
+      destroyed = true;
+      pinnedNodes.delete(node);
+      untrackTopLayer(node);
+    }
+  };
+}
+
+/** Showing an open popover again moves it to the top of the top layer. */
+function raiseInTopLayer(node) {
+  if (!node.matches(':popover-open')) return;
+  node.hidePopover();
+  node.showPopover();
+}
+
+const raisePinned = (ownerDocument) => documentOverlayState(ownerDocument).pinned.forEach(raiseInTopLayer);
+
+// Moving an open popover in the DOM, as a list reorder or drag and drop does, hides it without any event. Shown nodes are kept in stacking order, so one hidden by a move is shown again with everything above it raised back over it.
+const trackTopLayer = (node, below) => {
+  const state = documentOverlayState(node.ownerDocument);
+  const index = below ? state.shown.indexOf(below) : -1;
+  state.shown.splice(index < 0 ? state.shown.length : index, 0, node);
+  state.moves ??= new (node.ownerDocument.defaultView?.MutationObserver ?? MutationObserver)(() => {
+    const first = state.shown.findIndex((shown) => shown.isConnected && !shown.matches(':popover-open'));
+    if (first < 0) return;
+    for (const shown of state.shown.slice(first)) {
+      if (!shown.isConnected) continue;
+      if (shown.matches(':popover-open')) raiseInTopLayer(shown);
+      else shown.showPopover();
+      shown.dispatchEvent(new (node.ownerDocument.defaultView?.Event ?? Event)(topLayerShown));
+    }
+    raisePinned(node.ownerDocument);
+  });
+  if (state.shown.length === 1) state.moves.observe(node.ownerDocument, { childList: true, subtree: true });
+};
+
+const untrackTopLayer = (node) => {
+  const state = documentOverlayState(node.ownerDocument);
+  const index = state.shown.indexOf(node);
+  if (index < 0) return;
+  state.shown.splice(index, 1);
+  if (!state.shown.length) state.moves.disconnect();
+};
+
+export function registerExclusiveOverlay(ownerDocument, group, close, branches) {
   const state = documentOverlayState(ownerDocument);
   state.exclusive ??= new Map();
-  state.exclusive.get(group)?.();
-  state.exclusive.set(group, close);
+  const previous = state.exclusive.get(group);
+  // An overlay opened from inside another, such as a list in a popover, leaves its parent open.
+  const parents = previous?.branches?.() ?? [];
+  const nested = (branches?.() ?? []).some((node) => isWithin(node, parents));
+  if (!nested) previous?.close();
+  state.exclusive.set(group, { close, branches });
 
   return () => {
-    if (state.exclusive.get(group) === close) state.exclusive.delete(group);
+    if (state.exclusive.get(group)?.close !== close) return;
+    if (nested) state.exclusive.set(group, previous);
+    else state.exclusive.delete(group);
   };
 }
 
@@ -96,20 +176,28 @@ const registerOverlayLayer = (ownerDocument, layer) => {
     };
     const outsideBlockingLayer = (event) => {
       const blocking = blockingLayer();
-      return blocking && !blocking.branches.some((branch) => branch && event.composedPath().includes(branch)) ? blocking.active : undefined;
+      const path = event.composedPath();
+      return blocking && ![...blocking.branches, ...state.pinned].some((branch) => branch && path.includes(branch)) ? blocking.active : undefined;
+    };
+    // Layers opened from inside another, such as a list in a popover, close together on one outside press; a modal layer hides those below it.
+    const dismissOutside = (event) => {
+      const path = event.composedPath();
+      for (const layer of layers.toReversed()) {
+        if (layer.branches?.().some((branch) => branch && path.includes(branch))) return;
+        layer.onPointerDown?.(event);
+        if (layer.modal) return;
+      }
     };
     const onOutsidePointer = (event) => {
-      const active = outsideBlockingLayer(event);
-      if (!active) return;
+      if (!outsideBlockingLayer(event)) return;
       swallowPointerClick(ownerDocument, event.composedPath()[0]);
-      active.onPointerDown?.(event);
+      dismissOutside(event);
       event.preventDefault();
       event.stopImmediatePropagation();
     };
     const onOutsideClick = (event) => {
-      const active = outsideBlockingLayer(event);
-      if (!active) return;
-      active.onPointerDown?.(event);
+      if (!outsideBlockingLayer(event)) return;
+      dismissOutside(event);
       event.preventDefault();
       event.stopImmediatePropagation();
     };
@@ -130,8 +218,7 @@ const registerOverlayLayer = (ownerDocument, layer) => {
       target?.focus({ preventScroll: true });
     };
     const onPointerDown = (event) => {
-      if (event.defaultPrevented) return;
-      layers.at(-1)?.onPointerDown?.(event);
+      if (!event.defaultPrevented) dismissOutside(event);
     };
     const onKeydown = (event) => {
       if (event.defaultPrevented || event.key !== 'Escape') return;
@@ -173,8 +260,11 @@ const registerOverlayLayer = (ownerDocument, layer) => {
   };
 };
 
+// Tooltip listeners read their own state. Untracked, it doesn't become a dependency of the effect opening an overlay, which would otherwise rerun and dismiss every tooltip as it shows.
+const dismissTooltips = (ownerDocument) => untrack(() => ownerDocument.dispatchEvent(new (ownerDocument.defaultView?.Event ?? Event)('aesir:tooltip-dismiss')));
+
 export function registerDismissableOverlay(ownerDocument, { branches, onDismiss, dismissOnPointerDown = true, exclusive = false, modal = false }) {
-  const releaseExclusive = exclusive ? registerExclusiveOverlay(ownerDocument, 'floating-overlay', () => onDismiss('exclusive')) : () => {};
+  const releaseExclusive = exclusive ? registerExclusiveOverlay(ownerDocument, 'floating-overlay', () => onDismiss('exclusive'), branches) : () => {};
   let backdrop;
   if (modal) {
     const content = branches().find(Boolean);
@@ -183,11 +273,18 @@ export function registerDismissableOverlay(ownerDocument, { branches, onDismiss,
       backdrop.dataset.aesirMenuBackdrop = '';
       backdrop.setAttribute('aria-hidden', 'true');
       const zIndex = ownerDocument.defaultView.getComputedStyle(content).zIndex || 'var(--aesir-overlay-z-popover, 50)';
-      backdrop.style.cssText = `position:fixed;inset:0;background:transparent;z-index:calc(${zIndex === 'auto' ? 'var(--aesir-overlay-z-popover, 50)' : zIndex} - 1);`;
+      backdrop.popover = 'manual';
+      backdrop.style.cssText = `position:fixed;inset:0;width:auto;height:auto;margin:0;padding:0;border:0;background:transparent;z-index:calc(${zIndex === 'auto' ? 'var(--aesir-overlay-z-popover, 50)' : zIndex} - 1);`;
       const root = content.getRootNode();
       (typeof ShadowRoot !== 'undefined' && root instanceof ShadowRoot ? root : ownerDocument.body).append(backdrop);
+      if (backdrop.showPopover) {
+        backdrop.showPopover();
+        trackTopLayer(backdrop, content);
+        raiseInTopLayer(content);
+        raisePinned(ownerDocument);
+      }
     }
-    ownerDocument.dispatchEvent(new ownerDocument.defaultView.Event('aesir:tooltip-dismiss'));
+    dismissTooltips(ownerDocument);
   }
   const releaseLayer = registerOverlayLayer(ownerDocument, {
     modal,
@@ -206,6 +303,7 @@ export function registerDismissableOverlay(ownerDocument, { branches, onDismiss,
   return () => {
     releaseExclusive();
     releaseLayer();
+    if (backdrop) untrackTopLayer(backdrop);
     backdrop?.remove();
     unlock();
   };
@@ -241,10 +339,13 @@ export function lockDocumentOverlay(ownerDocument = document) {
 }
 
 export function registerModalOverlay(ownerDocument = document, options = {}) {
-  const { onEscape, branches, onPointerDownOutside, returnFocus, restoreFocus = true } = typeof options === 'function' ? { onEscape: options } : options;
-  const previouslyFocused = ownerDocument.activeElement;
-  const unregisterLayer = registerOverlayLayer(ownerDocument, {
+  const { onEscape, branches, onPointerDownOutside, returnFocus, restoreFocus = true, blockOutside = false } = typeof options === 'function' ? { onEscape: options } : options;
+  let returnTarget = ownerDocument.activeElement;
+  while (returnTarget?.shadowRoot?.activeElement) returnTarget = returnTarget.shadowRoot.activeElement;
+  const layer = {
     modal: true,
+    blockOutside,
+    returnTarget,
     branches,
     onEscape,
     onPointerDown: onPointerDownOutside
@@ -253,17 +354,24 @@ export function registerModalOverlay(ownerDocument = document, options = {}) {
           onPointerDownOutside(event);
         }
       : undefined
-  });
+  };
+  const unregisterLayer = registerOverlayLayer(ownerDocument, layer);
   const unlockOverlay = lockDocumentOverlay(ownerDocument);
-  const EventConstructor = ownerDocument.defaultView?.Event ?? Event;
-  ownerDocument.dispatchEvent(new EventConstructor('aesir:tooltip-dismiss'));
+  dismissTooltips(ownerDocument);
 
   return () => {
+    const layers = documentOverlayState(ownerDocument).registry?.layers ?? [];
+    const modalsAbove = layers.slice(layers.indexOf(layer) + 1).filter((entry) => 'returnTarget' in entry);
     unregisterLayer();
     unlockOverlay();
-    if (!restoreFocus) return;
-    const target = returnFocus?.() ?? previouslyFocused;
-    queueMicrotask(() => target?.isConnected && target.focus?.());
+    const target = returnFocus?.() ?? layer.returnTarget;
+    // Focus stays in a modal still open above; one returning into this closing modal returns where this one would.
+    if (modalsAbove.length) {
+      const closing = branches?.() ?? [];
+      for (const entry of modalsAbove) if (isWithin(entry.returnTarget, closing)) entry.returnTarget = target;
+      return;
+    }
+    if (typeof restoreFocus === 'function' ? restoreFocus() : restoreFocus) queueMicrotask(() => target?.isConnected && target.focus?.());
   };
 }
 
@@ -272,6 +380,11 @@ const composedParent = (node) => {
   if (node?.parentElement) return node.parentElement;
   const root = node?.getRootNode?.();
   return typeof ShadowRoot !== 'undefined' && root instanceof ShadowRoot ? root.host : null;
+};
+
+const isWithin = (node, ancestors) => {
+  for (let ancestor = node; ancestor; ancestor = composedParent(ancestor)) if (ancestors.includes(ancestor)) return true;
+  return false;
 };
 
 /** Only controls in the active modal may open a tooltip over it. */
@@ -351,12 +464,18 @@ export function getAnchoredPosition(anchorNode, overlayNode, { placement = 'bott
   const viewportHeight = Math.max(ownerWindow.innerHeight - gutter * 2, 0);
   // Integer DOM measurements can round a fractional text width down in Firefox.
   // Use the untransformed CSS border box, rounded up, so the final glyph still fits.
+  // Measure the overlay as first placed, not at the width an earlier update set, so it grows when its text changes or a web font loads.
+  const { width: placedWidth, left: placedLeft } = overlayNode.style;
+  overlayNode.style.width = '';
+  overlayNode.style.left = '0px';
   const overlayStyle = ownerWindow.getComputedStyle(overlayNode);
   const horizontalExtras =
     overlayStyle.boxSizing === 'border-box'
       ? 0
       : ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((total, property) => total + (parseFloat(overlayStyle[property]) || 0), 0);
   const naturalWidth = Math.ceil(Math.max((parseFloat(overlayStyle.width) || 0) + horizontalExtras, overlayNode.offsetWidth, overlayNode.scrollWidth));
+  overlayNode.style.width = placedWidth;
+  overlayNode.style.left = placedLeft;
   const requestedWidth = Math.min(width ?? (matchWidth ? anchor.width : naturalWidth), viewportWidth);
   const requestedHeight = Math.min(Math.max(overlayNode.scrollHeight, overlayNode.offsetHeight), maxHeight, viewportHeight);
   const spaceAbove = Math.max(anchor.top - offset - gutter, 0);
@@ -422,14 +541,15 @@ export function autoUpdateOverlayPosition(anchorNode, overlayNode, onUpdate) {
   ownerWindow.addEventListener('resize', update);
   ownerWindow.addEventListener('scroll', update, true);
   // Place the overlay before its first paint, so it never shows in the wrong spot or layer.
-  // A microtask runs after the portal and top-layer moves, which also wait a microtask, so the size is final.
   let stopped = false;
   queueMicrotask(() => {
-    if (!stopped) onUpdate();
+    if (!stopped && !pendingTopLayer.has(overlayNode)) onUpdate();
   });
+  overlayNode.addEventListener(topLayerShown, onUpdate);
 
   return () => {
     stopped = true;
+    overlayNode.removeEventListener(topLayerShown, onUpdate);
     cancelAnimationFrame(frame);
     observer?.disconnect();
     ownerWindow.removeEventListener('resize', update);
@@ -462,6 +582,20 @@ export function getFocusableElements(node) {
     }
     return true;
   });
+}
+
+/**
+ * Tab past the edge of a panel portaled away from its trigger continues from the trigger, as if the panel followed it in the page.
+ * Tab leaves a menu from any item, and past `after`, the widget holding the trigger.
+ */
+export function tabOutOfPanel(event, panel, trigger, after = trigger) {
+  if (event.key !== 'Tab' || !trigger) return false;
+  const inside = getFocusableElements(panel);
+  if (panel.getAttribute('role') !== 'menu' && inside.length && event.composedPath()[0] !== (event.shiftKey ? inside[0] : inside.at(-1))) return false;
+  event.preventDefault();
+  const focusable = getFocusableElements(trigger.ownerDocument.body).filter((element) => !inside.includes(element));
+  (event.shiftKey ? trigger : focusable[focusable.findLastIndex((element) => isWithin(element, [after])) + 1])?.focus();
+  return true;
 }
 
 export function trapFocus(node) {

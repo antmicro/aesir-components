@@ -71,6 +71,7 @@
 <style>
   .field {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     width: 100%;
     color: var(--ds-foreground);
   }
@@ -100,6 +101,7 @@
     padding-top: var(--ds-spacing-1-5);
     color: var(--ds-foreground-muted);
     font-size: var(--ds-font-size-xs);
+    overflow-wrap: anywhere;
   }
   .error {
     color: var(--ds-foreground-red);

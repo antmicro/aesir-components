@@ -84,6 +84,7 @@
       margin: 0;
       padding: 0;
       list-style: none;
+      isolation: isolate;
     }
     .aesir-stepper li {
       min-width: 0;

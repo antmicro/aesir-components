@@ -169,6 +169,7 @@
       margin-bottom: var(--ds-spacing-1-5);
       font-size: var(--ds-font-size-sm);
       font-weight: var(--ds-font-weight-medium);
+      overflow-wrap: anywhere;
     }
     .aesir-textarea__optional {
       margin-inline-start: var(--ds-spacing-1);

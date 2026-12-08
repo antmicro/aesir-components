@@ -56,10 +56,11 @@
     const listRect = listRef.getBoundingClientRect();
     const tabRect = activeTab.getBoundingClientRect();
     const vertical = orientation === 'vertical';
-    const nextOffset = vertical ? tabRect.top - listRect.top : tabRect.left - listRect.left;
+    const scroll = vertical ? listRef.scrollTop : listRef.scrollLeft;
+    const nextOffset = (vertical ? tabRect.top - listRect.top : tabRect.left - listRect.left) + scroll;
     const nextSize = vertical ? tabRect.height : tabRect.width;
     const currentRect = indicator.getBoundingClientRect();
-    const previousOffset = indicatorPositioned ? (vertical ? currentRect.top - listRect.top : currentRect.left - listRect.left) : nextOffset;
+    const previousOffset = indicatorPositioned ? (vertical ? currentRect.top - listRect.top : currentRect.left - listRect.left) + scroll : nextOffset;
     const previousSize = indicatorPositioned ? (vertical ? currentRect.height : currentRect.width) : nextSize;
 
     indicator.getAnimations?.().forEach((animation) => animation.cancel());
@@ -193,17 +194,26 @@
     .aesir-tabs {
       display: grid;
       width: 100%;
+      grid-template-columns: minmax(0, 1fr);
       gap: var(--ds-spacing-4);
+      isolation: isolate;
     }
 
     .aesir-tabs__list {
       position: relative;
       display: flex;
       width: fit-content;
+      max-width: 100%;
       gap: var(--ds-spacing-1);
       padding: var(--ds-spacing-1);
       border-radius: var(--ds-radius-lg);
       background: var(--ds-surface);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .aesir-tabs__list::-webkit-scrollbar {
+      display: none;
     }
 
     .aesir-tabs[data-orientation='vertical'] {
@@ -407,6 +417,7 @@
 
     .aesir-tabs__panel {
       padding: var(--ds-spacing-4);
+      overflow-wrap: anywhere;
       border: var(--ds-spacing-px) solid var(--ds-border);
       border-radius: var(--ds-radius-lg);
       background: var(--ds-background);

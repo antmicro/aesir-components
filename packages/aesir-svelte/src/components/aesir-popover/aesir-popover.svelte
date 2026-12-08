@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { onDestroy } from 'svelte';
-  import { autoUpdateAnchoredPosition, getFocusableElements, portal, registerDismissableOverlay } from '../overlay/overlay.js';
+  import { autoUpdateAnchoredPosition, getFocusableElements, portal, registerDismissableOverlay, showInTopLayer, tabOutOfPanel } from '../overlay/overlay.js';
   import { isPointerInHoverGraceArea } from '../overlay/pointer-grace.js';
   import { createPresence } from '../overlay/presence.svelte.js';
 
@@ -181,6 +181,7 @@
 {#if presence.present}
   <div
     use:portal
+    use:showInTopLayer
     bind:this={contentRef}
     class={`aesir-popover aesir-overlay-motion ${contentClass}`.trim()}
     data-instant={instant || undefined}
@@ -191,6 +192,9 @@
     aria-label={contentLabel}
     style={`${position}${contentStyle ?? ''}`}
     tabindex="-1"
+    onkeydown={(event) => {
+      if ((!modal || openedFromHover) && triggerRef && tabOutOfPanel(event, contentRef, getFocusableElements(triggerRef)[0])) close({ skipMotion: true });
+    }}
     onpointerenter={keepHoverOpen}
     onpointerleave={scheduleHoverClose}
     onpointerdown={() => {
@@ -266,6 +270,9 @@
     }
 
     .aesir-popover {
+      inset: 0 auto auto 0;
+      margin: 0;
+      overflow: auto;
       position: fixed;
       z-index: var(--aesir-overlay-z-popover, 50);
       width: min(calc(100vw - var(--ds-spacing-8)), var(--ds-sizing-2xs));

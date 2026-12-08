@@ -57,6 +57,7 @@
     gap: var(--ds-spacing-1-5);
     color: var(--ds-foreground-muted);
     font-size: var(--ds-font-size-sm);
+    overflow-wrap: anywhere;
   }
   h3,
   p {

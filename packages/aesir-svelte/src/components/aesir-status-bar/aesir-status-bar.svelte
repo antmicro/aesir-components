@@ -3,7 +3,7 @@
   import { flip } from 'svelte/animate';
   import { cubicOut } from 'svelte/easing';
   import { prefersReducedMotion } from 'svelte/motion';
-  import { getFixedPositionOffset, portal } from '../overlay/overlay.js';
+  import { getFixedPositionOffset, portal, showInTopLayer } from '../overlay/overlay.js';
   import { createPresence } from '../overlay/presence.svelte.js';
   import { getEventStart, resolveInterval } from './timeline.js';
   import { getStatusMeta, pluralizeEvents } from './status.js';
@@ -195,18 +195,19 @@
     const onLayout = () => updateTooltipPosition();
     const onKeydown = (event) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         hideTooltip(true);
-        activeTrigger?.focus();
       }
     };
     const observer = new ResizeObserver(onLayout);
     if (tooltipRef) observer.observe(tooltipRef);
-    document.addEventListener('keydown', onKeydown);
+    // Captured, so a dialog around the status bar sees the Escape as handled and stays open.
+    document.addEventListener('keydown', onKeydown, true);
     window.addEventListener('resize', onLayout);
     window.addEventListener('scroll', onLayout, true);
     return () => {
       observer.disconnect();
-      document.removeEventListener('keydown', onKeydown);
+      document.removeEventListener('keydown', onKeydown, true);
       window.removeEventListener('resize', onLayout);
       window.removeEventListener('scroll', onLayout, true);
     };
@@ -261,6 +262,7 @@
   {#if presence.present && activeItem}
     <div
       use:portal
+      use:showInTopLayer
       bind:this={tooltipPositionerRef}
       class="aesir-status-bar__tooltip-positioner"
       data-following={following || undefined}
@@ -407,7 +409,9 @@
       font-size: var(--ds-font-size-sm);
     }
     .aesir-status-bar__header strong {
+      min-width: 0;
       font-weight: var(--ds-font-weight-semibold);
+      overflow-wrap: anywhere;
     }
     .aesir-status-bar__header span {
       color: var(--ds-foreground-muted);
@@ -566,8 +570,13 @@
     }
     .aesir-status-bar__tooltip-positioner {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0 auto auto 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: visible;
+      background: none;
+      color: inherit;
       z-index: var(--aesir-overlay-z-tooltip);
       visibility: hidden;
       pointer-events: none;

@@ -127,6 +127,7 @@
       border-top: var(--ds-spacing-px) solid var(--ds-border);
       background: var(--ds-background);
       color: var(--ds-foreground);
+      overflow-wrap: anywhere;
     }
     .aesir-footer__main {
       display: grid;

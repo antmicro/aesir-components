@@ -8,7 +8,7 @@
   import { AesirKbd } from '../aesir-kbd/index.js';
   import AesirIconSwap from '../aesir-icon-swap/aesir-icon-swap.svelte';
   import { createPresence } from '../overlay/presence.svelte.js';
-  import { registerModalOverlay, trapFocus } from '../overlay/overlay.js';
+  import { registerModalOverlay, showInTopLayer, trapFocus } from '../overlay/overlay.js';
   import type { DropdownItem } from '../aesir-dropdown/types.js';
   type NavbarItem = DropdownItem & {
     label: string;
@@ -119,18 +119,19 @@
   });
   let instant = $state(false);
   const mobilePresence = createPresence(() => mobileOpen, 180);
-  let mobileHeight = $state('100dvh');
+  let mobileTop = $state(0);
   $effect(() => {
     if (!mobileOpen || !navRef) return;
     const navigation = navRef;
     menuOpen = false;
     const measure = () => {
-      mobileHeight = `${Math.max(0, window.innerHeight - navigation.getBoundingClientRect().bottom)}px`;
+      mobileTop = navigation.getBoundingClientRect().bottom;
       if (navigation.clientWidth > 672) mobileOpen = false;
     };
     measure();
     const releaseOverlay = registerModalOverlay(navRef.ownerDocument, {
       onEscape: () => (mobileOpen = false),
+      blockOutside: true,
       branches: () => [navigation],
       onPointerDownOutside: () => (mobileOpen = false),
       returnFocus: () => navigation.querySelector<HTMLElement>(`[aria-controls="${mobileId}"]`)
@@ -308,13 +309,14 @@
   {#if mobilePresence.present}
     <div
       use:trapFocus
+      use:showInTopLayer
       class="navbar__mobile"
       id={mobileId}
       role="dialog"
       aria-modal="true"
       aria-label="Navigation menu"
       tabindex="-1"
-      style:height={mobileHeight}
+      style:top="{mobileTop}px"
       data-layout={layout}
       data-state={mobilePresence.state}
       data-instant={instant || undefined}
@@ -672,10 +674,11 @@
     }
     .navbar__mobile {
       display: grid;
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
+      position: fixed;
+      inset: auto 0 0;
+      margin-block: 0;
+      border: 0;
+      color: inherit;
       z-index: 45;
       overflow-y: auto;
       overscroll-behavior: contain;

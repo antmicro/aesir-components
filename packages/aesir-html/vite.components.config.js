@@ -28,7 +28,6 @@ const inlineElements = new Set([
   'aesir-dropdown',
   'aesir-icon-swap',
   'aesir-kbd',
-  'aesir-loader',
   'aesir-pill',
   'aesir-popover',
   'aesir-quantity-stepper',
@@ -38,8 +37,8 @@ const inlineElements = new Set([
   'aesir-tooltip'
 ]);
 const contentsElements = new Set(['aesir-portal']);
-// An inline-block icon sits on the text baseline and leaves a descender gap below its svg.
-const flexElements = new Set(['aesir-icon']);
+// An inline-block icon or loader sits on the text baseline and leaves a descender gap below it.
+const flexElements = new Set(['aesir-icon', 'aesir-loader']);
 const positionedElements = new Set([
   'aesir-autocomplete-box',
   'aesir-command-menu',
@@ -54,12 +53,6 @@ const positionedElements = new Set([
   'aesir-tooltip'
 ]);
 const zIndexes = {
-  'aesir-dropdown': '--aesir-overlay-z-popover',
-  'aesir-popover': '--aesir-overlay-z-popover',
-  'aesir-tooltip': '--aesir-overlay-z-tooltip',
-  'aesir-dialog': '--aesir-overlay-z-dialog',
-  'aesir-drawer': '--aesir-overlay-z-dialog',
-  'aesir-command-menu': '--aesir-overlay-z-dialog',
   'aesir-toaster': '--aesir-overlay-z-toast'
 };
 

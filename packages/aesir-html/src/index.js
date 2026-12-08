@@ -128,6 +128,8 @@ aesir-radio,
 aesir-scroll-area,
 aesir-sidebar,
 aesir-selection-toolbar,
+aesir-separator,
+aesir-skeleton,
 aesir-slider,
 aesir-status-bar,
 aesir-switch,
@@ -210,8 +212,9 @@ aesir-tooltip {
 	display: inline-block;
 }
 
-/* An inline-block icon sits on the text baseline and leaves a descender gap below its svg. */
-aesir-icon {
+/* An inline-block icon or loader sits on the text baseline and leaves a descender gap below it. */
+aesir-icon,
+aesir-loader {
 	display: inline-flex;
 }
 
@@ -231,29 +234,6 @@ aesir-date-picker,
 aesir-menubar,
 aesir-toaster {
 	position: relative;
-}
-
-/*
- * Overlays render inside their element's shadow root, so the element's own layer caps them.
- * Open elements rise to their overlay layer, ahead of page styles that pin them, such as a sticky sidebar.
- * Change the layers through the --aesir-overlay-z-* properties.
- */
-aesir-dropdown[open],
-aesir-popover[open],
-aesir-navbar[mobile-open] {
-	z-index: var(--aesir-overlay-z-popover) !important;
-}
-
-aesir-tooltip:hover,
-aesir-tooltip:focus-within {
-	z-index: var(--aesir-overlay-z-tooltip) !important;
-}
-
-aesir-dialog[open],
-aesir-drawer[open],
-aesir-command-menu[open],
-aesir-sidebar[open] {
-	z-index: var(--aesir-overlay-z-dialog) !important;
 }
 
 aesir-toaster {

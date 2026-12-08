@@ -30,6 +30,25 @@ test.each([
   expect(rect.right).toBeLessThanOrEqual(window.innerWidth - 7);
 });
 
+test('widens a placed tooltip when a wider font loads', async () => {
+  applyTheme('light');
+  document.body.style.fontFamily = 'serif';
+  await render(TooltipFixture, { content: 'Preview' });
+
+  await page.getByRole('button', { name: 'Copy' }).hover();
+  const tooltip = page.getByRole('tooltip');
+  await expect.element(tooltip).toHaveAttribute('data-positioned');
+  document.body.style.fontFamily = 'monospace';
+
+  await expect
+    .poll(() => {
+      const range = document.createRange();
+      range.selectNodeContents(tooltip.element());
+      return range.getClientRects().length;
+    })
+    .toBe(1);
+});
+
 test('contains a long unbroken tooltip message within its bubble', async () => {
   applyTheme('light');
   await render(TooltipFixture, { content: 'UnbrokenTooltipMessage'.repeat(10) });

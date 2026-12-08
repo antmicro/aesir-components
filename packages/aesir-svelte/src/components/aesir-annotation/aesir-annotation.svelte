@@ -204,6 +204,8 @@
   .aesir-annotation {
     position: relative;
     display: grid;
+    isolation: isolate;
+    overflow-wrap: anywhere;
     box-sizing: border-box;
     width: 100%;
     max-width: 18rem;
