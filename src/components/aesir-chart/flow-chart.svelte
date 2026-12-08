@@ -3,6 +3,7 @@
   import { Chart, Layer } from 'layerchart/svg';
   import { endLabels, finite, flowGap, flowLayout, flowNode, flowPanel, route, textWidth, thread, type FlowData, type FlowLayout } from './chart-geometry.js';
   import type { ChartSelection, ChartSeries } from './types.js';
+  import { autoUpdateAnchoredPosition, showInTopLayer } from '../overlay/overlay.js';
 
   type FlowChartProps = {
     flow: FlowData;
@@ -24,6 +25,12 @@
   let flowColumn = $state<number>();
   let flowHover = $state<number>();
   let flowFocused = $state(false);
+  let flowAnchor = $state<SVGRectElement>();
+  let flowTooltipStyle = $state('');
+  const placeFlowTooltip = (placement: 'left' | 'right') => (tooltip: HTMLElement) => {
+    if (!flowAnchor) return;
+    return autoUpdateAnchoredPosition(flowAnchor, tooltip, { placement, align: 'center', offset: 0 }, (next: { style: string }) => (flowTooltipStyle = next.style));
+  };
   // The pin is kept by entity id, so it survives data changes that reorder or drop entities.
   const flowPinned = $derived.by(() => {
     const index = selected === undefined ? -1 : flow.entities.findIndex((entity) => String(entity.id) === String(selected));
@@ -227,21 +234,23 @@
           flowPin(id, column);
         }}
       />
+      {#if flowHover !== undefined && flowColumn !== undefined}
+        {#key flowHover + ':' + flowColumn}
+          <!-- Spans the hovered node and its count labels, which the tooltip keeps clear of. -->
+          <rect bind:this={flowAnchor} class="flow-anchor" x={layout.x(flowColumn) - flowCounts} y={layout.y[flowHover][flowColumn] + layout.unit / 2} width={flowNode + flowCounts * 2} height={1} />
+        {/key}
+      {/if}
     </Layer>
     {#if flowHover !== undefined && flowColumn !== undefined}
       {@const key = flow.entities[flowHover].keys[flowColumn]}
-      {@const left = layout.x(flowColumn) > context.width / 2}
-      <!-- Anchored to the hovered node instead of the pointer, so it holds still while the pointer scans dense threads. -->
-      <div
-        class="metric-tooltip flow-tooltip"
-        style:left={layout.x(flowColumn) + (left ? -flowCounts : flowNode + flowCounts) + 'px'}
-        style:top={8 + layout.y[flowHover][flowColumn] + layout.unit / 2 + 'px'}
-        style:translate={(left ? '-100%' : '0') + ' -50%'}
-      >
-        <span class="axis-label">{flow.entities[flowHover].name}</span>
-        <div class="metric-tooltip-value">
-          <span class="dot" style:background={key && traceByKey.get(key)?.color} aria-hidden="true"></span>
-          <span>{key && traceByKey.get(key)?.label} · {flow.periods[flowColumn]}</span>
+      <!-- Anchored to the hovered node instead of the pointer, so it holds still while the pointer scans dense threads. In the top layer, so no clipping ancestor or the viewport edge cuts it. -->
+      <div class="flow-tooltip" use:showInTopLayer {@attach placeFlowTooltip(layout.x(flowColumn) > context.width / 2 ? 'left' : 'right')} style={flowTooltipStyle}>
+        <div class="metric-tooltip">
+          <span class="axis-label">{flow.entities[flowHover].name}</span>
+          <div class="metric-tooltip-value">
+            <span class="dot" style:background={key && traceByKey.get(key)?.color} aria-hidden="true"></span>
+            <span>{key && traceByKey.get(key)?.label} · {flow.periods[flowColumn]}</span>
+          </div>
         </div>
       </div>
     {/if}
@@ -333,7 +342,11 @@
   }
   .flow-hit {
     fill: transparent;
+    outline: none;
     cursor: pointer;
+  }
+  .flow-anchor {
+    fill: none;
   }
   .flow-period,
   .flow-count,
@@ -355,9 +368,19 @@
     stroke-width: 3;
   }
   .flow-tooltip {
-    position: absolute;
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: none;
+    color: inherit;
     pointer-events: none;
-    white-space: nowrap;
+  }
+  /* Fills the width placement gives the wrapper: the bubble's own cap or the room beside the node, whichever is smaller. */
+  .flow-tooltip .metric-tooltip {
+    width: auto;
+    overflow-wrap: anywhere;
   }
   .flow-card {
     position: absolute;
