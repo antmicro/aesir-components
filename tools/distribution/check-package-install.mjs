@@ -17,7 +17,7 @@ const packages = [
     maxUnpackedSize: 5_550_000,
     fileBudgets: {
       'dist/aesir-html.min.js': 2_550_000,
-      'dist/components/aesir-chart.min.js': 735_000,
+      'dist/components/aesir-chart.min.js': 745_000,
       'dist/aesir-icons.min.js': 500_000
     }
   }

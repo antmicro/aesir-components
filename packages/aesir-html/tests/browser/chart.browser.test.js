@@ -332,6 +332,42 @@ test('a flow chart keeps a selected entity pinned when the data is reordered', a
   await expect.poll(() => chart.shadowRoot.querySelector('.flow-card strong')?.textContent).toBe('First');
 });
 
+test('a flow tooltip near the viewport edge stays on screen and wraps a long name', async () => {
+  const name = 'sysbus-tag.OneShot Overriding Tag Should Override Read Exactly Once '.repeat(3).trim();
+  const data = JSON.stringify(tickets.map((ticket) => (ticket.id === 1 ? { ...ticket, name } : ticket)));
+  await mount(`<aesir-chart type="flow" label="Tickets" tooltip-label="name" style="position: fixed; left: 0; width: 240px" data='${data}' series='${ticketSeries}'></aesir-chart>`);
+  const root = document.querySelector('aesir-chart').shadowRoot;
+  await expect.poll(() => root.querySelectorAll('.flow-node').length).toBe(3);
+
+  const done = [...root.querySelectorAll('.flow-node')].at(-1).getBoundingClientRect();
+  root.querySelector('.flow-hit').dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: done.x + done.width / 2, clientY: done.y + done.height / 2 }));
+  await expect.poll(() => root.querySelector('.flow-tooltip')?.matches(':popover-open')).toBe(true);
+  const tooltip = root.querySelector('.flow-tooltip');
+  await expect.poll(() => tooltip.getAttribute('style')).toContain('left');
+
+  const bubble = tooltip.querySelector('.metric-tooltip');
+  const rect = bubble.getBoundingClientRect();
+  expect(rect.left).toBeGreaterThanOrEqual(0);
+  expect(rect.right).toBeLessThanOrEqual(innerWidth);
+  expect(bubble.scrollWidth).toBeLessThanOrEqual(bubble.clientWidth);
+  const range = document.createRange();
+  range.selectNodeContents(bubble.querySelector('.axis-label'));
+  expect(range.getClientRects().length).toBeGreaterThan(1);
+});
+
+test('clicking a flow chart draws no focus ring around the plot', async () => {
+  await mount(`<aesir-chart type="flow" label="Tickets" style="width: 400px" data='${JSON.stringify(tickets)}' series='${ticketSeries}'></aesir-chart>`);
+  const root = document.querySelector('aesir-chart').shadowRoot;
+  await expect.poll(() => root.querySelectorAll('.flow-node').length).toBe(3);
+  const hit = root.querySelector('.flow-hit');
+  const node = root.querySelector('.flow-node').getBoundingClientRect();
+  const area = hit.getBoundingClientRect();
+
+  await page.elementLocator(hit).click({ position: { x: node.x - area.x + node.width / 2, y: node.y - area.y + node.height / 2 } });
+  expect(hit.matches(':focus')).toBe(true);
+  expect(getComputedStyle(hit).outlineStyle).toBe('none');
+});
+
 test('time-zone shows axis and tooltip times in that zone', async () => {
   // 12:00 UTC is 21:00 in Tokyo, which has no daylight saving time
   const start = Date.UTC(2026, 0, 1, 12, 0);
