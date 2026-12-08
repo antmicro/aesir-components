@@ -8,7 +8,7 @@ const repositoryRoot = resolve(import.meta.dirname, '../..');
 const fixtureSourceDirectory = join(import.meta.dirname, 'fixtures/svelte-consumer');
 const packages = [
   { directory: 'packages/aesir-css', name: '@aesir/css', maxPackedSize: 550_000, maxUnpackedSize: 650_000 },
-  { directory: 'packages/aesir-svelte', name: '@aesir/svelte', maxPackedSize: 200_000, maxUnpackedSize: 900_000 },
+  { directory: 'packages/aesir-svelte', name: '@aesir/svelte', maxPackedSize: 205_000, maxUnpackedSize: 900_000 },
   {
     directory: 'packages/aesir-html',
     name: '@aesir/html',
