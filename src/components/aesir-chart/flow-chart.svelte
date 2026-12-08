@@ -3,6 +3,9 @@
 
   export type FlowEntity = { id: unknown; name: string; samples: (ChartSample | undefined)[]; keys: (string | undefined)[] };
   export type FlowData = { periods: string[]; entities: FlowEntity[]; columns: number[][]; totals: ChartSample[]; metrics: (ChartSeries & { color: string })[] };
+
+  // SVG text is not measured before layout, so label widths are estimated from their length.
+  export const textWidth = (text: string) => text.length * 6.5;
 </script>
 
 <script lang="ts">
@@ -22,7 +25,7 @@
 
   const gradientId = $props.id();
   const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
-  const traceByKey = $derived(new Map(traces.map((trace) => [trace.key, trace])));
+  const traceByKey = $derived(new Map(traces.map((trace, index) => [trace.key, { ...trace, index }])));
   const flowNode = 14;
   const flowGap = 6;
   const flowPanel = 64;
@@ -53,8 +56,8 @@
     return { step, unit, baseline, top, panel: top - 24, y, blocks, scales, x: (column: number) => column * step };
   }
   type FlowLayout = ReturnType<typeof flowLayout>;
-  // Room for the longest category label at the right edge, estimated from its length since SVG text is not measured before layout.
-  const flowLabelWidth = $derived(12 + 6.5 * Math.max(0, ...traces.map(({ label }) => label.length)));
+  // Room for the longest category label at the right edge.
+  const flowLabelWidth = $derived(12 + Math.max(0, ...traces.map(({ label }) => textWidth(label))));
   // End labels at their last-period blocks, pushed apart where small neighbouring blocks would make them overlap.
   function endLabels(layout: FlowLayout) {
     let floor = -Infinity;
@@ -200,16 +203,14 @@
               <path
                 class={['flow-thread', key === next && 'kept']}
                 d={thread(layout.x(column) + flowNode, center, layout.x(column + 1), target)}
-                stroke={key === next
-                  ? traceByKey.get(key)?.color
-                  : 'url(#' + gradientId + '-flow-' + traces.findIndex((trace) => trace.key === key) + '-' + traces.findIndex((trace) => trace.key === next) + ')'}
+                stroke={key === next ? traceByKey.get(key)?.color : 'url(#' + gradientId + '-flow-' + traceByKey.get(key)?.index + '-' + traceByKey.get(next)?.index + ')'}
               />
             {/if}
             {#if key !== undefined && column > 0 && entity.keys[column - 1] === undefined}
               <path
                 class="flow-thread"
                 d={thread(layout.x(column) - layout.step / 2, layout.top, layout.x(column), center)}
-                stroke={'url(#' + gradientId + '-flow-in-' + traces.findIndex((trace) => trace.key === key) + ')'}
+                stroke={'url(#' + gradientId + '-flow-in-' + traceByKey.get(key)?.index + ')'}
               />
             {/if}
           {/each}

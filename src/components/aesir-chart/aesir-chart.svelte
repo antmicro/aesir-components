@@ -32,7 +32,7 @@
   import { ArcChart, AreaChart, Axis, Bar, BarChart, Chart, ChartClipPath, Labels, Layer, LineChart, PieChart, Points, RectClipPath, ScatterChart, Tooltip } from 'layerchart/svg';
   import { autoScale } from 'layerchart';
   import { AesirSkeleton } from '../aesir-skeleton/index.js';
-  import FlowChart, { type FlowData, type FlowEntity } from './flow-chart.svelte';
+  import FlowChart, { textWidth, type FlowData, type FlowEntity } from './flow-chart.svelte';
   import type { ChartAccessor, ChartAnnotation, ChartProps, ChartSample } from './types.js';
 
   let {
@@ -164,6 +164,7 @@
   };
   const horizontal = $derived(kind === 'bar' && orientation === 'horizontal');
   const radiusField = $derived(kind === 'scatter' && word(radiusKey) ? radiusKey : undefined);
+  const samples = $derived(Array.isArray(data) ? data : []);
   const declared = $derived.by(() => {
     const seen: Record<string, true | undefined> = Object.create(null);
     return (Array.isArray(series) ? series : []).filter((item) => {
@@ -178,7 +179,7 @@
     if (grouped) {
       // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Scratch collection inside a derived computation.
       const found = new Set<string>();
-      for (const sample of Array.isArray(data) ? data : []) {
+      for (const sample of samples) {
         const group = sample && typeof sample === 'object' ? groupOf(sample) : undefined;
         if (group !== undefined) found.add(group);
       }
@@ -192,10 +193,10 @@
   });
   // Wide-format data: each series reads its own field of every sample.
   const wide = $derived(!grouped && seriesKind && kind !== 'scatter' && declared.length > 0);
-  const traceByKey = $derived(new Map(traces.map((trace) => [trace.key, trace])));
+  const traceByKey = $derived(new Map(traces.map((trace, index) => [trace.key, { ...trace, index }])));
   const pair = (value: unknown, valid: (low: number, high: number) => boolean, fallback: [number, number]): [number, number] =>
     Array.isArray(value) && value.length === 2 && value.every(finite) && valid(value[0], value[1]) ? [value[0], value[1]] : fallback;
-  const angles = $derived(pair(arcRange, (start, end) => start !== end && Math.abs(end - start) <= 360, [0, 360]));
+  const angles = $derived(pair(arcRange, (startAngle, endAngle) => startAngle !== endAngle && Math.abs(endAngle - startAngle) <= 360, [0, 360]));
   const radii = $derived(pair(radiusRange, (low, high) => low >= 0 && high > low, [3, 14]));
 
   const points = $derived.by(() => {
@@ -204,7 +205,7 @@
     // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Scratch collection inside a derived computation.
     const merged = new Map<string | number, Point>();
     let axis: string | undefined;
-    for (const sample of Array.isArray(data) ? data : []) {
+    for (const sample of samples) {
       if (!sample || typeof sample !== 'object') continue;
       const x = xOf(sample);
       if (x === undefined || (axis ??= xKindOf(x)) !== xKindOf(x)) continue;
@@ -279,7 +280,7 @@
     const byId = new Map<unknown, Omit<FlowEntity, 'name'>>();
     const rows: ChartSample[] = [];
     if (kind !== 'flow') return { periods, entities: [], columns: [], totals: rows, metrics: [] };
-    for (const sample of Array.isArray(data) ? data : []) {
+    for (const sample of samples) {
       const period = sample && typeof sample === 'object' ? xOf(sample) : undefined;
       if (typeof period !== 'string') continue;
       const column = periods.includes(period) ? periods.indexOf(period) : periods.push(period) - 1;
@@ -295,7 +296,7 @@
     const heading = accessorOr(tooltipLabel);
     const entities = [...byId.values()].map((entity) => ({ ...entity, name: entity.samples.map((sample) => sample && read(sample, heading)).find(word) ?? String(entity.id) }));
     const totals = periods.map((_, column) => rows[column] ?? {});
-    const order = (key: string | undefined) => traces.findIndex((trace) => trace.key === key);
+    const order = (key: string | undefined) => traceByKey.get(key as string)?.index ?? -1;
     const columns: number[][] = [];
     // Entities stack by category, then keep their place from the previous period so threads cross as little as possible; arrivals go first.
     for (let column = 0; column < periods.length; column++) {
@@ -422,7 +423,7 @@
   function select(point: Point | undefined) {
     if (point && finite(point.value) && onselect) onselect({ x: point.x, samples: point.samples });
   }
-  const selectable = $derived(onselect ? { onclick: (_: MouseEvent, { data }: { data: Point }) => select(data) } : true);
+  const selectable = $derived(onselect ? { onclick: (_: MouseEvent, { data: point }: { data: Point }) => select(point) } : true);
   const names = $derived(
     traces.map(({ key, label, color }) => ({
       key,
@@ -473,31 +474,30 @@
       : []
   );
   // Converts an annotation position to pixels on one scale, clamped to its domain. Undefined means it is out of view.
-  function span(scale: Scale, value: unknown, full: [number, number], valueAxis: boolean): [number, number] | undefined {
+  function span(axis: Scale, value: unknown, full: [number, number], onValueAxis: boolean): [number, number] | undefined {
     if (value === undefined) return full;
     const ends = (Array.isArray(value) ? value : [value, value]) as unknown[];
-    if (scale.bandwidth) {
-      const width = scale.bandwidth();
-      const starts = ends.map((end) => (scale.domain().includes(String(end)) ? scale(String(end)) : undefined));
+    if (axis.bandwidth) {
+      const width = axis.bandwidth();
+      const starts = ends.map((edge) => (axis.domain().includes(String(edge)) ? axis(String(edge)) : undefined));
       if (!starts.every(finite)) return undefined;
       const [low, high] = [Math.min(...starts), Math.max(...starts)];
       return Array.isArray(value) ? [low, high + width] : [low + width / 2, low + width / 2];
     }
-    const read = (end: unknown) => (valueAxis ? +(end as number) / divisor : end instanceof Date ? +end : xKind === 'time' && word(end) ? Date.parse(end) : +(end as number));
-    const domain = scale.domain().map(Number);
+    const toNumber = (edge: unknown) => (onValueAxis ? +(edge as number) / divisor : edge instanceof Date ? +edge : xKind === 'time' && word(edge) ? Date.parse(edge) : +(edge as number));
+    const domain = axis.domain().map(Number);
     const [min, max] = [Math.min(...domain), Math.max(...domain)];
-    const [low, high] = [Math.min(...ends.map(read)), Math.max(...ends.map(read))];
+    const [low, high] = [Math.min(...ends.map(toNumber)), Math.max(...ends.map(toNumber))];
     if (!finite(low) || !finite(high) || high < min || low > max) return undefined;
-    const toPixel = (end: number) => scale(xKind === 'time' && !valueAxis ? new Date(end) : end);
+    const toPixel = (edge: number) => axis(xKind === 'time' && !onValueAxis ? new Date(edge) : edge);
     const pixels = [toPixel(Math.max(low, min)), toPixel(Math.min(high, max))];
     return [Math.min(...pixels), Math.max(...pixels)];
   }
   function placeMarks(context: { xScale: Scale; yScale: Scale; width: number; height: number }): Mark[] {
-    const valueScale = horizontal ? context.xScale : context.yScale;
-    const categoryScale = horizontal ? context.yScale : context.xScale;
+    const [valueAxisScale, categoryAxisScale] = horizontal ? [context.xScale, context.yScale] : [context.yScale, context.xScale];
     return marks.flatMap(({ at, ...mark }) => {
-      const value = span(valueScale, at.y, horizontal ? [0, context.width] : [0, context.height], true);
-      const category = span(categoryScale, at.x, horizontal ? [0, context.height] : [0, context.width], false);
+      const value = span(valueAxisScale, at.y, horizontal ? [0, context.width] : [0, context.height], true);
+      const category = span(categoryAxisScale, at.x, horizontal ? [0, context.height] : [0, context.width], false);
       if (!value || !category) return [];
       return [{ ...mark, x: horizontal ? value : category, y: horizontal ? category : value }];
     });
@@ -508,13 +508,13 @@
     return placed.flatMap(({ key, label, color, band, x, y }) => {
       // A sparkline has no room for labels, which stay in its accessible name.
       if (!label || compact) return [];
-      const start = x[0] === x[1] || (band && (x[0] > 0 || x[1] < context.width));
-      const position = { x: start ? x[0] + 4 : x[1] - 4, y: band || x[0] === x[1] ? y[0] + 12 : y[0] - 4 };
-      const width = label.length * 6.5;
-      const box = { left: start ? position.x : position.x - width, right: start ? position.x + width : position.x, top: position.y - 10, bottom: position.y + 3 };
+      const atStart = x[0] === x[1] || (band && (x[0] > 0 || x[1] < context.width));
+      const origin = { x: atStart ? x[0] + 4 : x[1] - 4, y: band || x[0] === x[1] ? y[0] + 12 : y[0] - 4 };
+      const width = textWidth(label);
+      const box = { left: atStart ? origin.x : origin.x - width, right: atStart ? origin.x + width : origin.x, top: origin.y - 10, bottom: origin.y + 3 };
       if (kept.some((other) => box.left < other.right + 4 && box.right > other.left - 4 && box.top < other.bottom && box.bottom > other.top)) return [];
       kept.push(box);
-      return [{ key, label, color, ...position, anchor: start ? 'start' : 'end' }];
+      return [{ key, label, color, ...origin, anchor: atStart ? 'start' : 'end' }];
     });
   }
   const markedLabels = $derived(marks.flatMap(({ label }) => (label ? [label] : [])));
@@ -573,13 +573,13 @@
   const skeletonBars = [55, 80, 40, 95, 65, 75, 50];
 
   function windowTicks(width: number) {
-    const span = end - start;
-    const step = span > 86_400_000 ? 86_400_000 : 60_000;
-    const interval = Math.max(1, Math.ceil(span / step / Math.max(1, width / 40))) * step;
+    const duration = end - start;
+    const step = duration > 86_400_000 ? 86_400_000 : 60_000;
+    const interval = Math.max(1, Math.ceil(duration / step / Math.max(1, width / 40))) * step;
     // Keep the cadence fixed as the window moves, so existing tick labels keep their positions in time.
     const dates: Date[] = [];
     const firstTick = Math.ceil(start / interval) * interval;
-    for (let tick = firstTick; tick <= end; tick += interval) dates.push(new Date(tick));
+    for (let time = firstTick; time <= end; time += interval) dates.push(new Date(time));
     if (!dates.length) dates.push(new Date(start));
     return dailyLabels ? distinctDays(dates) : dates;
   }
@@ -657,20 +657,20 @@
     <text class="annotation annotation-label" x={text.x} y={text.y} text-anchor={text.anchor} fill={text.color}>{text.label}</text>
   {/each}
   {#if secondary.length}
-    {@const scale = (autoScale(secondaryDomain) as SecondaryScale).domain(secondaryDomain).range([context.height, 0]).nice()}
+    {@const secondaryScale = (autoScale(secondaryDomain) as SecondaryScale).domain(secondaryDomain).range([context.height, 0]).nice()}
     {@const center = (point: Point) => context.xScale(point.x) + (context.xScale.bandwidth?.() ?? 0) / 2}
-    <Axis placement="right" {scale} {...valueAxis} format={formatTick} />
+    <Axis placement="right" scale={secondaryScale} {...valueAxis} format={formatTick} />
     {#each secondary as trace (trace.key)}
       {@const defined = points.filter((point) => finite(trace.value(point)))}
       <path
         class="secondary"
         d={line<Point>()
           .x(center)
-          .y((point) => scale(trace.value(point)!))(defined)}
+          .y((point) => secondaryScale(trace.value(point)!))(defined)}
         stroke={trace.color}
       />
       {#each defined as point (point.key)}
-        <circle cx={center(point)} cy={scale(trace.value(point)!)} r="3" fill={trace.color} />
+        <circle cx={center(point)} cy={secondaryScale(trace.value(point)!)} r="3" fill={trace.color} />
       {/each}
     {/each}
   {/if}
@@ -872,7 +872,7 @@
         {:else if kind === 'scatter'}
           <ScatterChart
             {...axes}
-            data={scatterSeries.flatMap(({ data }) => data)}
+            data={scatterSeries.flatMap((trace) => trace.data)}
             y={(point: Point) => point.value / divisor}
             series={scatterSeries}
             xPadding={radiusField ? [radii[1], radii[1]] : [8, 8]}
