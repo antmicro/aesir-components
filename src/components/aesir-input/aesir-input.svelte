@@ -210,7 +210,7 @@
       color: var(--ds-foreground-red);
       font-size: var(--ds-font-size-xxs);
       font-weight: var(--ds-font-weight-medium);
-      letter-spacing: 0.04em;
+      letter-spacing: var(--ds-font-letter-spacing-wider);
       line-height: var(--ds-font-line-height-xs);
       text-transform: uppercase;
       transition:

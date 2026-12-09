@@ -82,7 +82,7 @@
       color: var(--ds-foreground-muted);
       font-size: var(--ds-font-size-xxs);
       font-weight: var(--ds-font-weight-medium);
-      letter-spacing: 0.04em;
+      letter-spacing: var(--ds-font-letter-spacing-wider);
       text-transform: uppercase;
     }
     .aesir-field__control {
