@@ -70,6 +70,35 @@ await paletteTokens('Light', 'light').buildAllPlatforms();
 await paletteTokens('Dark', 'dark').buildAllPlatforms();
 await semanticColorTokens.buildAllPlatforms();
 
+// Penpot text styles cannot reference tokens and its letter spacing has no em
+// unit, so each scale step becomes a composite with letter spacing in pixels.
+const globalUrl = new URL('./dist/AESIR/global.json', import.meta.url);
+const global = JSON.parse(await readFile(globalUrl, 'utf8'));
+const { font } = JSON.parse(await readFile(tokenSource('shared/foundations.json'), 'utf8'));
+const tracking = Number.parseFloat(font['letter-spacing'].normal.$value);
+const composite = (family, size, weight, lineHeight) => ({
+  $type: 'typography',
+  $value: {
+    fontFamily: global['font-family'][family].$value,
+    fontSize: size.$value,
+    fontWeight: weight.$value,
+    letterSpacing: family === 'sans' ? `${Number((Number.parseFloat(size.$value) * tracking).toFixed(4))}px` : '0',
+    lineHeight
+  }
+});
+for (const family of ['sans', 'mono']) {
+  global.typography[family] = {};
+  for (const [sizeKey, size] of Object.entries(global['font-size'])) {
+    const name = sizeKey.split('-').pop();
+    const steps = (global.typography[family][sizeKey] = {});
+    for (const [weightKey, weight] of Object.entries(global['font-weight'])) {
+      steps[weightKey] = composite(family, size, weight, font['line-height'][name].$value);
+      if (family === 'sans' && ['xxs', 'xs', 'sm', 'base'].includes(name) && weight.$value <= 500) steps[`${weightKey}-compact`] = composite(family, size, weight, '1');
+    }
+  }
+}
+await writeFile(globalUrl, `${JSON.stringify(global, null, 2)}\n`);
+
 const presets = JSON.parse(await readFile(tokenSource('themes/presets.json'), 'utf8'));
 const semanticOutput = JSON.parse(await readFile(new URL('./dist/AESIR/semantic.json', import.meta.url), 'utf8'));
 for (const mode of ['light', 'dark']) {

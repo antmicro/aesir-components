@@ -140,6 +140,7 @@
       "wider": { "$value": "0.04em", "$type": "letterSpacing" }
     },
     "line-height": {
+      "xxs": { "$value": "16px", "$type": "lineHeight" },
       "xs": { "$value": "16px", "$type": "lineHeight" },
       "sm": { "$value": "20px", "$type": "lineHeight" },
       "base": { "$value": "24px", "$type": "lineHeight" },

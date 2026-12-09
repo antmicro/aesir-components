@@ -108,3 +108,19 @@ test('emits a complete token set for every accent theme', async () => {
     assert.equal(output.color['accent-foreground'].$value, '{theme-accent-foreground}');
   }
 });
+
+test('emits a typography token for every Sans and Mono scale step', async () => {
+  const { typography, 'font-size': sizes, 'font-weight': weights } = await readOutput('AESIR/global.json');
+  for (const family of ['sans', 'mono']) {
+    assert.deepEqual(Object.keys(typography[family]), Object.keys(sizes), family);
+    for (const [size, steps] of Object.entries(typography[family])) {
+      for (const weight of Object.keys(weights)) {
+        const { $value } = steps[weight];
+        assert.equal($value.fontSize, sizes[size].$value);
+        assert.equal($value.letterSpacing, family === 'sans' ? `${Number((Number.parseFloat($value.fontSize) * -0.01).toFixed(4))}px` : '0');
+      }
+    }
+  }
+  assert.equal(typography.sans['0014px-sm']['0500-medium-compact'].$value.lineHeight, '1');
+  assert.equal(typography.mono['0014px-sm']['0500-medium-compact'], undefined);
+});

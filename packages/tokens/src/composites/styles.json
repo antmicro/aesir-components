@@ -101,7 +101,7 @@
         "fontSize": "{font.size.xxs}",
         "fontWeight": "{font.weight.medium}",
         "letterSpacing": "{font.letter-spacing.wider}",
-        "lineHeight": "{font.line-height.xs}",
+        "lineHeight": "{font.line-height.xxs}",
         "textCase": "uppercase"
       }
     },
