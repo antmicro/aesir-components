@@ -1406,3 +1406,29 @@ export const componentApiByRoute = {
     )
   ]
 };
+
+const componentApiSources = {
+  'aesir-accordion/aesir-accordion.svelte': ['/docs/components/accordion/', 'AesirAccordion'],
+  'aesir-badge/aesir-badge.svelte': ['/docs/components/badge/', 'Badge Props'],
+  'aesir-button/aesir-button.svelte': ['/docs/button/'],
+  'aesir-chart/aesir-chart.svelte': ['/docs/charts/'],
+  'aesir-context-menu/aesir-context-menu.svelte': ['/docs/components/context-menu/', 'AesirContextMenu'],
+  'aesir-context-menu/context-menu-content.svelte': ['/docs/components/context-menu/', 'ContextMenuContent'],
+  'aesir-context-menu/context-menu-item.svelte': ['/docs/components/context-menu/', 'ContextMenuItem'],
+  'aesir-context-menu/context-menu-trigger.svelte': ['/docs/components/context-menu/', 'ContextMenuTrigger'],
+  'aesir-icon/aesir-icon.svelte': ['/docs/icons/', 'AesirIcon'],
+  'aesir-icon-swap/aesir-icon-swap.svelte': ['/docs/icons/', 'AesirIconSwap'],
+  'aesir-pill/aesir-pill.svelte': ['/docs/components/badge/', 'Pill Props'],
+  'aesir-segmented-field/aesir-segmented-field.svelte': ['/docs/components/segmented-fields/', 'AesirSegmentedField'],
+  'aesir-segmented-field/aesir-segmented-range-field.svelte': ['/docs/components/segmented-fields/', 'AesirDateRangeField / AesirTimeRangeField'],
+  'aesir-toast/aesir-toaster.svelte': ['/docs/components/toast/', 'Toaster Props'],
+  'aesir-toggle-group/aesir-toggle-group.svelte': ['/docs/components/toggle-group/', 'AesirToggleGroup'],
+  'aesir-toggle-group/aesir-toggle-group-item.svelte': ['/docs/components/toggle-group/', 'AesirToggleGroupItem']
+};
+
+export const componentApiSource = (file) => {
+  if (componentApiSources[file]) return componentApiSources[file];
+  const slug = file.match(/^aesir-([\w-]+)\/aesir-\1\.svelte$/)?.[1];
+  const route = `/docs/components/${slug}/`;
+  return slug && componentApiByRoute[route] ? [route] : undefined;
+};

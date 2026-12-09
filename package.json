@@ -41,6 +41,7 @@
     "sync": "npm run sync --workspace @aesir/docs",
     "test": "node --test tools/distribution/*.test.mjs tools/docs/*.test.mjs && npm test --workspace @aesir/svelte && npm test --workspace @aesir/html && npm test --workspace @aesir/docs && npm test --workspace @aesir/penpot && npm test --workspace @aesir/figma && npm test --workspace @aesir/flutter",
     "lint": "prettier --check . && eslint .",
+    "manifest": "node tools/docs/component-manifest.mjs",
     "format": "prettier --write ."
   },
   "devDependencies": {
