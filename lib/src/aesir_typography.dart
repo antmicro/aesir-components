@@ -79,6 +79,14 @@ abstract final class AesirTypography {
     letterSpacing: 0,
     height: 1.4286,
   );
+  static const TextStyle label = TextStyle(
+    fontFamily: 'Inter',
+    fontFamilyFallback: ['Inter Fallback', 'Aptos', 'Segoe UI', 'SF Pro Text', 'Helvetica Neue', 'Noto Sans'],
+    fontSize: 10.8,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0.432,
+    height: 1.4815,
+  );
   static const TextStyle quote = TextStyle(
     fontFamily: 'Inter',
     fontFamilyFallback: ['Inter Fallback', 'Aptos', 'Segoe UI', 'SF Pro Text', 'Helvetica Neue', 'Noto Sans'],
