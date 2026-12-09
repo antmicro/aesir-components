@@ -75,25 +75,29 @@ await semanticColorTokens.buildAllPlatforms();
 const globalUrl = new URL('./dist/AESIR/global.json', import.meta.url);
 const global = JSON.parse(await readFile(globalUrl, 'utf8'));
 const { font } = JSON.parse(await readFile(tokenSource('shared/foundations.json'), 'utf8'));
-const tracking = Number.parseFloat(font['letter-spacing'].normal.$value);
-const composite = (family, size, weight, lineHeight) => ({
+const pixels = (size, spacing) => `${Number((Number.parseFloat(size.$value) * Number.parseFloat(font['letter-spacing'][spacing].$value)).toFixed(4))}px`;
+const composite = (family, size, weight, lineHeight, overrides) => ({
   $type: 'typography',
   $value: {
     fontFamily: global['font-family'][family].$value,
     fontSize: size.$value,
     fontWeight: weight.$value,
-    letterSpacing: family === 'sans' ? `${Number((Number.parseFloat(size.$value) * tracking).toFixed(4))}px` : '0',
-    lineHeight
+    letterSpacing: family === 'sans' ? pixels(size, 'normal') : '0',
+    lineHeight,
+    ...overrides
   }
 });
 for (const family of ['sans', 'mono']) {
   global.typography[family] = {};
   for (const [sizeKey, size] of Object.entries(global['font-size'])) {
     const name = sizeKey.split('-').pop();
+    const lineHeight = font['line-height'][name].$value;
     const steps = (global.typography[family][sizeKey] = {});
     for (const [weightKey, weight] of Object.entries(global['font-weight'])) {
-      steps[weightKey] = composite(family, size, weight, font['line-height'][name].$value);
+      steps[weightKey] = composite(family, size, weight, lineHeight);
       if (family === 'sans' && ['xxs', 'xs', 'sm', 'base'].includes(name) && weight.$value <= 500) steps[`${weightKey}-compact`] = composite(family, size, weight, '1');
+      if (family === 'sans' && ['xxs', 'xs'].includes(name) && weight.$value <= 600)
+        steps[`${weightKey}-uppercase`] = composite(family, size, weight, lineHeight, { letterSpacing: pixels(size, 'wider'), textCase: 'uppercase' });
     }
   }
 }

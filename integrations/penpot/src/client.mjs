@@ -13,7 +13,15 @@ const toTransitStringMap = (value) => {
   return transit.map(Object.entries(value).flatMap(([key, child]) => [key, toTransitStringMap(child)]));
 };
 
-export const encodeUpdateBody = ({ fileId, file, sessionId, tokensLib }) =>
+const typographyChange = ({ type, typography }) =>
+  transit.map([
+    keyword('type'),
+    keyword(type),
+    keyword('typography'),
+    transit.map(Object.entries(typography).flatMap(([key, value]) => [keyword(key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)), key === 'id' ? transit.uuid(value) : value]))
+  ]);
+
+export const encodeUpdateBody = ({ fileId, file, sessionId, tokensLib, typographyChanges = [] }) =>
   transitWriter.write(
     transit.map([
       keyword('id'),
@@ -25,7 +33,7 @@ export const encodeUpdateBody = ({ fileId, file, sessionId, tokensLib }) =>
       keyword('session-id'),
       sessionId,
       keyword('changes'),
-      [transit.map([keyword('type'), keyword('set-tokens-lib'), keyword('tokens-lib'), toTransitStringMap(tokensLib)])]
+      [transit.map([keyword('type'), keyword('set-tokens-lib'), keyword('tokens-lib'), toTransitStringMap(tokensLib)]), ...typographyChanges.map(typographyChange)]
     ])
   );
 
@@ -75,7 +83,7 @@ export class PenpotClient {
     return this.request('GET', 'get-file', { query: { id: this.fileId } });
   }
 
-  updateTokens(file, tokensLib) {
+  update(file, tokensLib, typographyChanges) {
     return this.request('POST', 'update-file', {
       query: { id: this.fileId },
       contentType: 'application/transit+json',
@@ -83,7 +91,8 @@ export class PenpotClient {
         fileId: this.fileId,
         file,
         sessionId: crypto.randomUUID(),
-        tokensLib
+        tokensLib,
+        typographyChanges
       })
     });
   }
