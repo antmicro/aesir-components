@@ -93,7 +93,7 @@
     color: var(--ds-foreground-muted);
     font-size: var(--ds-font-size-xxs);
     font-style: normal;
-    letter-spacing: 0.04em;
+    letter-spacing: var(--ds-font-letter-spacing-wider);
     text-transform: uppercase;
   }
   p {

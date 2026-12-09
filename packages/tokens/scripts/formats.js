@@ -143,7 +143,7 @@ const normalizePenpotTypography = (value) => {
   if (!fontSizeMatch || !letterSpacingMatch) return value;
   const fontSizePx = Number(fontSizeMatch[1]) * (fontSizeMatch[2].toLowerCase() === 'rem' ? 16 : 1);
   const letterSpacingPx = fontSizePx * Number(letterSpacingMatch[1]);
-  return { ...value, letterSpacing: `${Number(letterSpacingPx.toFixed(4))}px` };
+  return { ...value, fontSize: `${Number(fontSizePx.toFixed(4))}px`, letterSpacing: `${Number(letterSpacingPx.toFixed(4))}px` };
 };
 
 const normalizePenpotLetterSpacing = (value) => {

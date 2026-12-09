@@ -1,7 +1,7 @@
 const SPACING_ORDER = ['0', 'px', '0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4', '5', '6', '7', '8', '9', '10', '12', '14', '16', '20', '24', '32', '40', '48', '56', '64', '72', '80', '96'];
 const FONT_SIZE_ORDER = ['xxs', 'xs', 'sm', 'base', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl'];
 const FONT_WEIGHT_ORDER = ['normal', 'medium', 'semibold', 'bold'];
-const LETTER_SPACING_ORDER = ['tight', 'normal', 'wide'];
+const LETTER_SPACING_ORDER = ['tight', 'normal', 'wide', 'wider'];
 const SHADOW_ORDER = ['none', 'sm', 'md', 'lg', 'xl'];
 
 const TOP_LEVEL_ORDER = {

@@ -723,7 +723,7 @@
       font-size: var(--ds-font-size-xs);
       color: var(--ds-foreground-muted);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: var(--ds-font-letter-spacing-wider);
     }
     .navbar__mobile-link:disabled {
       opacity: 0.45;

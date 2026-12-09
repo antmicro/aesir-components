@@ -136,7 +136,8 @@
     "letter-spacing": {
       "tight": { "$value": "-0.02em", "$type": "letterSpacing" },
       "normal": { "$value": "-0.01em", "$type": "letterSpacing" },
-      "wide": { "$value": "0.02em", "$type": "letterSpacing" }
+      "wide": { "$value": "0.02em", "$type": "letterSpacing" },
+      "wider": { "$value": "0.04em", "$type": "letterSpacing" }
     },
     "line-height": {
       "xs": { "$value": "16px", "$type": "lineHeight" },

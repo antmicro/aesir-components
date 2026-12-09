@@ -45,10 +45,11 @@ const typographyVariables = [
   }),
   [null, null],
   ['strong-font-weight', '{font.weight.semibold}'],
-  ...['supporting', 'code', 'quote'].flatMap((name, index, names) => {
+  ...['supporting', 'label', 'code', 'quote'].flatMap((name, index, names) => {
     const value = typographyValue(name);
     const properties = name === 'code' ? ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing'] : ['fontSize', 'fontWeight', 'lineHeight', 'letterSpacing'];
-    const entries = properties.map((property) => [`${name}-${property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`, value[property]]);
+    if (value.textCase) properties.push('textCase');
+    const entries = properties.map((property) => [`${name}-${property === 'textCase' ? 'text-transform' : property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`, value[property]]);
     return index < names.length - 1 ? [...entries, [null, null]] : entries;
   })
 ];

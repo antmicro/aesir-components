@@ -93,6 +93,18 @@
         "lineHeight": "{font.line-height.sm}"
       }
     },
+    "label": {
+      "$type": "typography",
+      "$description": "Uppercase field and step labels",
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{font.size.xxs}",
+        "fontWeight": "{font.weight.medium}",
+        "letterSpacing": "{font.letter-spacing.wider}",
+        "lineHeight": "{font.line-height.xs}",
+        "textCase": "uppercase"
+      }
+    },
     "quote": {
       "$type": "typography",
       "$value": {

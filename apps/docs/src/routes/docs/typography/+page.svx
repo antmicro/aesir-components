@@ -165,7 +165,8 @@ groupOrder: 2
 	const trackingRows = [
 		{ token: '--ds-font-letter-spacing-tight', value: getTokenValue(letterSpacing.tight), sample: 'Tighter display heading' },
 		{ token: '--ds-font-letter-spacing-normal', value: getTokenValue(letterSpacing.normal), sample: 'Default body text spacing' },
-		{ token: '--ds-font-letter-spacing-wide', value: getTokenValue(letterSpacing.wide), sample: 'Wider microcopy and labels' }
+		{ token: '--ds-font-letter-spacing-wide', value: getTokenValue(letterSpacing.wide), sample: 'Wider microcopy' },
+		{ token: '--ds-font-letter-spacing-wider', value: getTokenValue(letterSpacing.wider), sample: 'Uppercase labels' }
 	].map((row) => ({
 		...row,
 		id: row.token,
@@ -230,6 +231,8 @@ Headings should still follow a logical order to preserve accessibility.
 Element rules use `:where(...)`, so they carry zero selector specificity. Override the public `--ds-typography-*` variables globally or inside any container, or write ordinary element and class selectors without `!important`.
 
 <DocsTable columns={semanticElementColumns} rows={semanticElementRows} minWidth="var(--ds-sizing-4xl)" />
+
+`--ds-typography-label-*` describes the uppercase label used by fields and steppers. No element uses it by default.
 
 Generic and phrasing elements such as `div`, `span`, `a`, `em`, `cite`, `time`, and `mark` inherit their surrounding typography. Native emphasis, decoration, subscript, and superscript behavior is preserved.
 
