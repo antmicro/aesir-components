@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { HTMLAttributes } from 'svelte/elements';
+  import { AesirButton } from '../aesir-button/index.js';
   import { AesirIcon } from '../aesir-icon/index.js';
   import { portal, showInTopLayer } from '../overlay/overlay.js';
 
@@ -9,13 +10,14 @@
     class: className = '',
     style: rootStyle,
     coloredStates = false,
+    dismissAllThreshold = 10,
     'aria-label': regionLabel = 'Notifications',
     onmouseenter,
     onmouseleave,
     onfocusin,
     onfocusout,
     ...restProps
-  }: Omit<HTMLAttributes<HTMLDivElement>, 'class'> & { class?: string; coloredStates?: boolean } = $props();
+  }: Omit<HTMLAttributes<HTMLDivElement>, 'class'> & { class?: string; coloredStates?: boolean; dismissAllThreshold?: number } = $props();
 
   const paletteByVariant: Partial<Record<ToastVariant, ToastColor>> = {
     info: 'blue',
@@ -39,18 +41,21 @@
   let focusedToastId = $state<number | null>(null);
   let heights = $state<Record<number, number>>({});
   const activeToasts = $derived($toasts.filter((item) => item.state !== 'closing'));
+  const showDismissAll = $derived(dismissAllThreshold > 0 && activeToasts.length >= dismissAllThreshold);
   const expanded = $derived(hovered || activeToasts.some((item) => item.id === focusedToastId));
   const renderedToasts = $derived([...$toasts].reverse());
   const frontHeight = $derived(activeToasts.length ? (heights[activeToasts.at(-1)!.id] ?? toastFallbackHeight) : 0);
   const stackHeight = $derived(activeToasts.reduce((height, item) => height + (heights[item.id] ?? toastFallbackHeight), Math.max(0, activeToasts.length - 1) * toastGap));
 
   const measure = (node: HTMLElement, id: number) => {
+    const card = node.parentElement!;
     const update = () => {
-      const height = node.offsetHeight;
+      // Measure natural content independently of the collapsed card height.
+      const height = node.offsetHeight + (card.offsetHeight - card.clientHeight);
       if (heights[id] !== height) heights = { ...heights, [id]: height };
     };
     const observer = new ResizeObserver(update);
-    observer.observe(node);
+    observer.observe(node, { box: 'border-box' });
     update();
     return {
       destroy() {
@@ -91,7 +96,7 @@
   data-expanded={expanded}
   aria-label={regionLabel}
   role="region"
-  style={`${rootStyle ?? ''}; --aesir-toast-stack-height: ${expanded ? stackHeight : frontHeight}px`}
+  style={`${rootStyle ?? ''}; --aesir-toast-stack-height: ${expanded ? stackHeight : frontHeight}px; --aesir-toast-front-height: ${frontHeight}px`}
   onmouseenter={(event) => {
     hovered = true;
     onmouseenter?.(event);
@@ -125,7 +130,6 @@
     {@const stackIndex = getStackIndex(item)}
     {@const concealed = item.state === 'closing' || (!expanded && stackIndex !== 0)}
     <article
-      use:measure={item.id}
       class="aesir-toast"
       aria-hidden={concealed}
       inert={concealed}
@@ -141,21 +145,29 @@
       data-has-action={item.action?.label ? '' : undefined}
       style={`--aesir-toast-index: ${Math.min(stackIndex, 2)}; --aesir-toast-offset: ${getExpandedOffset(item)}px; --aesir-toast-scale: ${Math.max(0.92, 1 - stackIndex * 0.04)}; --aesir-toast-z: ${100 - stackIndex}`}
     >
-      <span class="aesir-toast__icon" aria-hidden="true">
-        <AesirIcon name={iconByVariant[item.variant] ?? iconByVariant.default} size={20} />
-      </span>
-      <div class="aesir-toast__content">
-        <strong>{item.title}</strong>
-        {#if item.description}<p>{item.description}</p>{/if}
-      </div>
-      {#if item.action?.label}
-        <button type="button" class="aesir-toast__action" onclick={() => runAction(item)}>
-          {item.action.label}
+      <div class="aesir-toast__body" use:measure={item.id}>
+        <span class="aesir-toast__icon" aria-hidden="true">
+          <AesirIcon name={iconByVariant[item.variant] ?? iconByVariant.default} size={20} />
+        </span>
+        <div class="aesir-toast__content">
+          <strong>{item.title}</strong>
+          {#if item.description}<p>{item.description}</p>{/if}
+        </div>
+        {#if item.action?.label}
+          <button type="button" class="aesir-toast__action" onclick={() => runAction(item)}>
+            {item.action.label}
+          </button>
+        {/if}
+        <button type="button" class="aesir-toast__close" aria-label={`Dismiss notification: ${item.title}`} onclick={() => dismissToast(item.id)}>
+          <AesirIcon name="x" size={16} aria-hidden="true" />
         </button>
-      {/if}
-      <button type="button" class="aesir-toast__close" aria-label={`Dismiss notification: ${item.title}`} onclick={() => dismissToast(item.id)}>
-        <AesirIcon name="x" size={16} aria-hidden="true" />
-      </button>
+        {#if showDismissAll && stackIndex === 0 && item.state !== 'closing'}
+          <footer class="aesir-toast__footer">
+            <span>{activeToasts.length} {activeToasts.length === 1 ? 'notification' : 'notifications'}</span>
+            <AesirButton size="sm" variant="ghost" onclick={() => dismissToast()}>Dismiss all</AesirButton>
+          </footer>
+        {/if}
+      </div>
     </article>
   {/each}
 </div>
@@ -246,14 +258,9 @@
       right: 0;
       bottom: 0;
       z-index: var(--aesir-toast-z);
-      display: grid;
-      grid-template-columns: var(--ds-spacing-8) minmax(0, 1fr);
-      align-items: center;
-      gap: var(--ds-spacing-4);
       width: 100%;
       min-width: min(var(--ds-sizing-xs), calc(100vw - var(--ds-spacing-8)));
 
-      padding: var(--ds-spacing-5);
       border: var(--ds-spacing-px) solid var(--aesir-toast-border, var(--_aesir-toast-border, var(--ds-border)));
       border-radius: var(--ds-radius-xl);
       background: var(--aesir-toast-surface, var(--_aesir-toast-surface, var(--ds-background-secondary)));
@@ -261,7 +268,7 @@
       color: var(--aesir-toast-foreground, var(--_aesir-toast-foreground, var(--ds-foreground)));
       opacity: 1;
       pointer-events: auto;
-      transform: translateY(calc(var(--aesir-toast-index) * var(--ds-spacing-2) * -1)) scale(var(--aesir-toast-scale));
+      transform: translateY(calc(var(--aesir-toast-index) * var(--ds-spacing-2) * -1)) scaleX(var(--aesir-toast-scale));
       transform-origin: bottom center;
       transition:
         opacity var(--ds-motion-duration-slow) var(--ds-motion-easing-out),
@@ -289,8 +296,40 @@
       --_aesir-toast-foreground: light-dark(var(--ds-foreground-inverted), var(--ds-foreground));
     }
 
-    .aesir-toast[data-has-action] {
+    .aesir-toast__body {
+      display: grid;
+      grid-template-columns: var(--ds-spacing-8) minmax(0, 1fr);
+      align-items: center;
+      gap: var(--ds-spacing-4);
+      padding: var(--ds-spacing-5);
+    }
+
+    .aesir-toast[data-has-action] > .aesir-toast__body {
       grid-template-columns: var(--ds-spacing-8) minmax(0, 1fr) fit-content(45%);
+    }
+
+    .aesir-toast__body:has(.aesir-toast__footer) {
+      row-gap: var(--ds-spacing-3);
+      padding-bottom: var(--ds-spacing-2);
+    }
+
+    .aesir-toast__footer {
+      display: flex;
+      grid-column: 1 / -1;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--ds-spacing-2);
+      padding-top: var(--ds-spacing-1);
+      border-top: var(--ds-spacing-px) solid color-mix(in oklch, currentColor 14%, transparent);
+      font-size: var(--ds-font-size-xs);
+    }
+
+    .aesir-toast__footer .aesir-button[data-variant='ghost'] {
+      color: inherit;
+    }
+
+    .aesir-toast__footer .aesir-button[data-variant='ghost']:hover {
+      background: color-mix(in oklch, currentColor 10%, transparent);
     }
 
     .aesir-toast[data-state='closing'] {
@@ -312,6 +351,11 @@
 
     .aesir-toaster:not([data-expanded='true']) .aesir-toast:not([data-front='true']) > * {
       opacity: 0;
+    }
+
+    .aesir-toaster:not([data-expanded='true']) .aesir-toast[data-state='open']:not([data-front='true']) {
+      box-sizing: border-box;
+      height: var(--aesir-toast-front-height);
     }
 
     .aesir-toast > * {
@@ -437,7 +481,6 @@
 
     @media (prefers-reduced-motion: reduce) {
       .aesir-toast {
-        transform: none;
         transition: opacity var(--ds-motion-duration-instant) var(--ds-motion-easing-subtle);
 
         @starting-style {
