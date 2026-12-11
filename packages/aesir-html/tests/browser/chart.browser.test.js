@@ -34,20 +34,28 @@ test('a null measurement splits a line while zero remains a plotted value', asyn
   await expect.poll(() => [...root.querySelectorAll('path[d]')].some((path) => /^M[^M]*L[^M]*M[^M]*L[^M]*$/.test(path.getAttribute('d')))).toBe(true);
 });
 
-test('a modular chart shows loading and error states from attributes', async () => {
+test('a modular line chart shows loading, error, and empty states', async () => {
   await mount('<aesir-chart label="CPU" loading></aesir-chart>');
   const chart = document.querySelector('aesir-chart');
   const state = () => chart.shadowRoot.querySelector('[role="img"]');
 
   await expect.poll(() => state()?.getAttribute('aria-label')).toBe('CPU. Loading.');
-  const skeleton = state().querySelector('.aesir-skeleton');
-  expect(skeleton.getBoundingClientRect().height).toBeGreaterThan(50);
-  expect(getComputedStyle(skeleton).backgroundImage).not.toBe('none');
+  expect(state().getAttribute('aria-busy')).toBe('true');
+  const trace = state().querySelector('.placeholder-trace');
+  expect(trace.getBoundingClientRect().height).toBeGreaterThan(50);
+  expect(trace.querySelector('.placeholder-sweep')).toBeTruthy();
 
   chart.removeAttribute('loading');
   chart.setAttribute('error', 'Could not load metrics.');
   await expect.poll(() => state()?.getAttribute('aria-label')).toBe('CPU. Could not load metrics.');
-  expect(state().textContent).toBe('Could not load metrics.');
+  expect(state().querySelector('.plot-message').textContent).toBe('Could not load metrics.');
+  expect(state().querySelector('svg[aria-hidden="true"]')).toBeTruthy();
+  expect(state().querySelector('.placeholder-sweep')).toBeNull();
+
+  chart.removeAttribute('error');
+  await expect.poll(() => state()?.getAttribute('aria-label')).toBe('CPU. No data.');
+  expect(state().querySelector('.plot-message').textContent).toBe('No data');
+  expect(state().querySelector('svg[aria-hidden="true"]')).toBeTruthy();
 });
 
 test('a modular chart draws annotations from a JSON attribute inside the plot', async () => {
@@ -409,7 +417,7 @@ test('a time axis covers both ends of a sparse range and survives empty results'
   };
   await expect.poll(coversRange).toBe(true);
   chart.data = [];
-  await expect.poll(() => chart.shadowRoot.querySelector('.empty-window')?.textContent).toBe('No data');
+  await expect.poll(() => chart.shadowRoot.querySelector('.empty-window .plot-message')?.textContent).toBe('No data');
   await expect.poll(coversRange).toBe(true);
   chart.removeAttribute('animate-window');
   await expect.poll(coversRange).toBe(true);

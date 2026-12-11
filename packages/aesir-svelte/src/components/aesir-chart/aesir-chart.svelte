@@ -480,6 +480,7 @@
   }
   const markedLabels = $derived(marks.flatMap(({ label }) => (label ? [label] : [])));
 
+  const axisPadding = $derived({ top: 8, right: slideWindow ? windowAxisGutter : categoryScale ? 16 : secondary.length ? 38 : 0, bottom: axisBottom, left: unit === '%' ? 45 : 38 });
   const axes = $derived({
     data: points,
     x: 'x',
@@ -487,7 +488,7 @@
     xDomain,
     yDomain: valueDomain,
     ...(valueDomain && { yNice: false }),
-    padding: compact ? 8 : { top: 8, right: slideWindow ? windowAxisGutter : categoryScale ? 16 : secondary.length ? 38 : 0, bottom: axisBottom, left: unit === '%' ? 45 : 38 },
+    padding: compact ? 8 : axisPadding,
     axis: !compact,
     rule: false,
     grid: !compact && { x: false, y: true, stroke: 'var(--ds-border)' },
@@ -529,9 +530,10 @@
     return label + ', ' + kind + ' chart. ' + points.length + ' samples.';
   });
 
-  // Loading placeholders follow the outline of each chart type: bars, a circle, or a plot-sized block.
-  const skeletonShape = $derived(barChart || kind === 'waterfall' ? 'bars' : kind === 'pie' || kind === 'arc' || kind === 'radar' ? 'round' : 'block');
+  const skeletonShape = $derived(timeline ? 'line' : barChart || kind === 'waterfall' ? 'bars' : kind === 'pie' || kind === 'arc' || kind === 'radar' ? 'round' : 'block');
   const skeletonBars = [55, 80, 40, 95, 65, 75, 50];
+  const placeholderLine = 'M0 49 C16 42 23 62 39 61 S57 46 69 51 S86 62 100 48 S119 29 131 42 S149 64 161 55 S178 38 187 42 S194 50 200 47';
+  const failure = $derived(word(error) ? error : undefined);
 
   function windowTicks(width: number) {
     const duration = end - start;
@@ -545,6 +547,42 @@
     return dailyLabels ? distinctDays(dates) : dates;
   }
 </script>
+
+{#snippet placeholderTrace(shimmer = false)}
+  {@const fillId = clipId + '-placeholder'}
+  <svg class="placeholder-trace" aria-hidden="true" viewBox="0 0 200 100" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id={fillId} x2="0" y2="1">
+        <stop offset="0%" stop-color="var(--ds-foreground)" stop-opacity="0.045" />
+        <stop offset="100%" stop-color="var(--ds-foreground)" stop-opacity="0" />
+      </linearGradient>
+      {#if shimmer}
+        <mask id={fillId + '-mask'} style:mask-type="alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="100">
+          <use href={'#' + fillId + '-shape'} />
+        </mask>
+        <linearGradient id={fillId + '-highlight'}>
+          <stop offset="30%" stop-color="currentColor" stop-opacity="0" />
+          <stop offset="50%" stop-color="currentColor" stop-opacity="0.7" />
+          <stop offset="70%" stop-color="currentColor" stop-opacity="0" />
+        </linearGradient>
+      {/if}
+    </defs>
+    <g id={shimmer ? fillId + '-shape' : undefined}>
+      <path d={placeholderLine + ' V100 H0 Z'} fill={'url(#' + fillId + ')'} />
+      <path d={placeholderLine} fill="none" stroke="var(--ds-foreground)" stroke-opacity="0.12" vector-effect="non-scaling-stroke" />
+    </g>
+    {#if shimmer}
+      <g mask={'url(#' + fillId + '-mask)'}>
+        <rect class="placeholder-sweep" width="200" height="100" fill={'url(#' + fillId + '-highlight)'} />
+      </g>
+    {/if}
+  </svg>
+{/snippet}
+
+{#snippet plotMessage(message: string)}
+  {#if timeline}{@render placeholderTrace()}{/if}
+  <span class="plot-message">{message}</span>
+{/snippet}
 
 {#snippet windowAxes({ context }: { context: { width: number; height: number } })}
   <Axis placement="left" {...valueAxis} />
@@ -714,18 +752,20 @@
     {#if !compact && caption}<p class="axis-label" aria-hidden="true">{caption}</p>{/if}
     {#if loading}
       <div class="plot-state" role="img" aria-label={label + '. Loading.'} aria-busy="true" data-shape={skeletonShape} data-orientation={horizontal ? 'horizontal' : undefined}>
-        {#if skeletonShape === 'bars'}
+        {#if skeletonShape === 'line'}
+          {@render placeholderTrace(true)}
+        {:else if skeletonShape === 'bars'}
           {#each skeletonBars as size, index (index)}
-            <AesirSkeleton radius="sm" {...horizontal ? { width: size + '%' } : { height: size + '%' }} />
+            <AesirSkeleton radius="sm" animated={false} style={'--chart-skeleton-offset:' + -index / skeletonBars.length} {...horizontal ? { width: size + '%' } : { height: size + '%' }} />
           {/each}
         {:else}
-          <AesirSkeleton radius={skeletonShape === 'round' ? 'full' : 'lg'} />
+          <AesirSkeleton animated={false} radius={skeletonShape === 'round' ? 'full' : 'lg'} />
         {/if}
       </div>
-    {:else if word(error)}
-      <p class="empty-text" data-state="error" role="img" aria-label={label + '. ' + error}>{error}</p>
-    {:else if kind === 'flow' ? !flow.entities.length : !first && !emptyWindow}
-      <p class="empty-text" role="img" aria-label={label + '. No data.'}>No data</p>
+    {:else if failure || (kind === 'flow' ? !flow.entities.length : !first && !emptyWindow)}
+      <div class="plot-empty" data-state={failure ? 'error' : undefined} role="img" aria-label={label + '. ' + (failure ?? 'No data.')}>
+        {@render plotMessage(failure ?? 'No data')}
+      </div>
     {:else}
       <div class="plot" role={kind === 'flow' ? 'group' : 'img'} aria-label={name}>
         {#if emptyWindow}
@@ -736,7 +776,9 @@
               </Layer>
             {/snippet}
           </Chart>
-          <p class="empty-window">No data</p>
+          <div class="plot-empty empty-window" style:inset={`${axisPadding.top}px ${axisPadding.right}px ${axisPadding.bottom}px ${axisPadding.left}px`}>
+            {@render plotMessage('No data')}
+          </div>
         {:else if kind === 'flow'}
           <FlowChart {flow} {traces} series={declared} {format} bind:selected {onselect} />
         {:else if kind === 'pie'}
@@ -928,31 +970,23 @@
     color: var(--ds-foreground-muted);
     font-size: var(--ds-font-size-xs);
   }
-  .empty-text {
-    display: grid;
+  .plot-state,
+  .plot-empty {
+    position: relative;
     flex: 1;
-    place-items: center;
-    margin: 0;
-    border: 1px dashed var(--ds-border);
-    border-radius: var(--ds-radius-lg);
-    color: var(--ds-foreground-muted);
-    font-size: var(--ds-font-size-sm);
-  }
-  .empty-text[data-state='error'] {
-    padding: var(--ds-spacing-4);
-    color: var(--ds-foreground-red);
-    text-align: center;
+    min-height: 0;
   }
   .plot-state {
     display: flex;
-    flex: 1;
     align-items: flex-end;
     gap: var(--ds-spacing-2);
-    min-height: 0;
+    container-type: inline-size;
   }
   .plot-state :global(.aesir-skeleton) {
+    position: relative;
     flex: 1 1 0;
     height: 100%;
+    background: color-mix(in srgb, var(--ds-foreground) 8%, transparent);
   }
   .plot-state[data-orientation='horizontal'] {
     flex-direction: column;
@@ -970,15 +1004,69 @@
     width: auto;
     aspect-ratio: 1;
   }
-  .empty-window {
+  .placeholder-sweep {
+    display: none;
+    transform-box: fill-box;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .placeholder-sweep,
+    .plot-state :global(.aesir-skeleton)::after {
+      animation: placeholder-sweep 1.8s var(--ds-motion-easing-linear) infinite;
+    }
+    .placeholder-sweep {
+      display: block;
+    }
+    .plot-state :global(.aesir-skeleton)::after {
+      position: absolute;
+      inset-block: 0;
+      left: 0;
+      width: 100cqw;
+      background: linear-gradient(90deg, transparent 30%, color-mix(in srgb, var(--ds-foreground) 7%, transparent) 50%, transparent 70%);
+      content: '';
+    }
+    .plot-state[data-shape='bars']:not([data-orientation='horizontal']) :global(.aesir-skeleton)::after {
+      /* Align the highlight across the gaps between bars. */
+      left: calc(var(--chart-skeleton-offset) * (100cqw + var(--ds-spacing-2)));
+    }
+  }
+  @keyframes placeholder-sweep {
+    from {
+      transform: translateX(-70%);
+    }
+    to {
+      transform: translateX(70%);
+    }
+  }
+  .placeholder-trace {
     position: absolute;
-    inset: 0 0 30px;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .plot-empty {
     display: grid;
     place-items: center;
-    margin: 0;
-    color: var(--ds-foreground-muted);
-    font-size: var(--ds-font-size-sm);
+  }
+  .empty-window {
+    position: absolute;
     pointer-events: none;
+  }
+  .plot-message {
+    position: relative;
+    padding: var(--ds-spacing-0-5) var(--ds-spacing-2);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius-full);
+    background: var(--ds-background);
+    color: var(--ds-foreground-muted);
+    font-size: var(--ds-font-size-xs);
+    line-height: var(--ds-font-line-height-xs);
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  .plot-empty[data-state='error'] .plot-message {
+    border-color: var(--ds-border-red);
+    color: var(--ds-foreground-red);
   }
   .plot {
     position: relative;

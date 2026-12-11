@@ -235,7 +235,7 @@ test('AesirChart matches the loading skeleton to the chart type', () => {
 test('AesirChart shows an error message in place of the plot', () => {
   render(AesirChart, { type: 'line', label: 'CPU', data: [{ timestamp: 1_767_225_600_000, value: 28 }], error: 'Could not load metrics.' });
 
-  expect(screen.getByRole('img', { name: 'CPU. Could not load metrics.' }).textContent).toBe('Could not load metrics.');
+  expect(screen.getByRole('img', { name: 'CPU. Could not load metrics.' }).textContent.trim()).toBe('Could not load metrics.');
   expect(document.querySelector('.plot')).toBeNull();
 });
 
