@@ -1355,7 +1355,7 @@ export const componentApiByRoute = {
         row('toast.loading', 'function', '-', 'Creates a persistent loading toast.'),
         row('toast.promise', 'function', '-', 'Updates one toast across loading, success, and error.'),
         row('toast.update', 'function', '-', 'Updates an existing toast by id.'),
-        row('toast.dismiss', 'function', '-', 'Dismisses a toast by id.')
+        row('toast.dismiss(id?)', 'function', '-', 'Dismisses a toast by id or all current toasts when called without an id.')
       ],
       note: 'Mount one AesirToaster in the root layout.'
     },
@@ -1363,6 +1363,7 @@ export const componentApiByRoute = {
       title: 'Toaster Props',
       rows: [
         row('coloredStates', 'boolean', 'false', 'Uses tinted surfaces for info, success, warning, and error.'),
+        row('dismissAllThreshold', 'number', '10', 'Minimum number of open notifications that shows Dismiss all. Use 0 to hide the action.'),
         row('aria-label', 'string', "'Notifications'", 'Accessible region label.'),
         row('class', 'string', "''", 'Class applied to the portal toaster root.'),
         row('style', 'string', '-', 'Inline style applied to the portal toaster root.')

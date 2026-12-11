@@ -113,3 +113,32 @@ test('a completed promise can reopen a closing toast without the old exit timer 
     vi.useRealTimers();
   }
 });
+
+test('bulk dismissal closes current toasts and keeps settling promises closed', async () => {
+  vi.useFakeTimers();
+  try {
+    const success = Promise.withResolvers();
+    const failure = Promise.withResolvers();
+    const completed = toast.promise(success.promise);
+    const failed = toast.promise(failure.promise);
+    toast.error('Persistent error');
+    toast.info('Timed notification');
+
+    toast.dismiss();
+    toast.dismiss();
+    const next = toast.info('New notification');
+    success.resolve('saved');
+    failure.reject(new Error('failed'));
+    await expect(completed).resolves.toBe('saved');
+    await expect(failed).rejects.toThrow('failed');
+
+    expect(get(toasts).map((item) => item.state)).toEqual(['closing', 'closing', 'closing', 'closing', 'open']);
+    await vi.advanceTimersByTimeAsync(220);
+    expect(get(toasts).map((item) => item.id)).toEqual([next]);
+    expect(vi.getTimerCount()).toBe(1);
+  } finally {
+    toast.dismiss();
+    await vi.runAllTimersAsync();
+    vi.useRealTimers();
+  }
+});

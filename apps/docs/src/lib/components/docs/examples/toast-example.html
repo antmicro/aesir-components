@@ -1,6 +1,10 @@
 <aesir-button id="save-project">Save project</aesir-button>
+<aesir-button id="show-toast-stack" variant="outline">Show 10 toasts</aesir-button>
 <script>
   document.querySelector('#save-project').addEventListener('click', () => {
     Aesir.toast.success('Project saved');
+  });
+  document.querySelector('#show-toast-stack').addEventListener('click', () => {
+    for (let index = 1; index <= 10; index++) Aesir.toast.info(`Notification ${index}`, undefined, { duration: 0 });
   });
 </script>

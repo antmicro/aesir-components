@@ -31,6 +31,10 @@
         onClick: () => toast.info('Event creation undone')
       }
     });
+
+  function showToastStack() {
+    for (let index = 1; index <= 10; index++) toast.info(`Notification ${index}`, undefined, { duration: 0 });
+  }
 </script>
 
 <div class="toast-example">
@@ -40,6 +44,7 @@
   <AesirButton variant="outline" onclick={() => toast.success('Deployment complete', 'Version 2.4.0 is now live.')}>Success toast</AesirButton>
   <AesirButton variant="outline" onclick={() => toast.warning('Elevated latency', 'Requests may respond more slowly.')}>Warning toast</AesirButton>
   <AesirButton variant="outline" onclick={() => toast.error('Deployment failed', 'Review the build logs and try again.')}>Error toast</AesirButton>
+  <AesirButton variant="outline" onclick={showToastStack}>Show 10 toasts</AesirButton>
 </div>
 
 <style>

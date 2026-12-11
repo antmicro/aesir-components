@@ -27,6 +27,7 @@ const exitDuration = 220;
 const exitTimers = new Map<number, ReturnType<typeof setTimeout>>();
 const dismissTimers = new Map<number, ReturnType<typeof setTimeout>>();
 const explicitDurations = new Map<number, number>();
+const bulkDismissed = new Set<number>();
 
 function clearDismissTimer(id: number) {
   const timer = dismissTimers.get(id);
@@ -74,8 +75,16 @@ function resolveMessage<Value>(message: ToastMessage<Value> | undefined, value: 
   return { title: resolved?.title ?? fallbackTitle, description: resolved?.description, color: resolved?.color, action: resolved?.action };
 }
 
-export function dismissToast(id: number) {
-  if (typeof window === 'undefined' || exitTimers.has(id) || !get(toasts).some((item) => item.id === id)) return;
+export function dismissToast(id?: number) {
+  if (typeof window === 'undefined') return;
+  if (id === undefined) {
+    for (const item of get(toasts)) {
+      bulkDismissed.add(item.id);
+      dismissToast(item.id);
+    }
+    return;
+  }
+  if (exitTimers.has(id) || !get(toasts).some((item) => item.id === id)) return;
   clearDismissTimer(id);
   updateToast(id, { state: 'closing' });
   exitTimers.set(
@@ -84,6 +93,7 @@ export function dismissToast(id: number) {
       toasts.update((items) => items.filter((item) => item.id !== id));
       exitTimers.delete(id);
       explicitDurations.delete(id);
+      bulkDismissed.delete(id);
     }, exitDuration)
   );
 }
@@ -120,12 +130,12 @@ toast.promise = (promise, messages = {}) => {
   return Promise.resolve(task).then(
     (result) => {
       const success = resolveMessage(messages.success, result, 'Completed');
-      updateToast(id, { ...success, variant: 'success', state: 'open', duration: messages.duration });
+      if (!bulkDismissed.has(id)) updateToast(id, { ...success, variant: 'success', state: 'open', duration: messages.duration });
       return result;
     },
     (error) => {
       const failure = resolveMessage(messages.error, error, 'Something went wrong');
-      updateToast(id, { ...failure, variant: 'destructive', state: 'open', duration: messages.duration });
+      if (!bulkDismissed.has(id)) updateToast(id, { ...failure, variant: 'destructive', state: 'open', duration: messages.duration });
       throw error;
     }
   );

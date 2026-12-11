@@ -28,6 +28,10 @@ Pass `action: { label, onClick }` in the options object to add a compact action.
 
 Errors and toasts with actions stay until dismissed. Other notifications close after four seconds. Set `duration` explicitly to override this; `0` keeps a notification open.
 
+Call `toast.dismiss(id)` to close one notification, or `toast.dismiss()` to close all current notifications, including persistent and loading toasts. In HTML, use `Aesir.toast.dismiss()` to close them all. Pending promises continue running and their dismissed notifications stay closed.
+
+The newest toast shows the notification count and a **Dismiss all** button when 10 or more notifications are open. To set a different threshold, use `<AesirToaster dismissAllThreshold={3} />` in Svelte or `<aesir-toaster dismiss-all-threshold="3"></aesir-toaster>` in HTML. Use `0` to hide the button.
+
 <DocsExample title="Toast" source={toastExampleSource} htmlSource={toastExampleHtmlSource}><ToastExample /></DocsExample>
 
 ## Colored states
