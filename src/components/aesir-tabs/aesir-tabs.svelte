@@ -183,7 +183,11 @@
   {#if hasPanels}
     {#each items as item, index (item.value)}
       <div id={`${tabsId}-panel-${index}`} class="aesir-tabs__panel" role="tabpanel" aria-labelledby={`${tabsId}-tab-${index}`} tabindex="0" hidden={activeValue !== item.value}>
-        {item.content}
+        {#if typeof item.content === 'function'}
+          {@render item.content()}
+        {:else}
+          {item.content}
+        {/if}
       </div>
     {/each}
   {/if}

@@ -1,8 +1,26 @@
 import { render, screen, waitFor } from '@testing-library/svelte';
+import { createRawSnippet } from 'svelte';
 import { describe, expect, test } from 'vitest';
 import Tabs from '../src/components/aesir-tabs/aesir-tabs.svelte';
 
 describe('AesirTabs focus', () => {
+  test('labels a snippet panel and returns focus to the selected tab when the panel closes', async () => {
+    const items = [
+      { value: 'one', label: 'One', content: createRawSnippet(() => ({ render: () => '<button type="button">Retry</button>' })) },
+      { value: 'two', label: 'Two', content: 'Two panel' }
+    ];
+    const { rerender } = render(Tabs, { items, value: 'one' });
+    const panel = screen.getByRole('tabpanel', { name: 'One' });
+    const retry = screen.getByRole('button', { name: 'Retry' });
+    expect(panel.contains(retry)).toBe(true);
+    retry.focus();
+
+    await rerender({ items, value: 'two' });
+
+    expect(panel.hidden).toBe(true);
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Two' })));
+  });
+
   test('moves focus to the selected tab when a focused panel is hidden by a value update', async () => {
     const items = [
       { value: 'one', label: 'One', content: 'One panel' },
