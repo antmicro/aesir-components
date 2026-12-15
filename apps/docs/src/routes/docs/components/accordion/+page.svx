@@ -7,52 +7,63 @@ icon: ListCollapse
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import AccordionExample from '$lib/components/docs/examples/accordion-example.svelte';
-	import accordionExampleSource from '$lib/components/docs/examples/accordion-example.svelte?example';
-	import accordionExampleHtmlSource from '$lib/components/docs/examples/accordion-example.html?example';
-	import AccordionMediaExample from '$lib/components/docs/examples/accordion-media-example.svelte';
-	import accordionMediaExampleSource from '$lib/components/docs/examples/accordion-media-example.svelte?example';
-	import accordionMediaExampleHtmlSource from '$lib/components/docs/examples/accordion-media-example.html?example';
-	import AccordionMultipleExample from '$lib/components/docs/examples/accordion-multiple-example.svelte';
-	import accordionMultipleExampleSource from '$lib/components/docs/examples/accordion-multiple-example.svelte?example';
-	import accordionMultipleExampleHtmlSource from '$lib/components/docs/examples/accordion-multiple-example.html?example';
-	import AccordionControlledExample from '$lib/components/docs/examples/accordion-controlled-example.svelte';
-	import accordionControlledExampleSource from '$lib/components/docs/examples/accordion-controlled-example.svelte?example';
-	import accordionControlledExampleHtmlSource from '$lib/components/docs/examples/accordion-controlled-example.html?example';
-	import AccordionCustomContentExample from '$lib/components/docs/examples/accordion-custom-content-example.svelte';
-	import accordionCustomContentExampleSource from '$lib/components/docs/examples/accordion-custom-content-example.svelte?example';
-	import accordionCustomContentExampleHtmlSource from '$lib/components/docs/examples/accordion-custom-content-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import AccordionExample from '$lib/components/docs/examples/accordion-example.svelte';
+  import AccordionExampleSource from '$lib/components/docs/examples/accordion-example.svelte?example';
+  import AccordionMultipleExample from '$lib/components/docs/examples/accordion-multiple-example.svelte';
+  import AccordionMultipleExampleSource from '$lib/components/docs/examples/accordion-multiple-example.svelte?example';
+  import AccordionNavigationExample from '$lib/components/docs/examples/accordion-navigation-example.svelte';
+  import AccordionNavigationExampleSource from '$lib/components/docs/examples/accordion-navigation-example.svelte?example';
+  import AccordionDisabledExample from '$lib/components/docs/examples/accordion-disabled-example.svelte';
+  import AccordionDisabledExampleSource from '$lib/components/docs/examples/accordion-disabled-example.svelte?example';
+  import AccordionControlledExample from '$lib/components/docs/examples/accordion-controlled-example.svelte';
+  import AccordionControlledExampleSource from '$lib/components/docs/examples/accordion-controlled-example.svelte?example';
+  import AccordionCustomContentExample from '$lib/components/docs/examples/accordion-custom-content-example.svelte';
+  import AccordionCustomContentExampleSource from '$lib/components/docs/examples/accordion-custom-content-example.svelte?example';
+  import AccordionMediaExample from '$lib/components/docs/examples/accordion-media-example.svelte';
+  import AccordionMediaExampleSource from '$lib/components/docs/examples/accordion-media-example.svelte?example';
 </script>
 
 # Accordion
 
-Accordion groups related sections and lets people reveal only the information they need. It supports single or multiple open items, controlled state, disabled items, and keyboard navigation.
-
 ## Default
 
-<DocsExample title="Accordion example" source={accordionExampleSource} htmlSource={accordionExampleHtmlSource}><AccordionExample /></DocsExample>
+Pass ordered sections in `items`; each title opens its content.
 
-## Multiple and disabled items
+<DocsExample title="Default" source={AccordionExampleSource}><AccordionExample /></DocsExample>
 
-Use `type="multiple"` when sections can be understood independently. Add `disabled` to individual items that are visible but unavailable. Items can also include an optional icon from the Aesir icon registry.
+## Multiple sections
 
-<DocsExample title="Multiple accordion with a disabled item" source={accordionMultipleExampleSource} htmlSource={accordionMultipleExampleHtmlSource}><AccordionMultipleExample /></DocsExample>
+Set `type="multiple"` to keep several sections open, and mark unavailable items with `disabled`.
 
-## Controlled state
+<DocsExample title="Multiple sections" source={AccordionMultipleExampleSource}><AccordionMultipleExample /></DocsExample>
 
-Bind `value` when another control needs to open or close accordion sections.
+## Preserve an open section
 
-<DocsExample title="Controlled accordion example" source={accordionControlledExampleSource} htmlSource={accordionControlledExampleHtmlSource}><AccordionControlledExample /></DocsExample>
+Set `collapsible` and `loop` to false to keep a section open and stop arrow keys at the ends.
 
-## Custom content
+<DocsExample title="Preserve an open section" source={AccordionNavigationExampleSource}><AccordionNavigationExample /></DocsExample>
 
-Use the `itemContent` snippet for richer layouts while keeping the same item state and keyboard behavior.
+## Disabled accordion
 
-<DocsExample title="Accordion with custom content" source={accordionCustomContentExampleSource} htmlSource={accordionCustomContentExampleHtmlSource}><AccordionCustomContentExample /></DocsExample>
+Set `disabled` on the accordion to disable every section while a report is pending.
 
-## With media
+<DocsExample title="Disabled accordion" source={AccordionDisabledExampleSource}><AccordionDisabledExample /></DocsExample>
 
-Add an `image` or `video` to the same item data to enable the media layout. Opening an item updates the media on the right; no second component or mode prop is needed. Videos autoplay muted with `playsinline` and `loop`. The active item remains open so the media and its explanation never get out of sync.
+## Control the open section
 
-<DocsExample title="Accordion with changing media example" source={accordionMediaExampleSource} htmlSource={accordionMediaExampleHtmlSource}><AccordionMediaExample /></DocsExample>
+Bind `value` to switch sections from another control.
+
+<DocsExample title="Control the open section" source={AccordionControlledExampleSource}><AccordionControlledExample /></DocsExample>
+
+## Environment details
+
+Use `itemContent` for rich Svelte content; the HTML element accepts equivalent details as item text.
+
+<DocsExample title="Environment details" source={AccordionCustomContentExampleSource}><AccordionCustomContentExample /></DocsExample>
+
+## Media per section
+
+Set an item’s `image` or `video` to change the preview when its section opens.
+
+<DocsExample title="Media per section" source={AccordionMediaExampleSource}><AccordionMediaExample /></DocsExample>

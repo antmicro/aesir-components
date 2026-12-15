@@ -1,13 +1,12 @@
-<aesir-button id="copy-button" variant="outline" size="icon-sm" aria-label="Copy">
-  <aesir-icon-swap name="copy" active-name="check"></aesir-icon-swap>
-</aesir-button>
+<aesir-toggle variant="outline" id="bookmark-project">
+  <aesir-icon-swap name="star" active-name="check"></aesir-icon-swap>
+  Bookmark project
+</aesir-toggle>
 
 <script>
-  const copyButton = document.querySelector('#copy-button');
-  const copyIcon = copyButton.querySelector('aesir-icon-swap');
-
-  copyButton.addEventListener('click', () => {
-    copyIcon.active = !copyIcon.active;
-    copyButton.setAttribute('aria-label', copyIcon.active ? 'Copied' : 'Copy');
+  const button = document.querySelector('#bookmark-project');
+  const icon = button.querySelector('aesir-icon-swap');
+  button.addEventListener('pressed-change', ({ detail }) => {
+    icon.active = detail.pressed;
   });
 </script>

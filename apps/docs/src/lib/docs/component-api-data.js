@@ -27,11 +27,132 @@ const htmlRow = (entry) => {
 
 const htmlGroups = (groups) => groups.map((group) => ({ ...group, rows: group.rows.map(htmlRow) }));
 
-export const componentApiForPlatform = (route, platform) => {
+const elementOverrides = {
+  portal: { descriptions: { to: 'A selector or node in the same shadow root. For a destination outside the root, move the host element to preserve slot projection.' } },
+  'code-window': {
+    omit: ['lineNumbers', 'highlightedLinesNumbers', 'addedLinesNumbers', 'removedLinesNumbers', 'renderLine', 'oncopied', 'oncopyerror'],
+    add: [
+      row('highlighted-lines', 'string', "''", 'Comma-separated line numbers to highlight.'),
+      row('added-lines', 'string', "''", 'Comma-separated added line numbers.'),
+      row('removed-lines', 'string', "''", 'Comma-separated removed line numbers.'),
+      row('hide-line-numbers', 'boolean', 'false', 'Hide the line-number gutter.')
+    ]
+  },
+  snippet: { omit: ['class'], defaults: { text: "''" } },
+  'tag-input': { omit: ['name'] },
+  'date-range-picker': { omit: ['weekStartsOn', 'isDateUnavailable'], descriptions: { value: 'Initial range. Read edits from the change event in detail.value.' } },
+  'empty-state': { names: { title: 'empty-state-title' } },
+  accordion: { omit: ['onValueChange', 'itemContent', 'media'] },
+  'context-menu': {
+    omit: ['children'],
+    add: [
+      row('items', 'MenuItem[]', '-', 'JSON array of menu entries. Set disabled or variant on an entry; nest items for a submenu.'),
+      row('label', 'string', "'Context menu'", 'Accessible name for the menu.'),
+      row('default slot', 'slot', '-', 'Visible control that opens the overlay.'),
+      row('select', 'CustomEvent', '-', 'Emits the selected menu entry in detail.')
+    ]
+  },
+  'autocomplete-box': { omit: ['name', 'filter', 'maxResults', 'loop', 'allowCustomValue', 'touched', 'emptyText'] },
+  'date-picker': { omit: ['name', 'weekStartsOn', 'isDateUnavailable'] },
+  'file-upload': { omit: ['files'], defaults: { description: "'Drag and drop or choose from your device'" } },
+  menubar: { omit: ['value'], add: [row('open', 'string | null', 'null', 'Value of the open menu; null closes all menus.')] },
+  navbar: { omit: ['logo', 'actions', 'utilities', 'secondary'], add: [row('search', 'boolean', 'false', 'Show the search button and dispatch search when it is activated.')] },
+  annotation: {
+    omit: ['author', 'messages', 'onremovemessage', 'onedit'],
+    defaults: { time: "''" },
+    add: [
+      row('author-name', 'string', "''", 'Visible reviewer name.'),
+      row('avatar-src', 'string', "''", 'URL of the reviewer avatar.'),
+      row('avatar-fallback', 'string', "''", 'Initials shown in place of the reviewer image.')
+    ]
+  },
+  avatar: {
+    descriptions: { gradient: 'Enable with gradient="true" or the gradient JavaScript property; omit the attribute for a solid fallback.' },
+    omit: ['aria-label'],
+    add: [row('arialabel', 'string', '-', 'Accessible label passed to the avatar.')]
+  },
+  toggle: { omit: ['type', 'onpressedchange', 'ref'], add: [row('pressed-change', 'CustomEvent', '-', 'Emits the new pressed state in detail.pressed.')] },
+  'toggle-group': { omit: ['loop', 'onvaluechange'], defaults: { value: "''", spacing: "'2'" }, add: [row('value-change', 'CustomEvent', '-', 'Emits the selection in detail.value.')] },
+  card: {
+    omit: ['titleElement'],
+    names: { title: 'card-title' },
+    add: [row('has-header-action', 'boolean', 'false', 'Render the header-action slot.'), row('has-footer', 'boolean', 'false', 'Render the footer slot.')]
+  },
+  checkbox: {
+    add: [
+      row('required', 'boolean', 'false', 'Require a value on the inner control.'),
+      row('name', 'string', '-', 'Name of the inner form control.'),
+      row('value', 'string', '-', 'Value of the inner control.'),
+      row('form', 'string', '-', 'Form identifier passed to the inner control.')
+    ]
+  },
+  collapsible: { names: { title: 'collapsible-title' } },
+  'command-menu': { omit: ['title', 'itemContent', 'headerMeta', 'content', 'footer'] },
+  dialog: { omit: ['closeOnEscape', 'closeOnBackdrop', 'showClose'], names: { title: 'dialog-title' }, add: [row('has-footer', 'boolean', 'false', 'Render the footer slot.')] },
+  drawer: { omit: ['returnFocus', 'onclose'], add: [row('has-header', 'boolean', 'false', 'Render the header slot.'), row('has-footer', 'boolean', 'false', 'Render the footer slot.')] },
+  input: {
+    omit: ['readonly', 'leadingVisible', 'trailingVisible', 'aria-describedby'],
+    add: [
+      row('name', 'string', '-', 'Name of the inner form control.'),
+      row('placeholder', 'string', '-', 'Hint displayed when the field is empty.'),
+      row('autocomplete', 'string', '-', 'Native autocomplete hint.')
+    ]
+  },
+  'native-select': { omit: ['values', 'multiple'], add: [row('name', 'string', '-', 'Name of the inner form control.')] },
+  popover: { omit: ['contentClass', 'trigger'], add: [row('default slot', 'slot', '-', 'Visible control that opens the overlay.')] },
+  progress: { omit: ['formatValue'] },
+  radio: {
+    add: [
+      row('required', 'boolean', 'false', 'Require a value on the inner control.'),
+      row('form', 'string', '-', 'Form identifier passed to the inner control.'),
+      row('change', 'CustomEvent', '-', 'Emits the current selection.')
+    ]
+  },
+  'scroll-area': { omit: ['type', 'scrollHideDelay', 'scrollbarSize', 'scrollbarClass', 'thumbClass', 'label', 'ref', 'viewportRef'] },
+  sidebar: { omit: ['showTitle', 'onsectionaction', 'header', 'headerActions', 'itemLeading', 'itemActions', 'footer'], names: { title: 'sidebar-title' } },
+  slider: { defaults: { value: '0', showValue: 'false' }, add: [row('name', 'string', '-', 'Name of the inner form control.')] },
+  'status-bar': { omit: ['tooltip'], names: { getEvent: 'getEvent', getIntervalColor: 'getIntervalColor', formatInterval: 'formatInterval' } },
+  switch: {
+    add: [
+      row('required', 'boolean', 'false', 'Require a value on the inner control.'),
+      row('name', 'string', '-', 'Name of the inner form control.'),
+      row('value', 'string', '-', 'Value of the inner control.'),
+      row('form', 'string', '-', 'Form identifier passed to the inner control.')
+    ]
+  },
+  toaster: { omit: ['aria-label', 'class', 'style'] },
+  textarea: {
+    add: [
+      row('id', 'string', '-', 'Identifier for the inner textarea.'),
+      row('name', 'string', '-', 'Name of the inner form control.'),
+      row('placeholder', 'string', '-', 'Hint displayed when the field is empty.'),
+      row('autocomplete', 'string', '-', 'Native autocomplete hint.')
+    ]
+  },
+  tooltip: { omit: ['contentClass', 'contentStyle', 'trigger'], add: [row('default slot', 'slot', '-', 'Visible control that opens the overlay.')] },
+  animate: { add: [row('repeat', 'boolean', 'false', 'Replay when the content re-enters the viewport; overrides once.')] }
+};
+
+export function componentApiForPlatform(route, platform) {
   const api = componentApiByRoute[route] ?? [];
   if (!Array.isArray(api)) return api[platform] ?? [];
-  return platform === 'html' ? htmlGroups(api) : api;
-};
+  if (platform === 'svelte') return api;
+  const slug = route.split('/').at(-2);
+  return api.flatMap((group, index) => {
+    if (slug === 'accordion' && index > 0) return [group];
+    if (['context-menu', 'toggle-group'].includes(slug) && index > 0) return [];
+    if (slug === 'toast' && group.title !== 'Toaster Props') return [{ ...group, note: undefined }];
+    const name = slug === 'toast' ? 'toaster' : slug === 'badge' && index ? 'pill' : slug;
+    const { omit = [], names = {}, defaults = {}, descriptions = {}, add = [] } = elementOverrides[name] ?? {};
+    const rows = group.rows.flatMap((entry) => {
+      const key = entry.name.value ?? entry.name;
+      if (omit.includes(key)) return [];
+      const converted = htmlRow(entry);
+      return [{ ...converted, name: names[key] ?? converted.name, default: defaults[key] ?? converted.default, description: descriptions[key] ?? converted.description }];
+    });
+    return [{ title: group.title, rows: [...rows, ...add] }];
+  });
+}
 
 const calendarProps = [
   row('value', '{ start: string; end: string }', 'empty selection', 'Selected dates as YYYY-MM-DD values.', ['bindable']),
@@ -42,6 +163,11 @@ const calendarProps = [
   row('max', 'string', '-', 'Latest selectable date.'),
   row('weekStartsOn', '0 | 1 | 2 | 3 | 4 | 5 | 6', 'locale default', 'Overrides the first weekday, starting with Sunday at 0.'),
   row('disabled', 'boolean', 'false', 'Disables selection and month navigation.')
+];
+
+const previewProps = [
+  row('contentless', 'boolean', 'false', 'Renders content directly inside the frame.'),
+  row('embedded', 'boolean', 'false', 'Hides the outer border when another surface frames the preview.')
 ];
 
 const timelineCharts = ['line', 'area', 'sparkline'];
@@ -146,7 +272,66 @@ const chartApi = (type) => ({
   ])
 });
 
+const buttonProps = [
+  row('variant', "'default' | 'accent' | 'secondary' | 'outline' | 'ghost' | 'destructive'", "'default'", 'Visual treatment.'),
+  row('size', "'sm' | 'default' | 'lg' | 'icon-sm' | 'icon' | 'icon-lg'", "'default'", 'Control height and padding.'),
+  row('width', "'default' | 'full'", "'default'", 'Content width or full container width.'),
+  row('radius', "'none' | 'full'", '-', 'Optional radius override.'),
+  row('href', 'string', '-', 'Renders an anchor instead of a button.'),
+  row('type', "'button' | 'submit' | 'reset'", "'button'", 'Native button type when href is not set.'),
+  row('disabled', 'boolean', 'false', 'Disables button or anchor interaction.'),
+  row('ref', 'HTMLButtonElement | HTMLAnchorElement', 'null', 'Bindable reference to the rendered element.'),
+  row('child', 'Snippet<{ props }>', '-', 'Opt-in render delegation. Spread props on one button or anchor.'),
+  row('children', 'Snippet', '-', 'Button content.')
+];
+
+const alertProps = [
+  row('variant', "'default' | 'info' | 'success' | 'warning' | 'destructive'", "'default'", 'Semantic visual treatment.'),
+  row('icon', 'string', '-', 'Registered Aesir icon name.'),
+  row('title', 'string', '-', 'Short alert heading.'),
+  row('titleElement', 'string', "'div'", 'Element used for the title.'),
+  row('description', 'string', '-', 'Supporting message.'),
+  row('role', "'status' | 'alert'", 'derived', 'Defaults to alert for destructive and status otherwise.'),
+  row('action', 'Snippet', '-', 'Compact related action.'),
+  row('children', 'Snippet', '-', 'Custom description content.')
+];
+
+const tabsProps = [
+  row('items', 'TabItem[]', '[]', 'Tabs with a value, label, and optional disabled state. Set content to text or a number for built-in panels.'),
+  row('value', 'string | number', 'first enabled item', 'Bindable active tab value.'),
+  row('size', "'default' | 'sm'", "'default'", 'Tab-list density.'),
+  row('variant', "'default' | 'line' | 'badge'", "'default'", 'Tab-list treatment, including rounded badge tabs.'),
+  row('width', "'default' | 'full'", "'default'", 'Content-sized or full-width tab list. Full-width tabs share the available space equally.'),
+  row('border', 'boolean', 'false', 'Adds an outline to the default list or extends the line-variant separator.'),
+  row('label', 'string', "'Tabs'", 'Accessible tab-list label.'),
+  row('orientation', "'horizontal' | 'vertical'", "'horizontal'", 'Tab-list direction.'),
+  row('activationMode', "'automatic' | 'manual'", "'automatic'", 'Activates tabs on focus, or on Enter and Space.'),
+  row('loop', 'boolean', 'true', 'Wraps arrow-key focus at the ends.'),
+  row('disabled', 'boolean', 'false', 'Disables every tab.')
+];
+
 export const componentApiByRoute = {
+  '/docs/animate/': [
+    props([
+      row('animation', 'string', "'fade-up'", 'Reveal preset, such as fade-up, zoom, or blur.'),
+      row('as', 'string', "'div'", 'HTML tag used for the animated element.'),
+      row('duration', 'number | string', '240', 'Transition duration in milliseconds or CSS time.'),
+      row('delay', 'number | string', '0', 'Delay before the transition starts.'),
+      row('easing', 'string', "'out'", 'Easing preset or CSS timing function.'),
+      row('distance', 'string', "'var(--ds-spacing-2)'", 'Distance travelled during a directional reveal.'),
+      row('threshold', 'number', '0.15', 'Visible fraction needed to start the reveal.'),
+      row('rootMargin', 'string', "'0px 0px -10% 0px'", 'Margin around the intersection observer viewport.'),
+      row('once', 'boolean', 'true', 'Reveal only the first time the element enters view.'),
+      row('children', 'Snippet', '-', 'Content to reveal.')
+    ])
+  ],
+  '/docs/components/portal/': [
+    props([
+      row('to', 'string | Element | DocumentFragment', 'current shadow root or body', 'An existing destination element, selector or shadow root.'),
+      row('disabled', 'boolean', 'false', 'Leave the content in its original DOM position.'),
+      row('children', 'Snippet', '-', 'Content moved to the destination.')
+    ])
+  ],
   '/docs/charts/': chartApi(),
   ...Object.fromEntries(['area', 'line', 'bar', 'pie', 'radar', 'arc', 'scatter', 'sparkline', 'waterfall', 'flow'].map((type) => ['/docs/charts/' + type + '/', chartApi(type)])),
   '/docs/components/alert-dialog/': {
@@ -327,7 +512,7 @@ export const componentApiByRoute = {
       row('label', 'string', "'selected'", 'Text displayed after the count.'),
       row('toolbarLabel', 'string', "'Selection actions'", 'Accessible toolbar label.'),
       row('clearLabel', 'string', "'Clear selection'", 'Accessible clear-button label.'),
-      row('position', "'fixed' | 'absolute'", "'fixed'", 'Positions the toolbar against the viewport or a containing block.'),
+      row('position', "'fixed' | 'inline'", "'fixed'", 'Fixes the toolbar to the viewport or keeps it in the document flow.'),
       row('actions', 'Snippet', '-', 'Bulk action controls.'),
       row('onclear', '() => void', '-', 'Runs when the clear button is pressed.')
     ])
@@ -530,6 +715,17 @@ export const componentApiByRoute = {
       ]
     }
   ],
+  '/docs/components/component-preview/': {
+    svelte: [
+      props([
+        ...previewProps,
+        row('contentClass', 'string', "''", 'Class for the inner preview container.'),
+        row('contentStyle', 'string', '-', 'Inline style for the inner preview container.'),
+        row('children', 'Snippet', '-', 'Component or content to preview.')
+      ])
+    ],
+    html: [props([...previewProps, row('default slot', 'slot', '-', 'Component or content to preview.')])]
+  },
   '/docs/components/context-menu/': [
     {
       title: 'AesirContextMenu',
@@ -681,23 +877,15 @@ export const componentApiByRoute = {
       'Navbar uses AesirDropdown, AesirButton, AesirAvatar, and AesirIcon internally. At narrow widths, links become an accessible disclosure menu.'
     )
   ],
-  '/docs/button/': [
-    props(
-      [
-        row('variant', "'default' | 'accent' | 'secondary' | 'outline' | 'ghost' | 'destructive'", "'default'", 'Visual treatment.'),
-        row('size', "'sm' | 'default' | 'lg' | 'icon-sm' | 'icon' | 'icon-lg'", "'default'", 'Control height and padding.'),
-        row('width', "'default' | 'full'", "'default'", 'Content width or full container width.'),
-        row('radius', "'none' | 'full'", '-', 'Optional radius override.'),
-        row('href', 'string', '-', 'Renders an anchor instead of a button.'),
-        row('type', "'button' | 'submit' | 'reset'", "'button'", 'Native button type when href is not set.'),
-        row('disabled', 'boolean', 'false', 'Disables button or anchor interaction.'),
-        row('ref', 'HTMLButtonElement | HTMLAnchorElement', 'null', 'Bindable element reference.'),
-        row('child', 'Snippet<{ props }>', '-', 'Opt-in render delegation. Spread props on one button or anchor.'),
-        row('children', 'Snippet', '-', 'Button content.')
-      ],
-      'Additional attributes are forwarded to the rendered button or anchor.'
-    )
-  ],
+  '/docs/button/': {
+    svelte: [props(buttonProps, 'Additional attributes are forwarded to the rendered button or anchor.')],
+    html: [
+      props(
+        htmlGroups([props(buttonProps.filter(({ name }) => name !== 'ref' && name?.value !== 'ref' && name !== 'child'))])[0].rows,
+        'Custom Elements render the native button inside a shadow root. For an enclosing form, call requestSubmit or reset from the click handler.'
+      )
+    ]
+  },
   '/docs/icons/': {
     svelte: [
       {
@@ -748,21 +936,16 @@ export const componentApiByRoute = {
       }
     ]
   },
-  '/docs/components/alert/': [
-    props(
-      [
-        row('variant', "'default' | 'info' | 'success' | 'warning' | 'destructive'", "'default'", 'Semantic visual treatment.'),
-        row('icon', 'string', '-', 'Registered Aesir icon name.'),
-        row('title', 'string', '-', 'Short alert heading.'),
-        row('titleElement', 'string', "'div'", 'Element used for the title.'),
-        row('description', 'string', '-', 'Supporting message.'),
-        row('role', "'status' | 'alert' | string", 'derived', 'Defaults to alert for destructive and status otherwise.'),
-        row('action', 'Snippet', '-', 'Compact related action.'),
-        row('children', 'Snippet', '-', 'Custom description content.')
-      ],
-      'Additional attributes are forwarded to the alert container. In @aesir/html markup, pass the title with alert-title; the JavaScript property remains title.'
-    )
-  ],
+  '/docs/components/alert/': {
+    svelte: [props(alertProps, 'Additional attributes are forwarded to the alert container.')],
+    html: [
+      props([
+        ...htmlGroups([props(alertProps.filter(({ name }) => !['title', 'titleElement'].includes(name)))])[0].rows,
+        row('alert-title', 'string', '-', 'Short alert heading. Set the title property in JavaScript.'),
+        row('has-action', 'boolean', 'false', 'Shows the named action slot.')
+      ])
+    ]
+  },
   '/docs/components/annotation/': [
     props(
       [
@@ -793,7 +976,7 @@ export const componentApiByRoute = {
         row('alt', 'string', "''", 'Accessible identity label.'),
         row('aria-label', 'string', '-', 'Overrides the accessible label.'),
         row('fallback', 'string', "''", 'Initials shown when the image is absent or fails.'),
-        row('size', "'sm' | 'default' | 'lg'", "'default'", 'Avatar diameter.'),
+        row('size', "'2xs' | 'xs' | 'sm' | 'default' | 'lg'", "'default'", 'Avatar diameter.'),
         row('gradient', 'boolean', 'false', 'Uses a gradient fallback background.'),
         row('loading', "'lazy' | 'eager'", "'lazy'", 'Native image loading behavior.'),
         row('decoding', "'async' | 'sync' | 'auto'", "'async'", 'Native image decoding behavior.')
@@ -1312,24 +1495,15 @@ export const componentApiByRoute = {
       )
     ]
   },
-  '/docs/components/tabs/': [
-    props(
-      [
-        row('items', 'TabItem[]', '[]', 'Tabs with value, label, optional content, and disabled.'),
-        row('value', 'unknown', 'first enabled item', 'Bindable active tab value.'),
-        row('size', "'default' | 'sm'", "'default'", 'Tab-list density.'),
-        row('variant', "'default' | 'line'", "'default'", 'Tab-list treatment.'),
-        row('width', "'default' | 'full'", "'default'", 'Content-sized or full-width tab list. Full-width tabs share the available space equally.'),
-        row('border', 'boolean', 'false', 'Adds an outline to the default list or extends the line-variant separator.'),
-        row('label', 'string', "'Tabs'", 'Accessible tab-list label.'),
-        row('orientation', "'horizontal' | 'vertical'", "'horizontal'", 'Tab-list direction.'),
-        row('activationMode', "'automatic' | 'manual'", "'automatic'", 'Activates tabs on focus, or on Enter and Space.'),
-        row('loop', 'boolean', 'true', 'Wraps arrow-key focus at the ends.'),
-        row('disabled', 'boolean', 'false', 'Disables every tab.')
-      ],
-      'Additional attributes are forwarded to the tabs container.'
-    )
-  ],
+  '/docs/components/tabs/': {
+    svelte: [props(tabsProps, 'Additional attributes are forwarded to the tabs container.')],
+    html: [
+      props(
+        [...htmlGroups([props(tabsProps)])[0].rows, row('change', 'CustomEvent', '-', 'Emitted when the user selects a tab. Read the selected value from detail.value.')],
+        'Set items with a JSON attribute or JavaScript array. Set loop to false as a JavaScript property to stop keyboard navigation from wrapping.'
+      )
+    ]
+  },
   '/docs/components/toast/': [
     {
       title: 'Toast Options',
@@ -1344,7 +1518,7 @@ export const componentApiByRoute = {
           '4000 / 0',
           'Auto-dismiss delay in milliseconds. Errors and toasts with actions persist by default; 0 disables dismissal. An explicit duration overrides the default.'
         ),
-        row('action', '{ label, onClick, dismiss? }', '-', 'Optional compact action.')
+        row('action', '{ label, onClick, dismiss? }', '-', 'Optional action. The toast closes after it runs unless dismiss is false.')
       ]
     },
     {
@@ -1355,7 +1529,7 @@ export const componentApiByRoute = {
         row('toast.loading', 'function', '-', 'Creates a persistent loading toast.'),
         row('toast.promise', 'function', '-', 'Updates one toast across loading, success, and error.'),
         row('toast.update', 'function', '-', 'Updates an existing toast by id.'),
-        row('toast.dismiss(id?)', 'function', '-', 'Dismisses a toast by id or all current toasts when called without an id.')
+        row('toast.dismiss(id?)', 'function', '-', 'Dismisses one toast by id or all current toasts. Pending promises continue, and bulk-dismissed notifications stay closed.')
       ],
       note: 'Mount one AesirToaster in the root layout.'
     },
@@ -1363,7 +1537,7 @@ export const componentApiByRoute = {
       title: 'Toaster Props',
       rows: [
         row('coloredStates', 'boolean', 'false', 'Uses tinted surfaces for info, success, warning, and error.'),
-        row('dismissAllThreshold', 'number', '10', 'Minimum number of open notifications that shows Dismiss all. Use 0 to hide the action.'),
+        row('dismissAllThreshold', 'number', '10', 'Number of open toasts that shows Dismiss all. Use 0 to hide it. HTML attribute: dismiss-all-threshold.'),
         row('aria-label', 'string', "'Notifications'", 'Accessible region label.'),
         row('class', 'string', "''", 'Class applied to the portal toaster root.'),
         row('style', 'string', '-', 'Inline style applied to the portal toaster root.')
@@ -1409,6 +1583,7 @@ export const componentApiByRoute = {
 };
 
 const componentApiSources = {
+  'aesir-animate/aesir-animate.svelte': ['/docs/animate/'],
   'aesir-accordion/aesir-accordion.svelte': ['/docs/components/accordion/', 'AesirAccordion'],
   'aesir-badge/aesir-badge.svelte': ['/docs/components/badge/', 'Badge Props'],
   'aesir-button/aesir-button.svelte': ['/docs/button/'],

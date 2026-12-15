@@ -1,0 +1,10 @@
+<aesir-accordion
+  id="report-sections"
+  value="tests"
+  items='[{"value":"tests","title":"Unit tests","content":"32 tests passed."},{"value":"lint","title":"Lint","content":"No warnings."}]'
+></aesir-accordion>
+<script>
+  const accordion = document.querySelector('#report-sections');
+  accordion.collapsible = false;
+  accordion.loop = false;
+</script>

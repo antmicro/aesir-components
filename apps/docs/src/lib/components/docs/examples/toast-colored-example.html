@@ -1,24 +1,13 @@
 <aesir-toaster colored-states></aesir-toaster>
-
-<div id="colored-toast-controls">
-  <aesir-button data-toast="info">Info toast</aesir-button>
-  <aesir-button data-toast="success">Success toast</aesir-button>
-  <aesir-button data-toast="warning">Warning toast</aesir-button>
-  <aesir-button data-toast="destructive">Error toast</aesir-button>
+<div class="toast-example">
+  <aesir-button id="toast-info" variant="outline">Info toast</aesir-button>
+  <aesir-button id="toast-success" variant="outline">Success toast</aesir-button>
+  <aesir-button id="toast-warning" variant="outline">Warning toast</aesir-button>
+  <aesir-button id="toast-error" variant="outline">Error toast</aesir-button>
 </div>
-
 <script>
-  const messages = {
-    info: 'Deployment scheduled',
-    success: 'Deployment complete',
-    warning: 'Elevated latency',
-    destructive: 'Deployment failed'
-  };
-
-  document.querySelectorAll('#colored-toast-controls [data-toast]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const variant = button.dataset.toast;
-      Aesir.toast({ title: messages[variant], variant });
-    });
-  });
+  document.getElementById('toast-info').addEventListener('click', () => Aesir.toast.info('Deployment scheduled'));
+  document.getElementById('toast-success').addEventListener('click', () => Aesir.toast.success('Deployment complete'));
+  document.getElementById('toast-warning').addEventListener('click', () => Aesir.toast.warning('Elevated latency'));
+  document.getElementById('toast-error').addEventListener('click', () => Aesir.toast.error('Deployment failed'));
 </script>

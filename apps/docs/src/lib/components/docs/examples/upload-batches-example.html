@@ -1,0 +1,16 @@
+<div class="batch-upload">
+  <aesir-progress id="batch-progress" label="Upload progress" value="1" max="4" show-value></aesir-progress>
+  <span id="batch-status" role="status">1 of 4 batches uploaded</span>
+  <aesir-button id="complete-batch" variant="outline">Complete next batch</aesir-button>
+</div>
+<script>
+  const progress = document.querySelector('#batch-progress');
+  const status = document.querySelector('#batch-status');
+  const next = document.querySelector('#complete-batch');
+
+  next.addEventListener('click', () => {
+    progress.value = progress.value === progress.max ? 0 : progress.value + 1;
+    status.textContent = `${progress.value} of ${progress.max} batches uploaded`;
+    next.textContent = progress.value === progress.max ? 'Reset upload' : 'Complete next batch';
+  });
+</script>

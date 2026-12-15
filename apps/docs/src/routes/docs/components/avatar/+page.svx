@@ -7,16 +7,39 @@ icon: circle-user-round
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import AvatarExample from '$lib/components/docs/examples/avatar-example.svelte';
-	import avatarExampleSource from '$lib/components/docs/examples/avatar-example.svelte?example';
-	import avatarExampleHtmlSource from '$lib/components/docs/examples/avatar-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import AvatarDefaultExample from '$lib/components/docs/examples/avatar-default-example.svelte';
+  import avatarDefaultExampleSource from '$lib/components/docs/examples/avatar-default-example.svelte?example';
+  import AvatarSizesExample from '$lib/components/docs/examples/avatar-sizes-example.svelte';
+  import avatarSizesExampleSource from '$lib/components/docs/examples/avatar-sizes-example.svelte?example';
+  import AvatarImageExample from '$lib/components/docs/examples/avatar-image-example.svelte';
+  import avatarImageExampleSource from '$lib/components/docs/examples/avatar-image-example.svelte?example';
+  import AvatarGradientExample from '$lib/components/docs/examples/avatar-gradient-example.svelte';
+  import avatarGradientExampleSource from '$lib/components/docs/examples/avatar-gradient-example.svelte?example';
 </script>
 
 # Avatar
 
-Avatars represent people or workspaces. If an image is unavailable or fails to load, the component renders its fallback initials.
+## Default
 
-<DocsExample title="Avatar" source={avatarExampleSource} htmlSource={avatarExampleHtmlSource}><AvatarExample /></DocsExample>
+Supply a readable name with `alt` when `fallback` initials identify a person.
 
-Use `size="sm"`, the default size, or `size="lg"`. Images load lazily by default; set `loading="eager"` only when an avatar is immediately visible and important. Always provide meaningful `alt` text when the image carries identity information.
+<DocsExample title="Default" source={avatarDefaultExampleSource}><AvatarDefaultExample /></DocsExample>
+
+## Sizes
+
+Set `size` to fit an activity feed, owner field, or profile header.
+
+<DocsExample title="Sizes" source={avatarSizesExampleSource}><AvatarSizesExample /></DocsExample>
+
+## Image loading
+
+Use `loading` and `decoding` on image avatars; `fallback` remains available when the image fails.
+
+<DocsExample title="Image loading" source={avatarImageExampleSource}><AvatarImageExample /></DocsExample>
+
+## Fallback color
+
+Set `gradient` to distinguish a workspace without an image.
+
+<DocsExample title="Fallback color" source={avatarGradientExampleSource}><AvatarGradientExample /></DocsExample>

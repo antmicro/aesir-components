@@ -1,3 +1,10 @@
-<aesir-field label="Repository URL" description="Use an HTTPS address." required>
-  <input type="url" placeholder="https://example.com/repository.git" />
-</aesir-field>
+<div class="role-field">
+  <aesir-field label="Role" description="Controls access to this workspace." required>
+    <select aria-label="Role" aria-description="Controls access to this workspace." required>
+      <option value="" disabled selected>Select a role</option>
+      <option value="viewer">Viewer</option>
+      <option value="editor">Editor</option>
+      <option value="admin">Admin</option>
+    </select>
+  </aesir-field>
+</div>

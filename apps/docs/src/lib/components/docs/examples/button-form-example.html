@@ -1,0 +1,22 @@
+<form id="project-form" class="example-stack">
+  <aesir-input label="Project name" name="project" value="Release notes"></aesir-input>
+  <div class="example-row">
+    <aesir-button type="submit">Save changes</aesir-button>
+    <aesir-button type="reset" variant="outline">Reset</aesir-button>
+  </div>
+  <output>Ready to edit</output>
+</form>
+
+<script>
+  const form = document.querySelector('#project-form');
+  const status = form.querySelector('output');
+  form.querySelector('[type="submit"]').onclick = () => form.requestSubmit();
+  form.querySelector('[type="reset"]').onclick = () => form.reset();
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    status.value = 'Changes saved';
+  };
+  form.onreset = () => {
+    queueMicrotask(() => (status.value = 'Draft reset'));
+  };
+</script>

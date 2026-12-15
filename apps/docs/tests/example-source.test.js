@@ -1,30 +1,20 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { componentDocsRoute, componentGuidance, chartGuidance } from '../src/lib/docs/component-guidance.js';
+import { JSDOM } from 'jsdom';
 import { describe, expect, test } from 'vitest';
-import { htmlExampleWithStyles, trimExampleSource } from '../../../tools/docs/example-source.mjs';
+import { htmlExampleWithStyles, readComponentExamples, trimExampleSource } from '../../../tools/docs/example-source.mjs';
 
 describe('documentation example sources', () => {
-  const componentPages = [
-    'src/routes/docs/button/+page.svx',
-    'src/routes/docs/icons/+page.svx',
-    ...readdirSync('src/routes/docs/components', { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => join('src/routes/docs/components', entry.name, '+page.svx'))
-      .filter(existsSync)
-  ];
-
-  test.each(componentPages)('%s gives every Svelte code block an HTML counterpart', (page) => {
-    const source = readFileSync(page, 'utf8');
-    const examples = [...source.matchAll(/examples\/([^'"?]+)\.svelte\?example/g)].map((match) => match[1]);
-    const svelteOnly = /^platforms:\s*svelte\s*$/m.test(source);
-
+  const routes = new Set([...Object.keys(componentGuidance).map(componentDocsRoute), ...Object.keys(chartGuidance).map((type) => `/docs/charts/${type}/`)]);
+  test.each([...routes])('%s exports every visible code example with the correct platforms', (route) => {
+    const source = readFileSync(`src/routes${route}+page.svx`, 'utf8');
+    const page = source.replace(/^```[^\n]*\n[\s\S]*?^```$/gm, '');
+    const examples = readComponentExamples(route, 'src');
+    expect(examples.length).toBe([...page.matchAll(/<(?:DocsExample|ChartExample|SidebarSandbox)\b/g)].length);
+    expect(examples.length).toBeGreaterThan(0);
     for (const example of examples) {
-      if (svelteOnly) {
-        expect(source, `${page} must not advertise an unavailable HTML example`).not.toContain(`examples/${example}.html?example`);
-        continue;
-      }
-      expect(existsSync(`src/lib/components/docs/examples/${example}.html`), `${example}.html is missing`).toBe(true);
-      expect(source, `${page} does not import the HTML source for ${example}`).toContain(`examples/${example}.html?example`);
+      const svelteOnly = /^platforms:\s*svelte\s*$/m.test(source) || /Svelte only/i.test(example.caption);
+      expect(Boolean(example.html), example.title).toBe(!svelteOnly);
     }
   });
 
@@ -44,10 +34,12 @@ describe('documentation example sources', () => {
     expect(htmlExampleWithStyles(html, '<style>div { display: flex; }</style>')).toBe(html);
   });
 
-  test('the Snippet HTML example mirrors all three preview variants', () => {
+  test('the package-manager example updates the HTML command using the selected tab', () => {
     const source = readFileSync('src/lib/components/docs/examples/snippet-example.html', 'utf8');
-    expect(source.match(/<aesir-snippet\b/g)).toHaveLength(3);
-    expect(source).toContain('<aesir-tabs');
-    expect(source).toContain('pnpm add @aesir/svelte');
+    const { window } = new JSDOM(source, { runScripts: 'dangerously' });
+    const picker = window.document.querySelector('aesir-tabs');
+    picker.dispatchEvent(new window.CustomEvent('change', { detail: { value: 'pnpm' } }));
+    expect(window.document.querySelector('aesir-snippet').text).toBe('pnpm add @aesir/svelte');
+    window.close();
   });
 });

@@ -9,16 +9,38 @@ platforms: svelte
 
 <script>
   import { DocsExample } from '$lib/components/docs';
+  import HoverCardDefaultExample from '$lib/components/docs/examples/hover-card-default-example.svelte';
+  import HoverCardDefaultExampleSource from '$lib/components/docs/examples/hover-card-default-example.svelte?example';
+  import HoverCardPlacementExample from '$lib/components/docs/examples/hover-card-placement-example.svelte';
+  import HoverCardPlacementExampleSource from '$lib/components/docs/examples/hover-card-placement-example.svelte?example';
+  import HoverCardDisabledExample from '$lib/components/docs/examples/hover-card-disabled-example.svelte';
+  import HoverCardDisabledExampleSource from '$lib/components/docs/examples/hover-card-disabled-example.svelte?example';
   import HoverCardExample from '$lib/components/docs/examples/hover-card-example.svelte';
-  import source from '$lib/components/docs/examples/hover-card-example.svelte?example';
+  import HoverCardExampleSource from '$lib/components/docs/examples/hover-card-example.svelte?example';
 </script>
 
 # Hover Card
 
-Hover Card previews richer content on pointer hover or keyboard focus. Unlike a tooltip, its content can include interactive links. Keep the trigger focusable and pass the trigger snippet props to it.
+## Default
 
-Pointer activation dismisses the card and cancels a pending hover before the trigger's click action runs. Focus caused by that pointer press does not open a preview, so quick mouse clicks and touch taps do not flash the card. Keyboard focus still opens it immediately.
+Forward the `trigger` props so focus and hover both open the content.
 
-Currently available for Svelte only.
+<DocsExample title="Default" source={HoverCardDefaultExampleSource}><HoverCardDefaultExample /></DocsExample>
 
-<DocsExample title="Project preview" {source}><HoverCardExample /></DocsExample>
+## Placement and open state
+
+Set `placement="top"` to prefer space above the trigger and bind `open` to observe the preview.
+
+<DocsExample title="Placement and open state" source={HoverCardPlacementExampleSource}><HoverCardPlacementExample /></DocsExample>
+
+## Disabled preview
+
+Set `disabled` when the trigger still needs to work but has no preview to show.
+
+<DocsExample title="Disabled preview" source={HoverCardDisabledExampleSource}><HoverCardDisabledExample /></DocsExample>
+
+## Project preview
+
+Use `openDelay` to avoid opening a project preview when the pointer just passes over its link.
+
+<DocsExample title="Project preview" source={HoverCardExampleSource}><HoverCardExample /></DocsExample>

@@ -1,0 +1,21 @@
+<div class="fields">
+  <aesir-switch id="show-currency" label="Show currency"></aesir-switch>
+  <aesir-input id="budget" label="Monthly budget" value="50"></aesir-input>
+</div>
+<script type="module">
+  const budget = document.querySelector('#budget');
+  document.querySelector('#show-currency').addEventListener('checkedchange', ({ detail: { checked } }) => {
+    budget.replaceChildren();
+    if (checked) {
+      for (const [slot, unit] of [
+        ['leading', '$'],
+        ['trailing', 'USD']
+      ]) {
+        const prefix = document.createElement('span');
+        prefix.slot = slot;
+        prefix.textContent = unit;
+        budget.append(prefix);
+      }
+    }
+  });
+</script>

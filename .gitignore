@@ -16,6 +16,9 @@ node_modules
 /apps/docs/static/exports/figma
 /apps/docs/static/exports/penpot
 /apps/docs/static/exports/component-manifest.json
+/apps/docs/static/exports/component-source
+/apps/docs/static/exports/components
+/apps/docs/static/llms.txt
 /apps/docs/static/vendor/machines
 /.svelte-kit
 

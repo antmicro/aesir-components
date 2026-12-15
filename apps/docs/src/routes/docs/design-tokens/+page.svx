@@ -94,7 +94,7 @@ The design-tool exports separate shared tokens from three independent choices: `
 
 In Figma, create collections named `AESIR Global`, `AESIR Mode`, `AESIR Semantic`, `AESIR Theme`, and `AESIR Accent`. Import each file into its matching collection; import all files in `mode`, `theme`, and `accent` as modes of their respective collections. Import Mode before Semantic and Theme, and Theme before Accent, so cross-collection aliases can resolve. Apply colors from `AESIR Theme` and `AESIR Accent` to designs; `AESIR Semantic` is the unmodified reference layer.
 
-## Downloads
+<h2 id="downloads">Downloads</h2>
 
 - [Penpot foundations](/exports/penpot/AESIR/global.json)
 - [Penpot semantic colors](/exports/penpot/AESIR/semantic.json)

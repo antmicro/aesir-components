@@ -7,18 +7,71 @@ icon: panels-top-left
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import ToggleGroupExample from '$lib/components/docs/examples/toggle-group-example.svelte';
-	import toggleGroupExampleSource from '$lib/components/docs/examples/toggle-group-example.svelte?example';
-	import toggleGroupExampleHtmlSource from '$lib/components/docs/examples/toggle-group-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import ToggleGroupDefaultExample from '$lib/components/docs/examples/toggle-group-default-example.svelte';
+  import toggleGroupDefaultExampleSource from '$lib/components/docs/examples/toggle-group-default-example.svelte?example';
+  import ToggleGroupModesExample from '$lib/components/docs/examples/toggle-group-modes-example.svelte';
+  import toggleGroupModesExampleSource from '$lib/components/docs/examples/toggle-group-modes-example.svelte?example';
+  import ToggleGroupSizesExample from '$lib/components/docs/examples/toggle-group-sizes-example.svelte';
+  import toggleGroupSizesExampleSource from '$lib/components/docs/examples/toggle-group-sizes-example.svelte?example';
+  import ToggleGroupLayoutExample from '$lib/components/docs/examples/toggle-group-layout-example.svelte';
+  import toggleGroupLayoutExampleSource from '$lib/components/docs/examples/toggle-group-layout-example.svelte?example';
+  import ToggleGroupDisabledExample from '$lib/components/docs/examples/toggle-group-disabled-example.svelte';
+  import toggleGroupDisabledExampleSource from '$lib/components/docs/examples/toggle-group-disabled-example.svelte?example';
+  import ToggleGroupKeyboardExample from '$lib/components/docs/examples/toggle-group-keyboard-example.svelte';
+  import toggleGroupKeyboardExampleSource from '$lib/components/docs/examples/toggle-group-keyboard-example.svelte?example';
+  import ToggleGroupItemStateExample from '$lib/components/docs/examples/toggle-group-item-state-example.svelte';
+  import toggleGroupItemStateExampleSource from '$lib/components/docs/examples/toggle-group-item-state-example.svelte?example';
+  import ToggleGroupItemVariantsExample from '$lib/components/docs/examples/toggle-group-item-variants-example.svelte';
+  import toggleGroupItemVariantsExampleSource from '$lib/components/docs/examples/toggle-group-item-variants-example.svelte?example';
 </script>
 
 # Toggle group
 
-Toggle Group coordinates related toggle buttons. Use `type="single"` for one active value and `type="multiple"` for an array of independent values. Arrow keys move focus in the current orientation; Home and End jump to the first and last enabled item.
+## Default
 
-<DocsExample title="Toggle Group" source={toggleGroupExampleSource} htmlSource={toggleGroupExampleHtmlSource}><ToggleGroupExample /></DocsExample>
+Give the group a `label` and each item a stable `value`.
 
-## Spacing and connected controls
+<DocsExample title="Default" source={toggleGroupDefaultExampleSource}><ToggleGroupDefaultExample /></DocsExample>
 
-Set `spacing={0}` to connect the items; the default is `2`. Each item inherits `variant`, `size`, and `disabled` from the group, but can override its variant or size.
+## Selection modes
+
+Use `type="single"` for one value or `type="multiple"` for independent options.
+
+<DocsExample title="Selection modes" source={toggleGroupModesExampleSource}><ToggleGroupModesExample /></DocsExample>
+
+## Sizes
+
+Set `size` on the group to size every text or icon toggle together.
+
+<DocsExample title="Sizes" source={toggleGroupSizesExampleSource}><ToggleGroupSizesExample /></DocsExample>
+
+## Layout and variants
+
+Set `orientation`, `spacing`, and `variant` to connect or stack related controls.
+
+<DocsExample title="Layout and variants" source={toggleGroupLayoutExampleSource}><ToggleGroupLayoutExample /></DocsExample>
+
+## Disabled group
+
+Set `disabled` on the group to prevent changes to every selection.
+
+<DocsExample title="Disabled group" source={toggleGroupDisabledExampleSource}><ToggleGroupDisabledExample /></DocsExample>
+
+## Unavailable option
+
+Disable one item with `disabled` while keeping the other options selectable.
+
+<DocsExample title="Unavailable option" source={toggleGroupItemStateExampleSource}><ToggleGroupItemStateExample /></DocsExample>
+
+## Item variants
+
+Svelte only: override `variant` on an individual item; Custom Elements apply the group variant to every item.
+
+<DocsExample title="Item variants" source={toggleGroupItemVariantsExampleSource}><ToggleGroupItemVariantsExample /></DocsExample>
+
+## Keyboard boundaries
+
+Svelte only: set `loop={false}` to stop arrow-key focus at the first and last enabled item.
+
+<DocsExample title="Keyboard boundaries" source={toggleGroupKeyboardExampleSource}><ToggleGroupKeyboardExample /></DocsExample>

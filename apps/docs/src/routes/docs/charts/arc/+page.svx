@@ -11,20 +11,26 @@ icon: donut
 
 # Arc
 
-Show progress toward a target. The default scale is 0–100.
+## Default
+
+Use `type="arc"` to show progress against a target.
 
 <ChartExample name="arc" title="Arc chart" />
 
 ## Concentric
 
-Each row gets its own ring.
+Pass one row per metric in `data` to draw concentric rings.
 
 <ChartExample name="arc/concentric" title="Concentric" />
 
 ## Semicircle
 
+Limit `arcRange` to half a turn to draw a semicircular gauge.
+
 <ChartExample name="arc/semicircle" title="Semicircle" />
 
 ## Title and description
+
+Use `title` and `description` to explain the measured target.
 
 <ChartExample name="arc/title" title="Title and description" height={380} />

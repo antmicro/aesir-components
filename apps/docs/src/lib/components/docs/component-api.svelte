@@ -23,7 +23,7 @@
 {#if groups.length}
   <section class="component-api">
     <header class="component-api__header">
-      <h2>API Reference</h2>
+      <h2 id="api-reference">API Reference</h2>
       {#if supportsHtml}
         <AesirToggleGroup type="single" required value={platform.value} onvaluechange={(value) => (platform.value = value)} size="sm" spacing={0} label="Component platform">
           <AesirToggleGroupItem value="svelte">Svelte</AesirToggleGroupItem>
@@ -46,6 +46,10 @@
     display: grid;
     gap: var(--ds-spacing-6);
     margin-top: var(--ds-spacing-10);
+  }
+
+  #api-reference {
+    scroll-margin-top: calc(var(--header-height) + var(--ds-spacing-6));
   }
 
   .component-api h2,

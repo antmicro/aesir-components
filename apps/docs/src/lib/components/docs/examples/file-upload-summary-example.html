@@ -1,0 +1,10 @@
+<aesir-file-upload id="cover-image" label="Choose a cover image" accept="image/*"></aesir-file-upload>
+<output id="cover-name">No image selected</output>
+<script type="module">
+  await customElements.whenDefined('aesir-file-upload');
+  const picker = document.querySelector('#cover-image');
+  picker.showList = false;
+  picker.addEventListener('select', ({ detail: [file] }) => {
+    document.querySelector('#cover-name').textContent = file.name;
+  });
+</script>

@@ -4,14 +4,33 @@ group: Components
 groupOrder: 4
 icon: Inbox
 ---
-<script>
-	import { DocsExample } from '$lib/components/docs';
-	import Example from '$lib/components/docs/examples/empty-state-example.svelte';
-	import source from '$lib/components/docs/examples/empty-state-example.svelte?example';
-	import htmlSource from '$lib/components/docs/examples/empty-state-example.html?example';
-</script>
-# Empty state
-Empty State explains why a collection or view has no content and offers the most useful next action. Keep the copy short and avoid showing more than two actions.
-<DocsExample title="Empty state" {source} {htmlSource}><Example /></DocsExample>
 
-The HTML element accepts `title`, `description`, a default slot, plus `icon` and `actions` named slots.
+<script>
+  import { DocsExample } from '$lib/components/docs';
+  import EmptyStateDefaultExample from '$lib/components/docs/examples/empty-state-default-example.svelte';
+  import emptyStateDefaultExampleSource from '$lib/components/docs/examples/empty-state-default-example.svelte?example';
+  import EmptyStateCompactExample from '$lib/components/docs/examples/empty-state-compact-example.svelte';
+  import emptyStateCompactExampleSource from '$lib/components/docs/examples/empty-state-compact-example.svelte?example';
+  import ClearFiltersExample from '$lib/components/docs/examples/clear-filters-example.svelte';
+  import clearFiltersExampleSource from '$lib/components/docs/examples/clear-filters-example.svelte?example';
+</script>
+
+# Empty state
+
+## Default
+
+The title tells people what’s missing; the optional `icon` snippet or slot adds a visual cue.
+
+<DocsExample title="Default" source={emptyStateDefaultExampleSource}><EmptyStateDefaultExample /></DocsExample>
+
+## Compact size
+
+Set `size="sm"` for an empty list in a compact panel.
+
+<DocsExample title="Compact size" source={emptyStateCompactExampleSource}><EmptyStateCompactExample /></DocsExample>
+
+## Recover from an empty search
+
+Use the `actions` snippet or slot to clear a filter and reveal matching results.
+
+<DocsExample title="Recover from an empty search" source={clearFiltersExampleSource}><ClearFiltersExample /></DocsExample>

@@ -14,9 +14,7 @@ icon: credit-card
 
 # Checkout
 
-Use a two-column checkout for short, focused purchase flows. The form keeps required fields visually quiet and marks only exceptions with `(optional)`.
-
-The payment fields below demonstrate layout only. In production, mount provider-hosted fields such as Stripe Elements inside the same section so card data never passes through the application UI.
+A checkout with delivery and payment details alongside an order summary. The payment fields are for demonstration only.
 
 <DocsExample
 	title="Checkout"

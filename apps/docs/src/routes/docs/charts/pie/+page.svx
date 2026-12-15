@@ -11,7 +11,9 @@ icon: chart-pie
 
 # Pie
 
-Show parts of a whole, with the total in the center. Values must be positive.
+## Default
+
+Set `type="pie"` for positive values that add up to one total.
 
 <ChartExample name="pie" title="Pie chart" />
 

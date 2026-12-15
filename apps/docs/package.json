@@ -7,7 +7,7 @@
   "scripts": {
     "pretest": "svelte-kit sync",
     "test": "vitest run",
-    "predev": "npm --prefix ../.. run build:web && node ../../tools/docs/copy-html-examples.mjs",
+    "predev": "npm --prefix ../.. run build:web && node ../../tools/docs/component-manifest.mjs && node ../../tools/docs/copy-html-examples.mjs",
     "dev": "vite dev",
     "check:types": "svelte-kit sync && svelte-check --tsconfig jsconfig.json",
     "prebuild": "node ../../tools/docs/copy-token-exports.mjs && node ../../tools/docs/component-manifest.mjs && node ../../tools/docs/copy-html-examples.mjs && svelte-kit sync",

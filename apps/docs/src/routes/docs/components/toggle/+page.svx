@@ -7,22 +7,55 @@ icon: toggle-right
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import ToggleExample from '$lib/components/docs/examples/toggle-example.svelte';
-	import toggleExampleSource from '$lib/components/docs/examples/toggle-example.svelte?example';
-	import toggleExampleHtmlSource from '$lib/components/docs/examples/toggle-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import ToggleDefaultExample from '$lib/components/docs/examples/toggle-default-example.svelte';
+  import toggleDefaultExampleSource from '$lib/components/docs/examples/toggle-default-example.svelte?example';
+  import ToggleVariantsExample from '$lib/components/docs/examples/toggle-variants-example.svelte';
+  import toggleVariantsExampleSource from '$lib/components/docs/examples/toggle-variants-example.svelte?example';
+  import ToggleSizesExample from '$lib/components/docs/examples/toggle-sizes-example.svelte';
+  import toggleSizesExampleSource from '$lib/components/docs/examples/toggle-sizes-example.svelte?example';
+  import ToggleStatesExample from '$lib/components/docs/examples/toggle-states-example.svelte';
+  import toggleStatesExampleSource from '$lib/components/docs/examples/toggle-states-example.svelte?example';
+  import ToggleControlledExample from '$lib/components/docs/examples/toggle-controlled-example.svelte';
+  import toggleControlledExampleSource from '$lib/components/docs/examples/toggle-controlled-example.svelte?example';
+  import ToggleFormExample from '$lib/components/docs/examples/toggle-form-example.svelte';
+  import toggleFormExampleSource from '$lib/components/docs/examples/toggle-form-example.svelte?example';
 </script>
 
 # Toggle
 
-Toggle is a two-state button for options that can be turned on and off. Its native `aria-pressed` state, keyboard behavior, and focus ring work without extra wiring. Use a concise `aria-label` whenever the visible content is only an icon.
+## Default
 
-<DocsExample title="Toggle" source={toggleExampleSource} htmlSource={toggleExampleHtmlSource}><ToggleExample /></DocsExample>
+Use the default `children` snippet or slot for a stable label that describes the pressed state.
 
-## Variants and sizes
+<DocsExample title="Default" source={toggleDefaultExampleSource}><ToggleDefaultExample /></DocsExample>
 
-Use `variant="outline"` when the control needs a persistent boundary. The `sm`, `default`, and `lg` sizes accept text or icons; `icon-sm`, `icon`, and `icon-lg` create square icon controls. Toggle labels always use the system's `text-sm` scale.
+## Variants
+
+Set `variant="outline"` when the control needs a persistent boundary.
+
+<DocsExample title="Variants" source={toggleVariantsExampleSource}><ToggleVariantsExample /></DocsExample>
+
+## Sizes
+
+Use a text `size` for labeled actions or an icon size with an accessible name.
+
+<DocsExample title="Sizes" source={toggleSizesExampleSource}><ToggleSizesExample /></DocsExample>
+
+## Pressed and disabled
+
+Set `pressed` for an option that starts on and `disabled` when it cannot be changed.
+
+<DocsExample title="Pressed and disabled" source={toggleStatesExampleSource}><ToggleStatesExample /></DocsExample>
 
 ## Controlled state
 
-Set `controlled` when the parent owns `pressed`. The toggle calls `onpressedchange` with the requested next value but waits for the parent to update `pressed`; it does not change its own state. Toggle Group uses this mode for its items.
+Set `controlled` and apply the requested `pressed` value when handling the change.
+
+<DocsExample title="Controlled state" source={toggleControlledExampleSource}><ToggleControlledExample /></DocsExample>
+
+## Form button types
+
+Svelte only: set `type` to submit or reset a surrounding form; the HTML toggle always uses a button.
+
+<DocsExample title="Form button types" source={toggleFormExampleSource}><ToggleFormExample /></DocsExample>

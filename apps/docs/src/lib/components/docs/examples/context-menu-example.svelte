@@ -1,11 +1,11 @@
 <script>
-  import { AesirContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from '@aesir/svelte';
+  import { AesirButton, AesirContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem } from '@aesir/svelte';
   let selected = $state('Right-click the surface');
 </script>
 
 <AesirContextMenu style="width: 100%">
   <ContextMenuTrigger>
-    <button class="surface" type="button">{selected}</button>
+    <div class="surface"><AesirButton variant="outline">{selected}</AesirButton></div>
   </ContextMenuTrigger>
   <ContextMenuContent aria-label="File actions">
     <ContextMenuItem icon="copy" shortcut="C" onclick={() => (selected = 'Copied')}>Copy</ContextMenuItem>
@@ -25,13 +25,5 @@
     padding: var(--ds-spacing-6);
     border: 1px dashed var(--ds-border);
     border-radius: var(--ds-radius-lg);
-    color: var(--ds-foreground-muted);
-    outline: none;
-    background: transparent;
-    font: inherit;
-    text-align: center;
-  }
-  .surface:focus-visible {
-    box-shadow: 0 0 0 2px var(--ds-accent-ring);
   }
 </style>

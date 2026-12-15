@@ -1,6 +1,7 @@
 <script>
   import { AesirSidebar, AesirIcon, AesirButton } from '@aesir/svelte';
 
+  let { mode = 'responsive' } = $props();
   let value = $state('installation');
   let expanded = $state(['guide', 'building', 'reference']);
   let collapsed = $state(false);
@@ -85,9 +86,10 @@
   ];
 </script>
 
-<div class="documentation-tree">
+<div class="documentation-tree" data-mode={mode}>
   <AesirSidebar
     title="Documentation"
+    {mode}
     variant="app"
     branchBehavior="navigate"
     treeLines
@@ -102,7 +104,7 @@
     bind:value
     bind:expanded
     sticky={false}
-    style="--aesir-sidebar-height: 34rem;"
+    style="--aesir-sidebar-height: 100dvh;"
   >
     {#snippet header()}
       <div class="tree-heading">
@@ -156,11 +158,17 @@
   .document-body {
     padding: var(--ds-spacing-4);
   }
+  .documentation-tree[data-mode='mobile'] {
+    flex-direction: column;
+  }
+  .documentation-tree[data-mode='mobile'] .desktop-collapse {
+    display: none;
+  }
   @media (max-width: 1023px) {
-    .documentation-tree {
+    .documentation-tree:not([data-mode='desktop']) {
       flex-direction: column;
     }
-    .desktop-collapse {
+    .documentation-tree:not([data-mode='desktop']) .desktop-collapse {
       display: none;
     }
   }

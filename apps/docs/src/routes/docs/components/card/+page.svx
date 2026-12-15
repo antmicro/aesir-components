@@ -7,16 +7,23 @@ icon: IdCard
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import CardExample from '$lib/components/docs/examples/card-example.svelte';
-	import cardExampleSource from '$lib/components/docs/examples/card-example.svelte?example';
-	import cardExampleHtmlSource from '$lib/components/docs/examples/card-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import CardDefaultExample from '$lib/components/docs/examples/card-default-example.svelte';
+  import cardDefaultExampleSource from '$lib/components/docs/examples/card-default-example.svelte?example';
+  import CardExample from '$lib/components/docs/examples/card-example.svelte';
+  import cardExampleSource from '$lib/components/docs/examples/card-example.svelte?example';
 </script>
 
 # Card
 
-A single component with simple props for its title and optional snippets for header actions and footer content. Titles are neutral text by default; use `titleElement` when a card title belongs in the page heading hierarchy.
+## Default
 
-<DocsExample title="Card" source={cardExampleSource} htmlSource={cardExampleHtmlSource}>
-	<CardExample />
-</DocsExample>
+Use `title` in Svelte or `card-title` in HTML to identify the item.
+
+<DocsExample title="Default" source={cardDefaultExampleSource}><CardDefaultExample /></DocsExample>
+
+## Status and actions
+
+Put a status in `headerAction` and a related action in `footer`; HTML uses the matching named slots.
+
+<DocsExample title="Status and actions" source={cardExampleSource}><CardExample /></DocsExample>

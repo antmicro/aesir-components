@@ -9,11 +9,13 @@
   import favicon from '$lib/assets/favicon.svg';
   import faviconDark from '$lib/assets/favicon-dark.svg';
   import SiteHeader from '$lib/components/site-header.svelte';
+  import { provideDocsPlatform } from '$lib/docs/platform-context.svelte.js';
   import { markdownCopy } from '$lib/components/docs/markdown-copy.js';
   import { AesirToaster } from '@aesir/svelte/components/aesir-toast';
   import { normalizePathname } from '$lib/utils.js';
   import { ModeWatcher, mode } from 'mode-watcher';
   let { children } = $props();
+  provideDocsPlatform();
 
   const isColoredToastPreview = $derived(normalizePathname(page.url.pathname) === '/examples/toast-colored');
 
@@ -38,7 +40,7 @@
   <meta name="theme-color" content={mode.current === 'dark' ? '#000000' : '#ffffff'} />
 </svelte:head>
 <ModeWatcher />
-{#if !isColoredToastPreview && !page.url.pathname.includes('/examples/navbar/')}
+{#if !isColoredToastPreview && !/\/examples\/(navbar|sidebar)\//.test(page.url.pathname)}
   <a href="#main-content" class="skip-link">Skip to content</a>
   <SiteHeader />
 {/if}

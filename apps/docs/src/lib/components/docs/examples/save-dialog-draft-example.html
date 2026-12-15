@@ -1,0 +1,27 @@
+<aesir-button id="rename-workspace" variant="outline">Rename workspace</aesir-button>
+<span id="workspace-name" role="status">Design System</span>
+<aesir-dialog id="rename-dialog" dialog-title="Rename workspace" description="This name appears in workspace navigation." has-footer>
+  <aesir-input id="workspace-draft" label="Workspace name"></aesir-input>
+  <aesir-button slot="footer" id="discard-draft" variant="ghost">Cancel</aesir-button>
+  <aesir-button slot="footer" id="save-draft">Save name</aesir-button>
+</aesir-dialog>
+<script>
+  const dialog = document.querySelector('#rename-dialog');
+  const name = document.querySelector('#workspace-name');
+  const draft = document.querySelector('#workspace-draft');
+  const save = document.querySelector('#save-draft');
+
+  document.querySelector('#rename-workspace').addEventListener('click', () => {
+    draft.value = name.textContent;
+    save.disabled = false;
+    dialog.open = true;
+  });
+  draft.addEventListener('input', () => {
+    queueMicrotask(() => (save.disabled = !draft.value.trim()));
+  });
+  document.querySelector('#discard-draft').addEventListener('click', () => (dialog.open = false));
+  save.addEventListener('click', () => {
+    name.textContent = draft.value.trim();
+    dialog.open = false;
+  });
+</script>

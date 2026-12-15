@@ -1,18 +1,27 @@
-<aesir-collapsible collapsible-title="View usage breakdown" trigger-position="bottom" open>
-  <strong>Preview environment usage · This week</strong>
-  <p>72 / 100 compute hours · 72%</p>
-  <dl>
-    <div>
-      <dt>Documentation previews</dt>
-      <dd>38h</dd>
+<div class="billing-example">
+  <aesir-collapsible collapsible-title="View usage breakdown" trigger-position="bottom" open>
+    <div class="billing-example__heading">
+      <strong>Preview environment usage</strong>
+      <aesir-badge variant="outline">This week</aesir-badge>
     </div>
-    <div>
-      <dt>Visual regression tests</dt>
-      <dd>21h</dd>
+    <div class="billing-example__meter" aria-label="72 of 100 compute hours used">
+      <span>72 / 100 compute hours</span>
+      <span>72%</span>
+      <div><span></span></div>
     </div>
-    <div>
-      <dt>Package builds</dt>
-      <dd>13h</dd>
-    </div>
-  </dl>
-</aesir-collapsible>
+    <dl>
+      <div>
+        <dt>Documentation previews</dt>
+        <dd>38h</dd>
+      </div>
+      <div>
+        <dt>Visual regression tests</dt>
+        <dd>21h</dd>
+      </div>
+      <div>
+        <dt>Package builds</dt>
+        <dd>13h</dd>
+      </div>
+    </dl>
+  </aesir-collapsible>
+</div>

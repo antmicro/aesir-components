@@ -1,0 +1,12 @@
+<aesir-dropdown id="project-picker" error align="start" items='[{"label":"Documentation","value":"docs"},{"label":"Infrastructure","value":"infra"}]'>
+  <aesir-button id="project-choice" variant="outline">Choose a project</aesir-button>
+</aesir-dropdown>
+<p id="project-error">Choose a project to continue.</p>
+<script>
+  const picker = document.querySelector('#project-picker');
+  picker.addEventListener('select', ({ detail }) => {
+    picker.error = false;
+    document.querySelector('#project-choice').textContent = detail.label;
+    document.querySelector('#project-error').hidden = true;
+  });
+</script>

@@ -1,29 +1,22 @@
 <script>
+  import { onMount } from 'svelte';
   import { resolveInternalHref } from '$lib/utils.js';
   import DocsExample from './docs-example.svelte';
-  import source from './examples/sidebar-app-example.svelte?example';
 
+  let { title, route, source } = $props();
   let viewport = $state('desktop');
-  const mobile = $derived(viewport === 'mobile');
-  const frameHeight = $derived(mobile ? 560 : 520);
-  const src = $derived(`${resolveInternalHref('/examples/sidebar/app/')}?mode=${mobile ? 'mobile' : 'desktop'}`);
+  const height = $derived(viewport === 'mobile' ? 560 : 520);
+  const src = $derived(resolveInternalHref(`${route}?mode=${viewport}`));
+  onMount(() => {
+    if (window.matchMedia('(max-width: 40rem)').matches) viewport = 'mobile';
+  });
 </script>
 
-<DocsExample title="App sidebar" {source} bind:viewport height={frameHeight} openHref={src} contentless>
-  <div class="sandbox__viewport">
-    <div class="sandbox__stage"><iframe title="App sidebar" {src} loading="lazy" height={frameHeight}></iframe></div>
-  </div>
+<DocsExample {title} {source} bind:viewport {height} openHref={route} contentless>
+  <iframe {title} {src} loading="lazy" {height}></iframe>
 </DocsExample>
 
 <style>
-  .sandbox__viewport {
-    background: var(--ds-background-secondary);
-  }
-  .sandbox__stage {
-    position: relative;
-    width: 100%;
-    margin-inline: auto;
-  }
   iframe {
     display: block;
     width: 100%;

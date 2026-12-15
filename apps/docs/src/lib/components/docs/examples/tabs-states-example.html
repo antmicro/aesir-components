@@ -1,0 +1,22 @@
+<div class="example-stack">
+  <aesir-tabs
+    items='[{"value":"activity","label":"Activity","content":"No recent changes."},{"value":"deployments","label":"Deployments","content":"Release 2.4 is live."}]'
+    activation-mode="automatic"
+    label="Automatic activation"
+  ></aesir-tabs>
+  <aesir-tabs
+    items='[{"value":"activity","label":"Activity","content":"No recent changes."},{"value":"deployments","label":"Deployments","content":"Release 2.4 is live."}]'
+    activation-mode="manual"
+    id="manual-tabs"
+    label="Manual activation"
+  ></aesir-tabs>
+  <aesir-tabs
+    items='[{"value":"activity","label":"Activity","content":"No recent changes."},{"value":"deployments","label":"Deployments","content":"Release 2.4 is live."}]'
+    disabled
+    label="Disabled tabs"
+  ></aesir-tabs>
+</div>
+
+<script>
+  document.querySelector('#manual-tabs').loop = false;
+</script>

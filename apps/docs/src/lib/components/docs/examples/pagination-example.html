@@ -1,1 +1,9 @@
-<aesir-pagination page="6" total-pages="18"></aesir-pagination>
+<div class="example">
+  <aesir-pagination id="results-pages" page="6" total-pages="18"></aesir-pagination>
+  <p id="results-page">Page 6 of 18</p>
+</div>
+<script>
+  document.querySelector('#results-pages').addEventListener('pagechange', ({ detail }) => {
+    document.querySelector('#results-page').textContent = 'Page ' + detail.page + ' of 18';
+  });
+</script>

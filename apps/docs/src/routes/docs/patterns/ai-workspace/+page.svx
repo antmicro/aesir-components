@@ -18,7 +18,7 @@ icon: brain-circuit
 
 # AI workspace
 
-Combine project navigation, conversation history, context, and file handling around a focused chat surface.
+A project sidebar alongside an AI chat, with conversation history and a message composer.
 
 <DocsExample title="AI workspace" source={aiWorkspaceSource} openHref={fullExampleHref} contentless>
 	<AiWorkspaceExample />

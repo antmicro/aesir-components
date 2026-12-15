@@ -20,6 +20,7 @@
     htmlLabel = 'HTML',
     viewportLabel = 'Preview size',
     openHref,
+    openLabel = 'Open full-size example',
     height,
     toolbar,
     children,
@@ -77,9 +78,9 @@
         <AesirToggleGroupItem value="mobile" aria-label="Mobile preview"><AesirIcon name="smartphone" size={16} /></AesirToggleGroupItem>
       </AesirToggleGroup>
       {#if openHref}
-        <AesirTooltip content="Open full-size example">
+        <AesirTooltip content={openLabel}>
           {#snippet trigger(props)}
-            <AesirButton {...props} variant="ghost" size="icon-sm" href={resolveInternalHref(openHref)} target="_blank" rel="noreferrer" aria-label="Open full-size example">
+            <AesirButton {...props} variant="ghost" size="icon-sm" href={resolveInternalHref(openHref)} target="_blank" rel="noreferrer" aria-label={openLabel}>
               <AesirIcon name="arrow-up-right" size={16} />
             </AesirButton>
           {/snippet}

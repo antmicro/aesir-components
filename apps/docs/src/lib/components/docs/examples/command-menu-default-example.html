@@ -1,0 +1,7 @@
+<aesir-button id="open-command-menu-default">Find a command</aesir-button>
+<aesir-command-menu id="command-menu-default" groups='[{"label":"Projects","items":[{"id":"new","label":"New project"},{"id":"open","label":"Open project"}]}]'></aesir-command-menu>
+<script>
+  const panel = document.querySelector('#command-menu-default');
+  document.querySelector('#open-command-menu-default').addEventListener('click', () => (panel.open = true));
+  panel.shortcut = false;
+</script>

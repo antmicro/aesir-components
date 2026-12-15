@@ -10,5 +10,5 @@ icon: TableProperties
 	import source from '$lib/components/docs/examples/data-table/data-table-pattern-example.svelte?example';
 </script>
 # Data table
-This fleet example combines search, filters, sorting, pagination, row actions, and bulk selection. The columns keep their widths when the rows are sorted; the header checkbox selects only the visible page.
+A fleet management table with filters, row details, and bulk actions.
 <DocsExample title="Data table" {source}><Example /></DocsExample>

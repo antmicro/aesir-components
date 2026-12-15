@@ -1,0 +1,7 @@
+<aesir-button id="choose-tag-input-options">Choose teams</aesir-button>
+<aesir-tag-input id="tag-input-options" label="Teams" options='["Design","Research","Support"]'></aesir-tag-input>
+<script type="module">
+  document.querySelector('#choose-tag-input-options').addEventListener('click', () => {
+    document.querySelector('#tag-input-options').open = true;
+  });
+</script>

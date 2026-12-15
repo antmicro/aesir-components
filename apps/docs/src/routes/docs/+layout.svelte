@@ -1,10 +1,9 @@
 <script>
   import { ComponentApi, DocsBreadcrumb, DocsCommand, DocsPageNav, DocsSidebar, DocsToc } from '$lib/components/docs';
-  import { setDocsPlatform } from '$lib/docs/platform-context.svelte.js';
+  import ComponentGuidePage from '$lib/components/docs/component-guide-page.svelte';
 
   let { children, data } = $props();
-  const platform = $state({ value: 'svelte' });
-  setDocsPlatform(platform);
+  const showToc = $derived(data.currentPage?.group !== 'Examples');
 </script>
 
 <svelte:head>
@@ -18,26 +17,32 @@
     <div class="docs-layout__content">
       <div class="docs-layout__content-inner">
         <DocsCommand pages={data.searchIndex} />
-        <div class="docs-layout__article-grid">
+        <div class={['docs-layout__article-grid', { 'with-toc': showToc }]}>
           <main id="main-content" class="docs-layout__main" data-docs-content tabindex="-1">
-            <div class="docs-content docs-layout__article">
+            <div class={['docs-content docs-layout__article', { 'docs-layout__article--examples': !showToc }]}>
               <div>
                 {#if data.breadcrumbs?.length > 1}
                   <div class="docs-layout__breadcrumb">
                     <DocsBreadcrumb items={data.breadcrumbs} />
                   </div>
                 {/if}
-                <div class="docs-markdown">
-                  {@render children?.()}
-                  <ComponentApi route={data.currentPage?.href} />
-                </div>
+                {#if data.guidance.length}
+                  <ComponentGuidePage title={data.currentPage.title} route={data.currentPage.href} guidance={data.guidance} sources={data.sources}>
+                    {@render children?.()}
+                  </ComponentGuidePage>
+                {:else}
+                  <div class="docs-markdown">
+                    {@render children?.()}
+                    <ComponentApi route={data.currentPage?.href} />
+                  </div>
+                {/if}
               </div>
               <div class="docs-layout__page-nav">
                 <DocsPageNav previous={data.previousPage} next={data.nextPage} />
               </div>
             </div>
           </main>
-          <DocsToc />
+          {#if showToc}<DocsToc />{/if}
         </div>
       </div>
     </div>
@@ -127,8 +132,19 @@
   }
 
   @media (min-width: 80rem) {
-    .docs-layout__article-grid {
+    .docs-layout__article-grid.with-toc {
       grid-template-columns: minmax(0, 1fr) 16rem;
+    }
+
+    .docs-layout__article--examples {
+      --examples-text-width: calc(100% - 16rem - var(--ds-spacing-10));
+    }
+
+    .docs-layout__article--examples .docs-layout__breadcrumb,
+    .docs-layout__article--examples .docs-layout__page-nav,
+    .docs-layout__article--examples :global(.docs-markdown > :not(.docs-example)) {
+      width: var(--examples-text-width);
+      margin-inline: auto;
     }
   }
 </style>

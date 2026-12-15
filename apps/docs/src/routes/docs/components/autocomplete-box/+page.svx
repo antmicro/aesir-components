@@ -5,16 +5,49 @@ groupOrder: 4
 order: 7
 icon: Search
 ---
+
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import Example from '$lib/components/docs/examples/autocomplete-box-example.svelte';
-	import source from '$lib/components/docs/examples/autocomplete-box-example.svelte?example';
-	import htmlSource from '$lib/components/docs/examples/autocomplete-box-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import AutocompleteBoxExample from '$lib/components/docs/examples/autocomplete-box-example.svelte';
+  import autocompleteBoxExampleSource from '$lib/components/docs/examples/autocomplete-box-example.svelte?example';
+  import AutocompleteBoxValidationExample from '$lib/components/docs/examples/autocomplete-box-validation-example.svelte';
+  import autocompleteBoxValidationExampleSource from '$lib/components/docs/examples/autocomplete-box-validation-example.svelte?example';
+  import AutocompleteBoxDisabledExample from '$lib/components/docs/examples/autocomplete-box-disabled-example.svelte';
+  import autocompleteBoxDisabledExampleSource from '$lib/components/docs/examples/autocomplete-box-disabled-example.svelte?example';
+  import AutocompleteBoxListedExample from '$lib/components/docs/examples/autocomplete-box-listed-example.svelte';
+  import autocompleteBoxListedExampleSource from '$lib/components/docs/examples/autocomplete-box-listed-example.svelte?example';
+  import AutocompleteBoxOpenExample from '$lib/components/docs/examples/autocomplete-box-open-example.svelte';
+  import autocompleteBoxOpenExampleSource from '$lib/components/docs/examples/autocomplete-box-open-example.svelte?example';
 </script>
+
 # Autocomplete box
-Autocomplete Box combines text search with a selectable list. Use it for larger option sets where a native select becomes slow to scan. The first enabled result is highlighted automatically, so Enter selects the highest-ranked match while typing.
 
-Use `name` to submit the selected value in a form. `filter` overrides default case-insensitive label matching; `maxResults` limits displayed matches.
+## Default
 
-Set `allowCustomValue={false}` when the value must be one of the listed options. Typed text that has not been selected will not be submitted.
-<DocsExample title="Autocomplete box" {source} {htmlSource}><Example /></DocsExample>
+Pass city names in `options` and give the search field a visible `label`.
+
+<DocsExample title="Default" source={autocompleteBoxExampleSource}><AutocompleteBoxExample /></DocsExample>
+
+## Error placement
+
+Set `errorPlacement` to show the error below the input or beside its label.
+
+<DocsExample title="Error placement" source={autocompleteBoxValidationExampleSource}><AutocompleteBoxValidationExample /></DocsExample>
+
+## Unavailable search
+
+Set `disabled` while the list of matching offices is unavailable.
+
+<DocsExample title="Unavailable search" source={autocompleteBoxDisabledExampleSource}><AutocompleteBoxDisabledExample /></DocsExample>
+
+## Choose a listed destination
+
+Svelte only: the element does not expose `allowCustomValue`, `loop`, or `touched` for validated, keyboard-driven selection.
+
+<DocsExample title="Choose a listed destination" source={autocompleteBoxListedExampleSource}><AutocompleteBoxListedExample /></DocsExample>
+
+## Open suggestions from an action
+
+Set `open` from a button when the workflow starts outside the field.
+
+<DocsExample title="Open suggestions from an action" source={autocompleteBoxOpenExampleSource}><AutocompleteBoxOpenExample /></DocsExample>

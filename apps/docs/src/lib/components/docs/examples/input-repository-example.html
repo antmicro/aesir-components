@@ -1,0 +1,7 @@
+<aesir-input id="repository" type="url" label="Repository URL" value="http://example.org/repo" error="Use an HTTPS URL."></aesir-input>
+<script>
+  const field = document.querySelector('#repository');
+  field.addEventListener('input', () => {
+    field.error = field.value && !field.value.startsWith('https://') ? 'Use an HTTPS URL.' : '';
+  });
+</script>

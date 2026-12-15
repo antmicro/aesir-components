@@ -7,14 +7,39 @@ icon: circle-dot
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import RadioExample from '$lib/components/docs/examples/radio-example.svelte';
-	import radioExampleSource from '$lib/components/docs/examples/radio-example.svelte?example';
-	import radioExampleHtmlSource from '$lib/components/docs/examples/radio-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import RadioDefaultExample from '$lib/components/docs/examples/radio-default-example.svelte';
+  import radioDefaultExampleSource from '$lib/components/docs/examples/radio-default-example.svelte?example';
+  import RadioStatesExample from '$lib/components/docs/examples/radio-states-example.svelte';
+  import radioStatesExampleSource from '$lib/components/docs/examples/radio-states-example.svelte?example';
+  import RadioExample from '$lib/components/docs/examples/radio-example.svelte';
+  import radioExampleSource from '$lib/components/docs/examples/radio-example.svelte?example';
+  import RadioRequiredExample from '$lib/components/docs/examples/radio-required-example.svelte';
+  import radioRequiredExampleSource from '$lib/components/docs/examples/radio-required-example.svelte?example';
 </script>
 
 # Radio
 
-Radio controls select one value from a small set of mutually exclusive options. Bind each option to the same `group` value.
+## Default
 
-<DocsExample title="Radio" source={radioExampleSource} htmlSource={radioExampleHtmlSource}><RadioExample /></DocsExample>
+Give the options the same `name` and selected `group` so choosing one clears the other.
+
+<DocsExample title="Default" source={radioDefaultExampleSource}><RadioDefaultExample /></DocsExample>
+
+## Unavailable options
+
+Set `readonly` on a fixed selection and `disabled` on options that cannot be chosen.
+
+<DocsExample title="Unavailable options" source={radioStatesExampleSource}><RadioStatesExample /></DocsExample>
+
+## Compare plans
+
+Use `description` to explain the difference between the available plans.
+
+<DocsExample title="Compare plans" source={radioExampleSource}><RadioExample /></DocsExample>
+
+## Require a choice
+
+Use the same `name` for the group and set `required` when shipping cannot proceed without a delivery choice.
+
+<DocsExample title="Require a choice" source={radioRequiredExampleSource}><RadioRequiredExample /></DocsExample>

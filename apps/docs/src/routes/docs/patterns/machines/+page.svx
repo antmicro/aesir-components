@@ -10,8 +10,6 @@ icon: monitor
 
 # Machines
 
-Inspect a sample machine, schedule power actions, and search simulated live or historical logs. Type a date filter such as `DATE:24-11-2026` alongside your search text, or use **Select period** to choose dates and UTC times. Use `..` for a range and `T` for times, as in `DATE:24-11-2026T23:55..25-11-2026T00:05`.
+A machine dashboard with status history, logs, metrics, and power controls.
 
 <MachinesSandbox />
-
-The example source is in `packages/aesir-html/examples/`.

@@ -1,0 +1,10 @@
+<aesir-tree-view
+  label="Choose a folder"
+  select-branches
+  id="folder-tree"
+  items='[{"value":"src","label":"src","items":[{"value":"app","label":"app.ts"}]},{"value":"readme","label":"README.md"}]'
+></aesir-tree-view>
+<script>
+  const tree = document.querySelector('#folder-tree');
+  tree.lines = false;
+</script>

@@ -13,7 +13,6 @@ groupOrder: 2
 	import combinedIconExampleHtmlSource from '$lib/components/docs/examples/combined-icon-example.html?example';
 	import CustomIconsExample from '$lib/components/docs/examples/custom-icons-example.svelte';
 	import customIconsExampleSource from '$lib/components/docs/examples/custom-icons-example.svelte?example';
-	import customIconsExampleHtmlSource from '$lib/components/docs/examples/custom-icons-example.html?example';
 	import IconExample from '$lib/components/docs/examples/icon-example.svelte';
 	import iconExampleSource from '$lib/components/docs/examples/icon-example.svelte?example';
 	import iconExampleHtmlSource from '$lib/components/docs/examples/icon-example.html?example';
@@ -26,13 +25,17 @@ groupOrder: 2
 	import IconSwapExample from '$lib/components/docs/examples/icon-swap-example.svelte';
 	import iconSwapExampleSource from '$lib/components/docs/examples/icon-swap-example.svelte?example';
 	import iconSwapExampleHtmlSource from '$lib/components/docs/examples/icon-swap-example.html?example';
+  import IconDirectionExample from '$lib/components/docs/examples/icon-direction-example.svelte';
+  import IconDirectionExampleSource from '$lib/components/docs/examples/icon-direction-example.svelte?example';
+  import IconSwapStatesExample from '$lib/components/docs/examples/icon-swap-states-example.svelte';
+  import IconSwapStatesExampleSource from '$lib/components/docs/examples/icon-swap-states-example.svelte?example';
 </script>
 
 # Icons
 
 Aesir wraps Lucide and project-specific SVGs behind one component. Import individual icon modules for application code; use a registered `name` when the icon is selected dynamically.
 
-## Basic usage
+## Default
 
 Pass an imported Lucide component through `icon`. Individual imports let the bundler include only the icons the application uses.
 
@@ -42,7 +45,7 @@ Pass an imported Lucide component through `icon`. Individual imports let the bun
 
 ## Size, color, and controls
 
-Icons use `1em` by default and inherit `currentColor`. Set an explicit size for controls or display icons. Icon-only buttons require an accessible label on the button; their icons remain decorative.
+Set `size` to align icons with text and label the button when the icon is its only content.
 
 <DocsExample title="Icon properties" source={iconPropertiesExampleSource} htmlSource={iconPropertiesExampleHtmlSource}>
 	<IconPropertiesExample />
@@ -56,7 +59,21 @@ Forwarded `class`, `style`, and SVG attributes make state-driven styling possibl
 	<IconStateExample />
 </DocsExample>
 
-Use `AesirIconSwap` when one action changes between two icons. Both icons stay mounted, so the transition can reverse without replacing the SVG node.
+## Direction and stroke weight
+
+Svelte only: use `mirrored` for direction and `absoluteStrokeWidth` to maintain the stroke weight at a larger size.
+
+<DocsExample title="Direction and stroke weight" source={IconDirectionExampleSource}><IconDirectionExample /></DocsExample>
+
+## Two icon states
+
+Set `active` to display the second icon specified by `activeName` or `active-name`.
+
+<DocsExample title="Two icon states" source={IconSwapStatesExampleSource}><IconSwapStatesExample /></DocsExample>
+
+## Bookmark a project
+
+Drive `active` and the button’s pressed state from the same bookmark setting.
 
 <DocsExample title="Icon swap" source={iconSwapExampleSource} htmlSource={iconSwapExampleHtmlSource}>
 	<IconSwapExample />
@@ -72,17 +89,10 @@ Nested content renders inside the outer SVG. Keep all geometry inside its view b
 
 ## Custom icons
 
-Project-specific SVG components use the same `AesirIcon` API as Lucide icons.
+Svelte only: pass a project-specific SVG component through `icon`; the HTML element accepts registered names.
 
-<DocsExample title="Custom icons" source={customIconsExampleSource} htmlSource={customIconsExampleHtmlSource}>
+<DocsExample title="Custom icons" source={customIconsExampleSource}>
 	<CustomIconsExample />
 </DocsExample>
 
 A custom icon component should accept `color`, `size`, and `mirrored`, spread remaining attributes onto its root `<svg>`, and define only its view box and geometry. Render it through `<AesirIcon icon={MyIcon} />`, not directly.
-
-## Guidelines
-
-- Use `16` or `20` pixel icons in text and controls, and `24` for larger UI elements.
-- Match icon stroke weight to adjacent text.
-- Prefer `currentColor` so icons follow interactive and theme states.
-- Animate `transform` and `opacity`, and provide a reduced-motion fallback.

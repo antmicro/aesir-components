@@ -7,27 +7,55 @@ icon: badge
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import BadgeExample from '$lib/components/docs/examples/badge-example.svelte';
-	import badgeExampleSource from '$lib/components/docs/examples/badge-example.svelte?example';
-	import badgeExampleHtmlSource from '$lib/components/docs/examples/badge-example.html?example';
-	import PillExample from '$lib/components/docs/examples/pill-example.svelte';
-	import pillExampleSource from '$lib/components/docs/examples/pill-example.svelte?example';
-	import pillExampleHtmlSource from '$lib/components/docs/examples/pill-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import BadgeDefaultExample from '$lib/components/docs/examples/badge-default-example.svelte';
+  import badgeDefaultExampleSource from '$lib/components/docs/examples/badge-default-example.svelte?example';
+  import BadgeVariantsExample from '$lib/components/docs/examples/badge-variants-example.svelte';
+  import badgeVariantsExampleSource from '$lib/components/docs/examples/badge-variants-example.svelte?example';
+  import BadgeSizesExample from '$lib/components/docs/examples/badge-sizes-example.svelte';
+  import badgeSizesExampleSource from '$lib/components/docs/examples/badge-sizes-example.svelte?example';
+  import BadgeIdentifierExample from '$lib/components/docs/examples/badge-identifier-example.svelte';
+  import badgeIdentifierExampleSource from '$lib/components/docs/examples/badge-identifier-example.svelte?example';
+  import PillExample from '$lib/components/docs/examples/pill-example.svelte';
+  import pillExampleSource from '$lib/components/docs/examples/pill-example.svelte?example';
+  import PillDefaultExample from '$lib/components/docs/examples/pill-default-example.svelte';
+  import pillDefaultExampleSource from '$lib/components/docs/examples/pill-default-example.svelte?example';
 </script>
 
 # Badge
 
-Use Badge for compact metadata, categories, and statuses. Use `AesirPill` when the label is a link.
+## Default
 
-<DocsExample title="Badge usage example" source={badgeExampleSource} htmlSource={badgeExampleHtmlSource}><BadgeExample /></DocsExample>
+Place a short status in the default `children` snippet or slot.
 
-Variants are `default`, `secondary`, `outline`, `accent`, `info`, `success`, `warning`, and `destructive`. Sizes are `xs`, `sm`, `default`, and `lg`. Keep labels short and include text or an icon instead of communicating state through color alone.
+<DocsExample title="Default" source={badgeDefaultExampleSource}><BadgeDefaultExample /></DocsExample>
 
-## Pill
+## Variants
 
-Pill is the link counterpart to Badge. Use it for navigation, not actions.
+Choose `variant` by meaning and keep the state visible as text.
 
-<DocsExample title="Pill link usage example" source={pillExampleSource} htmlSource={pillExampleHtmlSource}><PillExample /></DocsExample>
+<DocsExample title="Variants" source={badgeVariantsExampleSource}><BadgeVariantsExample /></DocsExample>
 
-Sizes are `sm`, `default`, and `lg`.
+## Sizes
+
+Use `size` to match the density of the surrounding list.
+
+<DocsExample title="Sizes" source={badgeSizesExampleSource}><BadgeSizesExample /></DocsExample>
+
+## Version label
+
+Use `font="mono"` for identifiers such as build numbers.
+
+<DocsExample title="Version label" source={badgeIdentifierExampleSource}><BadgeIdentifierExample /></DocsExample>
+
+## Linked label
+
+Use a Pill with `href` to navigate to a related page.
+
+<DocsExample title="Linked label" source={pillDefaultExampleSource}><PillDefaultExample /></DocsExample>
+
+## Pill sizes
+
+Use `size` to match linked labels to their surrounding text.
+
+<DocsExample title="Pill sizes" source={pillExampleSource}><PillExample /></DocsExample>

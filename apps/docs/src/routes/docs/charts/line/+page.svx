@@ -7,13 +7,25 @@ icon: chart-line
 
 <script>
   import ChartExample from '$lib/components/docs/examples/chart-example.svelte';
+  import { DocsExample } from '$lib/components/docs';
+  import ErrorSampleGapExample from '$lib/components/docs/examples/error-sample-gap-example.svelte';
+  import errorSampleGapExampleSource from '$lib/components/docs/examples/error-sample-gap-example.svelte?example';
+  import errorSampleGapExampleHtmlSource from '$lib/components/docs/examples/error-sample-gap-example.html?example';
 </script>
 
 # Line
 
-Show how values change across an ordered axis, usually time.
+## Default
+
+Pass ordered samples in `data` to show a trend over time.
 
 <ChartExample name="line" title="Line chart" />
+
+## Show a missing sample as a gap
+
+Pass `null` for a missing sample and keep a zero reading as a valid value.
+
+<DocsExample title="Show a missing sample as a gap" source={errorSampleGapExampleSource} htmlSource={errorSampleGapExampleHtmlSource}><ErrorSampleGapExample /></DocsExample>
 
 ## Curve
 
@@ -59,12 +71,12 @@ Set `seriesKey` when each row holds one series value.
 
 ## Annotations
 
-`annotations` marks thresholds, periods, and events. A `y` value draws a horizontal line, an `x` value a vertical one, and a `[from, to]` pair shades a band. Marks outside the visible range are left out, so set `yMin` and `yMax` to keep a threshold in view.
+Use `annotations` to mark a threshold, a moment, or a time range.
 
 <ChartExample name="line/annotations" title="Annotations" />
 
 ## Value colors
 
-`valueColors` colors a single-series line or area by value. Each stop sets the color at a value, and the line blends between stops, here from blue through yellow to red as usage rises.
+Set `valueColors` to change the line color as it crosses value thresholds.
 
 <ChartExample name="line/value-colors" title="Value colors" />

@@ -7,43 +7,64 @@ icon: message-square-more
 ---
 
 <script>
-	import { resolveInternalHref } from '$lib/utils.js';
-	import { DocsExample } from '$lib/components/docs';
-	import ToastExample from '$lib/components/docs/examples/toast-example.svelte';
-	import toastExampleSource from '$lib/components/docs/examples/toast-example.svelte?example';
-	import toastExampleHtmlSource from '$lib/components/docs/examples/toast-example.html?example';
-	import toastColoredSource from '$lib/components/docs/examples/toast-colored-example.svelte?example';
-	import toastColoredHtmlSource from '$lib/components/docs/examples/toast-colored-example.html?example';
-	const coloredPreview = resolveInternalHref('/examples/toast-colored/');
-	import ToastColorExample from '$lib/components/docs/examples/toast-color-example.svelte';
-	import toastColorSource from '$lib/components/docs/examples/toast-color-example.svelte?example';
-	import toastColorHtmlSource from '$lib/components/docs/examples/toast-color-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import { AesirButton, toast } from '@aesir/svelte';
+  import toastDefaultExampleSource from '$lib/components/docs/examples/toast-default-example.svelte?example';
+  import ToastExample from '$lib/components/docs/examples/toast-example.svelte';
+  import toastExampleSource from '$lib/components/docs/examples/toast-example.svelte?example';
+  import ToastUndoExample from '$lib/components/docs/examples/toast-undo-example.svelte';
+  import toastUndoExampleSource from '$lib/components/docs/examples/toast-undo-example.svelte?example';
+  import ToastDismissExample from '$lib/components/docs/examples/toast-dismiss-example.svelte';
+  import toastDismissExampleSource from '$lib/components/docs/examples/toast-dismiss-example.svelte?example';
+  import toastColoredExampleSource from '$lib/components/docs/examples/toast-colored-example.svelte?example';
+  import { resolveInternalHref } from '$lib/utils.js';
+  const coloredPreview = resolveInternalHref('/examples/toast-colored/');
+  import ToastColorExample from '$lib/components/docs/examples/toast-color-example.svelte';
+  import toastColorExampleSource from '$lib/components/docs/examples/toast-color-example.svelte?example';
+  import ToastLoadingExample from '$lib/components/docs/examples/toast-loading-example.svelte';
+  import toastLoadingExampleSource from '$lib/components/docs/examples/toast-loading-example.svelte?example';
 </script>
 
 # Toast
 
-Toast reports asynchronous outcomes without interrupting the current task. Mount one `AesirToaster` in the root layout, then call `toast`, `toast.info`, `toast.success`, `toast.warning`, or `toast.error` from application code. Use `toast.promise` to keep one notification visible while work is in progress and update it in place when the promise resolves or rejects. The docs app already provides the root toaster, so the example only triggers notifications.
+## Default
 
-Pass `action: { label, onClick }` in the options object to add a compact action. The toast dismisses after the action runs unless `dismiss: false` is set.
+Mount one toaster at the app root and call `toast()` to report a completed action.
 
-Errors and toasts with actions stay until dismissed. Other notifications close after four seconds. Set `duration` explicitly to override this; `0` keeps a notification open.
+<DocsExample title="Default" source={toastDefaultExampleSource}><AesirButton onclick={() => toast({ title: 'Draft saved' })}>Save draft</AesirButton></DocsExample>
 
-Call `toast.dismiss(id)` to close one notification, or `toast.dismiss()` to close all current notifications, including persistent and loading toasts. In HTML, use `Aesir.toast.dismiss()` to close them all. Pending promises continue running and their dismissed notifications stay closed.
+## Complete a loading notification
 
-The newest toast shows the notification count and a **Dismiss all** button when 10 or more notifications are open. To set a different threshold, use `<AesirToaster dismissAllThreshold={3} />` in Svelte or `<aesir-toaster dismiss-all-threshold="3"></aesir-toaster>` in HTML. Use `0` to hide the button.
+Start with `toast.loading()` and update its ID with `toast.update()` when the work finishes.
 
-<DocsExample title="Toast" source={toastExampleSource} htmlSource={toastExampleHtmlSource}><ToastExample /></DocsExample>
+<DocsExample title="Complete a loading notification" source={toastLoadingExampleSource}><ToastLoadingExample /></DocsExample>
+
+## Track a deployment
+
+Use `toast.promise()` to keep one notification updated while a deployment runs.
+
+<DocsExample title="Track a deployment" source={toastExampleSource}><ToastExample /></DocsExample>
+
+## Undo a change
+
+Add an `action` when users can immediately reverse what they just did.
+
+<DocsExample title="Undo a change" source={toastUndoExampleSource}><ToastUndoExample /></DocsExample>
+
+## Clear notifications
+
+Keep notices open with `duration: 0` and clear them together with `toast.dismiss()`.
+
+<DocsExample title="Clear notifications" source={toastDismissExampleSource}><ToastDismissExample /></DocsExample>
 
 ## Colored states
 
-For tinted info, success, warning, and error cards, use `<AesirToaster coloredStates />` in Svelte or `<aesir-toaster colored-states></aesir-toaster>` in HTML.
+Set `coloredStates` or `colored-states` on the toaster to tint semantic variants.
 
-<DocsExample title="Colored states" source={toastColoredSource} htmlSource={toastColoredHtmlSource} height={284} contentless>
-  <iframe title="Colored toast states" src={coloredPreview} loading="lazy" height="284" style="display: block; width: 100%; border: 0;"></iframe>
-</DocsExample>
+<DocsExample title="Colored states" source={toastColoredExampleSource} height={284} contentless><iframe title="Colored toast states" src={coloredPreview} loading="lazy" height="284" style="display: block; width: 100%; border: 0;"></iframe></DocsExample>
 
-## Custom colors
+## Custom color
 
-Set `color` to an Aesir palette name to tint an individual toast. The color takes precedence over the toaster's `coloredStates` palette, while `variant` still controls the notification's behavior.
+Set `color` when an individual notification needs a different palette.
 
-<DocsExample title="Custom colors" source={toastColorSource} htmlSource={toastColorHtmlSource}><ToastColorExample /></DocsExample>
+<DocsExample title="Custom color" source={toastColorExampleSource}><ToastColorExample /></DocsExample>

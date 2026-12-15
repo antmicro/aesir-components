@@ -1,7 +1,16 @@
-<aesir-tag-input
-  label="Project tags"
-  description="Type to filter. Enter selects the highlighted result and Backspace removes the last tag."
-  placeholder="Add a tag…"
-  options='["Design","Frontend","Backend","Research","Accessibility"]'
-  value='["Design"]'
-></aesir-tag-input>
+<div class="example">
+  <aesir-tag-input
+    id="project-tags"
+    label="Project tags"
+    description="Type to filter. Enter selects the highlighted result and Backspace removes the last tag."
+    placeholder="Add a tag…"
+    options='["Design","Frontend","Backend","Research","Accessibility"]'
+    value='["Design"]'
+  ></aesir-tag-input>
+  <p id="selected-tags">Design</p>
+</div>
+<script>
+  document.querySelector('#project-tags').addEventListener('change', ({ detail: { value } }) => {
+    document.querySelector('#selected-tags').textContent = value.join(', ');
+  });
+</script>

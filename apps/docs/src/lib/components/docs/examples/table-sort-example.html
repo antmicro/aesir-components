@@ -1,0 +1,15 @@
+<aesir-table
+  id="sorted-services"
+  caption="Services by name"
+  sort-key="service"
+  sort-direction="descending"
+  columns='[{"key":"service","label":"Service","sortable":true}]'
+  rows='[{"id":"web","service":"Web console"},{"id":"api","service":"Build API"}]'
+></aesir-table>
+<script>
+  const table = document.getElementById('sorted-services');
+  const rows = JSON.parse(table.getAttribute('rows'));
+  table.addEventListener('sortchange', ({ detail }) => {
+    table.rows = rows.toSorted((a, b) => (detail.direction === 'ascending' ? a.service.localeCompare(b.service) : b.service.localeCompare(a.service)));
+  });
+</script>

@@ -1,0 +1,23 @@
+<aesir-button id="publish-draft" variant="accent">Publish draft</aesir-button>
+<aesir-button id="restore-draft" variant="outline" disabled>Restore draft</aesir-button>
+<span id="draft-status" role="status">Draft</span>
+<script>
+  const publish = document.querySelector('#publish-draft');
+  const restore = document.querySelector('#restore-draft');
+  const status = document.querySelector('#draft-status');
+
+  publish.addEventListener('click', async () => {
+    publish.disabled = true;
+    publish.textContent = 'Publishing…';
+    await new Promise((resolve) => setTimeout(resolve, 750));
+    publish.textContent = 'Publish draft';
+    restore.disabled = false;
+    status.textContent = 'Published';
+  });
+
+  restore.addEventListener('click', () => {
+    publish.disabled = false;
+    restore.disabled = true;
+    status.textContent = 'Draft';
+  });
+</script>

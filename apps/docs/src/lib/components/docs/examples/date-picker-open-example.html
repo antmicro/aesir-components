@@ -1,0 +1,7 @@
+<aesir-button id="choose-date-picker-calendar">Choose release date</aesir-button>
+<aesir-date-picker id="date-picker-calendar" label="Release date"></aesir-date-picker>
+<script type="module">
+  document.querySelector('#choose-date-picker-calendar').addEventListener('click', () => {
+    document.querySelector('#date-picker-calendar').open = true;
+  });
+</script>

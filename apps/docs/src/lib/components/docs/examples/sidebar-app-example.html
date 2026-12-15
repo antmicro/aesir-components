@@ -1,0 +1,88 @@
+<div class="sidebar-example">
+  <aesir-sidebar
+    id="app-rail"
+    sidebar-title="Acme"
+    label="Workspace navigation"
+    variant="app"
+    value="overview"
+    resizable
+    collapsible
+    collapse-trigger="external"
+    style="--aesir-sidebar-height: 100%"
+  ></aesir-sidebar>
+  <div class="sidebar-example__content">
+    <header class="content-header">
+      <aesir-button id="collapse-workspace" variant="outline" size="icon-sm" aria-expanded="true">
+        <aesir-icon name="panel-left-close" label="Collapse navigation" size="16"></aesir-icon>
+      </aesir-button>
+      <nav class="content-breadcrumbs" aria-label="Breadcrumb">
+        <span>Acme</span>
+        <aesir-icon name="chevron-right" size="13"></aesir-icon>
+        <span aria-current="page">Overview</span>
+      </nav>
+    </header>
+    <div class="sidebar-example__current-page">
+      <div class="page-heading">
+        <span>Current page</span>
+        <strong>Overview</strong>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const rail = document.querySelector('#app-rail');
+  rail.sections = [
+    {
+      title: 'Workspace',
+      items: [
+        { value: 'overview', label: 'Overview', icon: 'layout-dashboard' },
+        {
+          value: 'commerce',
+          label: 'Commerce',
+          icon: 'credit-card',
+          items: [
+            { value: 'commerce-overview', label: 'Overview', icon: 'layout-dashboard' },
+            { value: 'orders', label: 'Orders', icon: 'file', badge: '12' },
+            { value: 'products', label: 'Products', icon: 'package' },
+            { value: 'customers', label: 'Customers', icon: 'user' }
+          ]
+        }
+      ]
+    },
+    {
+      title: 'Manage',
+      items: [
+        { value: 'analytics', label: 'Analytics', icon: 'chart-no-axes-column-increasing' },
+        {
+          value: 'configuration',
+          label: 'Configuration',
+          icon: 'settings',
+          items: [
+            { value: 'configuration-overview', label: 'Overview', icon: 'layout-dashboard' },
+            { value: 'settings', label: 'General', icon: 'sliders-horizontal' },
+            { value: 'billing', label: 'Billing', icon: 'credit-card' }
+          ]
+        }
+      ]
+    }
+  ];
+  rail.expanded = ['commerce'];
+  const content = document.querySelector('.sidebar-example__current-page');
+  for (let i = 0; i < 6; i++) {
+    const block = document.createElement('div');
+    block.className = 'content-block';
+    block.setAttribute('aria-hidden', 'true');
+    content.append(block);
+  }
+  rail.addEventListener('select', ({ detail }) => {
+    document.querySelector('.content-breadcrumbs [aria-current]').textContent = detail.label;
+    content.querySelector('strong').textContent = detail.label;
+  });
+  const toggle = document.querySelector('#collapse-workspace');
+  toggle.addEventListener('click', () => {
+    rail.collapsed = !rail.collapsed;
+    toggle.querySelector('aesir-icon').label = rail.collapsed ? 'Expand navigation' : 'Collapse navigation';
+    toggle.setAttribute('aria-expanded', String(!rail.collapsed));
+    toggle.querySelector('aesir-icon').name = rail.collapsed ? 'panel-left-open' : 'panel-left-close';
+  });
+</script>

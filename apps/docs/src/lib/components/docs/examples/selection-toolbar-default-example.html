@@ -1,0 +1,11 @@
+<aesir-button id="select-files">Select three files</aesir-button>
+<aesir-selection-toolbar id="file-actions"></aesir-selection-toolbar>
+<script>
+  const toolbar = document.getElementById('file-actions');
+  document.getElementById('select-files').addEventListener('click', () => {
+    toolbar.count = 3;
+  });
+  toolbar.addEventListener('clear', () => {
+    toolbar.count = 0;
+  });
+</script>

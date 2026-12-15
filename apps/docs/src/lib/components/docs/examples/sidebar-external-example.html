@@ -1,0 +1,16 @@
+<aesir-button size="sm" id="toggle-rail">Toggle navigation</aesir-button>
+<aesir-sidebar
+  variant="app"
+  style="--aesir-sidebar-height: auto"
+  items='[{"id":"workspace","label":"Workspace","href":"#overview","items":[{"id":"projects","label":"Projects","icon":"folder","href":"#usage"}]},{"id":"account","label":"Account","href":"#api"}]'
+  label="Workspace"
+  mode="desktop"
+  collapsible
+  collapse-trigger="external"
+  id="external-rail"
+></aesir-sidebar>
+
+<script>
+  const sidebar = document.querySelector('#external-rail');
+  document.querySelector('#toggle-rail').addEventListener('click', () => (sidebar.collapsed = !sidebar.collapsed));
+</script>

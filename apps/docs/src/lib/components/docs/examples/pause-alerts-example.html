@@ -1,0 +1,8 @@
+<aesir-switch id="incident-alerts" label="Incident alerts" checked></aesir-switch>
+<span id="incident-alert-status" role="status">Alerts enabled</span>
+<script>
+  const status = document.querySelector('#incident-alert-status');
+  document.querySelector('#incident-alerts').addEventListener('checkedchange', ({ detail }) => {
+    status.textContent = detail.checked ? 'Alerts enabled' : 'Alerts paused';
+  });
+</script>

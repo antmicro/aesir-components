@@ -1,0 +1,20 @@
+<aesir-button id="archive-report">Archive report</aesir-button>
+<span id="report-state" role="status">Active</span>
+<script>
+  const archive = document.querySelector('#archive-report');
+  const state = document.querySelector('#report-state');
+
+  archive.addEventListener('click', () => {
+    archive.disabled = true;
+    state.textContent = 'Archived';
+    Aesir.toast.success('Report archived', undefined, {
+      action: {
+        label: 'Undo',
+        onClick: () => {
+          archive.disabled = false;
+          state.textContent = 'Active';
+        }
+      }
+    });
+  });
+</script>

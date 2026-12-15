@@ -1,31 +1,17 @@
 <script>
   import { AesirNativeSelect } from '@aesir/svelte';
+</script>
 
-  const regions = [
+<AesirNativeSelect
+  label="Deployment region"
+  options={[
     {
       label: 'Europe',
       options: [
-        { label: 'Poland', value: 'pl' },
-        { label: 'Germany', value: 'de' }
+        { value: 'pl', label: 'Poland' },
+        { value: 'de', label: 'Germany' }
       ]
     },
-    { label: 'Americas', options: [{ label: 'United States', value: 'us' }] },
-    { label: 'Asia Pacific', value: 'apac' }
-  ];
-
-  let region = $state('pl');
-  let visibleRegions = $state(['pl', 'us']);
-</script>
-
-<div class="native-select-example">
-  <AesirNativeSelect bind:value={region} options={regions} label="Deployment region" description="Choose the region closest to your users." />
-  <AesirNativeSelect multiple bind:values={visibleRegions} options={regions} label="Visible regions" description="Use Command or Control to select several regions." />
-</div>
-
-<style>
-  .native-select-example {
-    display: grid;
-    gap: var(--ds-spacing-4);
-    width: min(100%, var(--ds-sizing-sm));
-  }
-</style>
+    { label: 'Americas', options: [{ label: 'Canada', value: 'ca' }] }
+  ]}
+/>

@@ -1,0 +1,17 @@
+<aesir-empty-state id="empty-deployments" empty-state-title="No matching deployments" description="There were no failed deployments this week.">
+  <aesir-button id="clear-status-filter" slot="actions">Clear status filter</aesir-button>
+</aesir-empty-state>
+<div id="all-deployments" hidden>
+  <p role="status">Showing all deployments</p>
+  <aesir-button id="filter-failures" variant="outline">Show failed only</aesir-button>
+</div>
+<script>
+  const empty = document.querySelector('#empty-deployments');
+  const results = document.querySelector('#all-deployments');
+  const filter = (active) => {
+    empty.hidden = !active;
+    results.hidden = active;
+  };
+  document.querySelector('#clear-status-filter').addEventListener('click', () => filter(false));
+  document.querySelector('#filter-failures').addEventListener('click', () => filter(true));
+</script>

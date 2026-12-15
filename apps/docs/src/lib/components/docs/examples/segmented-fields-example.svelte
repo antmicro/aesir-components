@@ -1,19 +1,17 @@
 <script>
-  import { AesirDateField, AesirDateRangeField, AesirTimeField, AesirTimeRangeField } from '@aesir/svelte';
-  let date = $state('2026-10-03');
-  let time = $state('09:30');
+  import { AesirDateRangeField, AesirTimeRangeField } from '@aesir/svelte';
 </script>
 
 <div class="fields">
-  <AesirDateField label="Due date" bind:value={date} />
-  <AesirTimeField label="Start time" bind:value={time} />
-  <AesirDateRangeField label="Date interval" value={{ start: '2026-10-03', end: '2026-10-05' }} />
-  <AesirTimeRangeField label="Time interval" value={{ start: '09:30', end: '17:00' }} />
+  <AesirDateRangeField label="Visit dates" name="visit" value={{ start: '2027-03-15', end: '2027-03-17' }} required />
+  <AesirTimeRangeField label="Office hours" name="office" value={{ start: '09:00', end: '17:00' }} readonly />
+  <AesirTimeRangeField label="Overtime" disabled />
 </div>
 
 <style>
   .fields {
     display: grid;
+    width: min(100%, var(--ds-sizing-sm));
     gap: var(--ds-spacing-4);
   }
 </style>

@@ -1,0 +1,8 @@
+<aesir-button id="show-imports">Show import results</aesir-button>
+<aesir-button id="dismiss-imports" variant="outline">Dismiss all</aesir-button>
+<script>
+  document.querySelector('#show-imports').addEventListener('click', () => {
+    for (let batch = 1; batch <= 10; batch++) Aesir.toast.success(`Import ${batch} complete`, undefined, { duration: 0 });
+  });
+  document.querySelector('#dismiss-imports').addEventListener('click', () => Aesir.toast.dismiss());
+</script>

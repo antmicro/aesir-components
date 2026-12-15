@@ -11,11 +11,15 @@ icon: activity
 
 # Sparkline
 
-Show a trend in a compact chart without axes or grid.
+## Default
+
+Use `type="sparkline"` for a trend without axes or grid.
 
 <ChartExample name="sparkline" title="Sparkline" />
 
 ## Multiple series
+
+List the metric fields in `series` to compare their trends.
 
 <ChartExample name="sparkline/series" title="Multiple series" />
 

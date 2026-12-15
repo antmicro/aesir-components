@@ -1,6 +1,6 @@
 <div style="display: grid; gap: var(--ds-spacing-4)">
   <aesir-dropdown id="table-density-picker" label="Table density">
-    <button type="button">Density: LG · 48px</button>
+    <aesir-button variant="outline">Density: LG · 48px</aesir-button>
   </aesir-dropdown>
   <aesir-table id="density-preview" density="lg"></aesir-table>
 </div>
@@ -26,6 +26,6 @@
   ];
   picker.addEventListener('select', ({ detail }) => {
     table.density = detail.value;
-    picker.querySelector('button').textContent = `Density: ${detail.label}`;
+    picker.querySelector('aesir-button').textContent = `Density: ${detail.label}`;
   });
 </script>

@@ -5,12 +5,25 @@ groupOrder: 4
 order: 15
 icon: Menu
 ---
+
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import Example from '$lib/components/docs/examples/menubar-example.svelte';
-	import source from '$lib/components/docs/examples/menubar-example.svelte?example';
-	import htmlSource from '$lib/components/docs/examples/menubar-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import MenubarDefaultExample from '$lib/components/docs/examples/menubar-default-example.svelte';
+  import MenubarDefaultExampleSource from '$lib/components/docs/examples/menubar-default-example.svelte?example';
+  import MenubarExample from '$lib/components/docs/examples/menubar-example.svelte';
+  import MenubarExampleSource from '$lib/components/docs/examples/menubar-example.svelte?example';
 </script>
+
 # Menubar
-Menubar organizes persistent application actions into keyboard-accessible top-level menus. Use Dropdown for one standalone action menu.
-<DocsExample title="Menubar" source={source} htmlSource={htmlSource}><Example /></DocsExample>
+
+## Default
+
+Pass named menus and their commands in `menus`. Each menu opens from its label.
+
+<DocsExample title="Default" source={MenubarDefaultExampleSource}><MenubarDefaultExample /></DocsExample>
+
+## Checked menu items
+
+Use `role: "menuitemcheckbox"` in the item data and update its checked state on selection.
+
+<DocsExample title="Checked menu items" source={MenubarExampleSource}><MenubarExample /></DocsExample>

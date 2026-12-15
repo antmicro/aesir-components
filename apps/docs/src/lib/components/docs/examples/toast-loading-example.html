@@ -1,0 +1,17 @@
+<aesir-button id="start-export">Prepare report</aesir-button>
+<aesir-button id="finish-export" variant="outline" disabled>Finish export</aesir-button>
+<script>
+  const start = document.getElementById('start-export');
+  const finish = document.getElementById('finish-export');
+  let id;
+  start.addEventListener('click', () => {
+    id = Aesir.toast.loading('Preparing report');
+    start.disabled = true;
+    finish.disabled = false;
+  });
+  finish.addEventListener('click', () => {
+    Aesir.toast.update(id, { title: 'Report ready', variant: 'success' });
+    start.disabled = false;
+    finish.disabled = true;
+  });
+</script>

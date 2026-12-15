@@ -1,0 +1,7 @@
+<aesir-toggle id="grid-option" controlled>Show grid</aesir-toggle>
+<script>
+  const toggle = document.getElementById('grid-option');
+  toggle.addEventListener('pressed-change', ({ detail }) => {
+    toggle.pressed = detail.pressed;
+  });
+</script>

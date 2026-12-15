@@ -11,6 +11,14 @@ icon: chart-no-axes-gantt
 
 # Waterfall
 
-Show how gains and losses add up to a running total. Use negative values for decreases.
+## Default
+
+Use positive and negative `y` values to show gains and losses against a running total.
 
 <ChartExample name="waterfall" title="Waterfall chart" />
+
+## Compare the balance with a target
+
+Add a horizontal `annotations` entry to show the planned closing balance.
+
+<ChartExample name="waterfall/target" title="Target balance" />

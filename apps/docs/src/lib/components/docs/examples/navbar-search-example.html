@@ -1,0 +1,14 @@
+<aesir-navbar id="searchable-nav" brand='{"label":"Workspace","href":"#overview"}' search search-label="Search workspace"></aesir-navbar>
+<aesir-command-menu id="workspace-search" label="Search workspace"></aesir-command-menu>
+<script>
+  const nav = document.querySelector('#searchable-nav');
+  const menu = document.querySelector('#workspace-search');
+  const items = [
+    { label: 'Overview', href: '#overview' },
+    { label: 'API', href: '#api' }
+  ];
+  nav.items = items;
+  menu.groups = [{ label: 'Pages', items }];
+  menu.shortcut = false;
+  nav.addEventListener('search', () => (menu.open = true));
+</script>

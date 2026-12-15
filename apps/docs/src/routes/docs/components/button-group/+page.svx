@@ -7,20 +7,39 @@ icon: layers-2
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import ButtonGroupExample from '$lib/components/docs/examples/button-group-example.svelte';
-	import buttonGroupExampleSource from '$lib/components/docs/examples/button-group-example.svelte?example';
-	import buttonGroupExampleHtmlSource from '$lib/components/docs/examples/button-group-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import ButtonGroupDefaultExample from '$lib/components/docs/examples/button-group-default-example.svelte';
+  import ButtonGroupDefaultExampleSource from '$lib/components/docs/examples/button-group-default-example.svelte?example';
+  import ButtonGroupOrientationExample from '$lib/components/docs/examples/button-group-orientation-example.svelte';
+  import ButtonGroupOrientationExampleSource from '$lib/components/docs/examples/button-group-orientation-example.svelte?example';
+  import ButtonGroupSizesExample from '$lib/components/docs/examples/button-group-sizes-example.svelte';
+  import ButtonGroupSizesExampleSource from '$lib/components/docs/examples/button-group-sizes-example.svelte?example';
+  import ButtonGroupExample from '$lib/components/docs/examples/button-group-example.svelte';
+  import ButtonGroupExampleSource from '$lib/components/docs/examples/button-group-example.svelte?example';
 </script>
 
 # Button group
 
-Use Button Group to combine related actions or fields. It accepts buttons, links, native controls, `AesirInput`, and text addons marked with `data-slot="button-group-text"`.
+## Default
 
-<DocsExample title="Button Group" source={buttonGroupExampleSource} htmlSource={buttonGroupExampleHtmlSource}>
-	<ButtonGroupExample />
-</DocsExample>
+Place related buttons in the default `children` snippet or slot.
 
-## Orientation and size
+<DocsExample title="Default" source={ButtonGroupDefaultExampleSource}><ButtonGroupDefaultExample /></DocsExample>
 
-Use `orientation="vertical"` for stacked actions. The `size` prop accepts `sm`, `default`, or `lg` and normalizes the height of mixed controls inside the group.
+## Orientation
+
+Use `orientation="vertical"` when navigation actions need to stack.
+
+<DocsExample title="Orientation" source={ButtonGroupOrientationExampleSource}><ButtonGroupOrientationExample /></DocsExample>
+
+## Sizes
+
+Set `size` on the group to size every action consistently.
+
+<DocsExample title="Sizes" source={ButtonGroupSizesExampleSource}><ButtonGroupSizesExample /></DocsExample>
+
+## Combine fields and actions
+
+Add `data-slot="button-group-text"` to a text prefix beside an input and its copy action.
+
+<DocsExample title="Combine fields and actions" source={ButtonGroupExampleSource}><ButtonGroupExample /></DocsExample>

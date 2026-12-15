@@ -4,14 +4,49 @@ group: Components
 groupOrder: 4
 icon: Activity
 ---
+
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import ProgressExample from '$lib/components/docs/examples/progress-example.svelte';
-	import progressExampleSource from '$lib/components/docs/examples/progress-example.svelte?example';
-	import progressExampleHtmlSource from '$lib/components/docs/examples/progress-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import ProgressDefaultExample from '$lib/components/docs/examples/progress-default-example.svelte';
+  import progressDefaultExampleSource from '$lib/components/docs/examples/progress-default-example.svelte?example';
+  import ProgressVariantsExample from '$lib/components/docs/examples/progress-variants-example.svelte';
+  import progressVariantsExampleSource from '$lib/components/docs/examples/progress-variants-example.svelte?example';
+  import ProgressSizesExample from '$lib/components/docs/examples/progress-sizes-example.svelte';
+  import progressSizesExampleSource from '$lib/components/docs/examples/progress-sizes-example.svelte?example';
+  import ProgressUnknownExample from '$lib/components/docs/examples/progress-unknown-example.svelte';
+  import progressUnknownExampleSource from '$lib/components/docs/examples/progress-unknown-example.svelte?example';
+  import UploadBatchesExample from '$lib/components/docs/examples/upload-batches-example.svelte';
+  import uploadBatchesExampleSource from '$lib/components/docs/examples/upload-batches-example.svelte?example';
 </script>
+
 # Progress
 
-Progress communicates the completion of an ongoing operation. Use a determinate value when progress can be measured and `indeterminate` only while the duration is unknown.
+## Default
 
-<DocsExample title="Progress" source={progressExampleSource} htmlSource={progressExampleHtmlSource}><ProgressExample /></DocsExample>
+Use `value` and `label` to communicate a measured amount of work.
+
+<DocsExample title="Default" source={progressDefaultExampleSource}><ProgressDefaultExample /></DocsExample>
+
+## Variants
+
+Set `variant` and a visible label to distinguish progress, success, a warning, and failure.
+
+<DocsExample title="Variants" source={progressVariantsExampleSource}><ProgressVariantsExample /></DocsExample>
+
+## Sizes
+
+Set `size` to change the thickness of the progress track.
+
+<DocsExample title="Sizes" source={progressSizesExampleSource}><ProgressSizesExample /></DocsExample>
+
+## Unknown duration
+
+Use `indeterminate` until the total amount of work is known.
+
+<DocsExample title="Unknown duration" source={progressUnknownExampleSource}><ProgressUnknownExample /></DocsExample>
+
+## Report completed batches
+
+Set `max` to the batch count and update `value` when each upload completes.
+
+<DocsExample title="Report completed batches" source={uploadBatchesExampleSource}><UploadBatchesExample /></DocsExample>

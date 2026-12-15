@@ -7,15 +7,30 @@ icon: panels-top-left
 
 <script>
   import { DocsExample } from '$lib/components/docs';
-  import FooterExample from '$lib/components/docs/examples/footer-example.svelte';
-  import footerExampleSource from '$lib/components/docs/examples/footer-example.svelte?example';
-  import footerExampleHtmlSource from '$lib/components/docs/examples/footer-example.html?example';
+  import FooterDefaultExample from '$lib/components/docs/examples/footer-default-example.svelte';
+  import footerDefaultExampleSource from '$lib/components/docs/examples/footer-default-example.svelte?example';
+  import FooterLayoutsExample from '$lib/components/docs/examples/footer-layouts-example.svelte';
+  import footerLayoutsExampleSource from '$lib/components/docs/examples/footer-layouts-example.svelte?example';
+  import FooterBrandExample from '$lib/components/docs/examples/footer-brand-example.svelte';
+  import footerBrandExampleSource from '$lib/components/docs/examples/footer-brand-example.svelte?example';
 </script>
 
 # Footer
 
-Use `variant="columns"` for spacious grouped navigation, `variant="compact"` for the same structure with tighter spacing, or `variant="minimal"` for a single-row footer. Add `socials` for links with accessible tooltips.
+## Default
 
-<DocsExample title="Footer variants" source={footerExampleSource} htmlSource={footerExampleHtmlSource} contentless><FooterExample /></DocsExample>
+Set `brand` to identify the site in the footer.
 
-For plain HTML, pass `columns`, `socials`, and `legal-links` as JSON arrays. Set `has-brand-content` and provide `slot="brand"` to replace the default brand text.
+<DocsExample title="Default" source={footerDefaultExampleSource} contentless><FooterDefaultExample /></DocsExample>
+
+## Layouts
+
+Choose `variant` for grouped links, compact columns, or a single-row footer.
+
+<DocsExample title="Layouts" source={footerLayoutsExampleSource}><FooterLayoutsExample /></DocsExample>
+
+## Custom brand
+
+Provide the `brandContent` snippet or the `brand` slot with `has-brand-content` for a custom wordmark.
+
+<DocsExample title="Custom brand" source={footerBrandExampleSource} contentless><FooterBrandExample /></DocsExample>

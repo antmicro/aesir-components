@@ -4,12 +4,49 @@ group: Components
 groupOrder: 4
 icon: LoaderCircle
 ---
+
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import Example from '$lib/components/docs/examples/loader-example.svelte';
-	import source from '$lib/components/docs/examples/loader-example.svelte?example';
-	import htmlSource from '$lib/components/docs/examples/loader-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import LoaderDefaultExample from '$lib/components/docs/examples/loader-default-example.svelte';
+  import loaderDefaultExampleSource from '$lib/components/docs/examples/loader-default-example.svelte?example';
+  import LoaderVariantsExample from '$lib/components/docs/examples/loader-variants-example.svelte';
+  import loaderVariantsExampleSource from '$lib/components/docs/examples/loader-variants-example.svelte?example';
+  import LoaderSizesExample from '$lib/components/docs/examples/loader-sizes-example.svelte';
+  import loaderSizesExampleSource from '$lib/components/docs/examples/loader-sizes-example.svelte?example';
+  import LoaderPatternsExample from '$lib/components/docs/examples/loader-patterns-example.svelte';
+  import loaderPatternsExampleSource from '$lib/components/docs/examples/loader-patterns-example.svelte?example';
+  import LoaderInlineExample from '$lib/components/docs/examples/loader-inline-example.svelte';
+  import loaderInlineExampleSource from '$lib/components/docs/examples/loader-inline-example.svelte?example';
 </script>
+
 # Loader
-Loader communicates short, indeterminate work. It has an accessible status by default; set `decorative` when a nearby label already communicates loading. Use the quiet `ring` for ordinary product UI, `lines` for compact controls, and `grid` when a branded loader is appropriate. Grid's `pattern` changes only the lighting sequence, not its meaning.
-<DocsExample title="Loader" {source} htmlSource={htmlSource}><Example /></DocsExample>
+
+## Default
+
+Supply a `label` that identifies the work in progress.
+
+<DocsExample title="Default" source={loaderDefaultExampleSource}><LoaderDefaultExample /></DocsExample>
+
+## Variants
+
+Choose `variant` to change the shape of the indicator.
+
+<DocsExample title="Variants" source={loaderVariantsExampleSource}><LoaderVariantsExample /></DocsExample>
+
+## Sizes
+
+Match `size` to the surrounding control.
+
+<DocsExample title="Sizes" source={loaderSizesExampleSource}><LoaderSizesExample /></DocsExample>
+
+## Grid patterns
+
+Set `pattern` on the grid variant to change its sequence.
+
+<DocsExample title="Grid patterns" source={loaderPatternsExampleSource}><LoaderPatternsExample /></DocsExample>
+
+## Loading button
+
+Mark the loader `decorative` when the button label already explains the pending action.
+
+<DocsExample title="Loading button" source={loaderInlineExampleSource}><LoaderInlineExample /></DocsExample>

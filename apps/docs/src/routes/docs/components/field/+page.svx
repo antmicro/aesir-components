@@ -4,12 +4,49 @@ group: Components
 groupOrder: 4
 icon: FormInput
 ---
+
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import Example from '$lib/components/docs/examples/field-example.svelte';
-	import source from '$lib/components/docs/examples/field-example.svelte?example';
-	import htmlSource from '$lib/components/docs/examples/field-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import FieldExample from '$lib/components/docs/examples/field-example.svelte';
+  import fieldExampleSource from '$lib/components/docs/examples/field-example.svelte?example';
+  import FieldOptionalExample from '$lib/components/docs/examples/field-optional-example.svelte';
+  import fieldOptionalExampleSource from '$lib/components/docs/examples/field-optional-example.svelte?example';
+  import FieldValidationExample from '$lib/components/docs/examples/field-validation-example.svelte';
+  import fieldValidationExampleSource from '$lib/components/docs/examples/field-validation-example.svelte?example';
+  import FieldDisabledExample from '$lib/components/docs/examples/field-disabled-example.svelte';
+  import fieldDisabledExampleSource from '$lib/components/docs/examples/field-disabled-example.svelte?example';
+  import FieldReserveExample from '$lib/components/docs/examples/field-reserve-example.svelte';
+  import fieldReserveExampleSource from '$lib/components/docs/examples/field-reserve-example.svelte?example';
 </script>
+
 # Field
-Field connects a label, description, validation message, and arbitrary form control. Prefer the built-in field API on `AesirInput`, `AesirTextarea`, and similar components; use Field when composing a control that does not own this structure.
-<DocsExample title="Field" {source} {htmlSource}><Example /></DocsExample>
+
+## Default
+
+Field supplies the `label` and `description`; the select lets you choose a workspace role.
+
+<DocsExample title="Default" source={fieldExampleSource}><FieldExample /></DocsExample>
+
+## Optional field
+
+Set `optional` when a backup role can be left unassigned.
+
+<DocsExample title="Optional field" source={fieldOptionalExampleSource}><FieldOptionalExample /></DocsExample>
+
+## Required and invalid
+
+Use `required` and `error` to explain why an empty repository URL cannot be submitted.
+
+<DocsExample title="Required and invalid" source={fieldValidationExampleSource}><FieldValidationExample /></DocsExample>
+
+## Unavailable control
+
+Set `disabled` when the assigned role is managed by the organization.
+
+<DocsExample title="Unavailable control" source={fieldDisabledExampleSource}><FieldDisabledExample /></DocsExample>
+
+## Reserve message space
+
+Set `reserveMessageSpace` to leave space for a validation message before it appears.
+
+<DocsExample title="Reserve message space" source={fieldReserveExampleSource}><FieldReserveExample /></DocsExample>

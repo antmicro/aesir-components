@@ -11,7 +11,9 @@ icon: chart-scatter
 
 # Scatter
 
-Show the relationship between two numeric measurements.
+## Default
+
+Map two numeric fields to `x` and `y` to compare measurements.
 
 <ChartExample name="scatter" title="Scatter chart" />
 

@@ -7,14 +7,39 @@ icon: sliders-horizontal
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import SliderExample from '$lib/components/docs/examples/slider-example.svelte';
-	import sliderExampleSource from '$lib/components/docs/examples/slider-example.svelte?example';
-	import sliderExampleHtmlSource from '$lib/components/docs/examples/slider-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import SliderDefaultExample from '$lib/components/docs/examples/slider-default-example.svelte';
+  import sliderDefaultExampleSource from '$lib/components/docs/examples/slider-default-example.svelte?example';
+  import SliderExample from '$lib/components/docs/examples/slider-example.svelte';
+  import sliderExampleSource from '$lib/components/docs/examples/slider-example.svelte?example';
+  import SliderStatesExample from '$lib/components/docs/examples/slider-states-example.svelte';
+  import sliderStatesExampleSource from '$lib/components/docs/examples/slider-states-example.svelte?example';
+  import SliderReplicasExample from '$lib/components/docs/examples/slider-replicas-example.svelte';
+  import sliderReplicasExampleSource from '$lib/components/docs/examples/slider-replicas-example.svelte?example';
 </script>
 
 # Slider
 
-Slider selects an approximate numeric value inside a bounded range. Use a regular input when exact entry matters more than speed.
+## Default
 
-<DocsExample title="Slider" source={sliderExampleSource} htmlSource={sliderExampleHtmlSource}><SliderExample /></DocsExample>
+Give the slider a `label`; set `value` and `show-value` in HTML to match the Svelte defaults.
+
+<DocsExample title="Default" source={sliderDefaultExampleSource}><SliderDefaultExample /></DocsExample>
+
+## Stepped scale
+
+Use `min`, `max`, `step`, and `showValue` to choose storage in five-gigabyte increments.
+
+<DocsExample title="Stepped scale" source={sliderExampleSource}><SliderExample /></DocsExample>
+
+## Disabled control
+
+Set `disabled` to show a fixed capacity and turn off `showValue` when the label already includes the amount.
+
+<DocsExample title="Disabled control" source={sliderStatesExampleSource}><SliderStatesExample /></DocsExample>
+
+## Estimate capacity
+
+Bind `value` or read it on `input` to update the capacity estimate as the replica count changes.
+
+<DocsExample title="Estimate capacity" source={sliderReplicasExampleSource}><SliderReplicasExample /></DocsExample>

@@ -4,14 +4,57 @@ group: Components
 groupOrder: 4
 icon: AlignLeft
 ---
+
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import TextareaExample from '$lib/components/docs/examples/textarea-example.svelte';
-	import textareaExampleSource from '$lib/components/docs/examples/textarea-example.svelte?example';
-	import textareaExampleHtmlSource from '$lib/components/docs/examples/textarea-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import TextareaDefaultExample from '$lib/components/docs/examples/textarea-default-example.svelte';
+  import textareaDefaultExampleSource from '$lib/components/docs/examples/textarea-default-example.svelte?example';
+  import TextareaSizesExample from '$lib/components/docs/examples/textarea-sizes-example.svelte';
+  import textareaSizesExampleSource from '$lib/components/docs/examples/textarea-sizes-example.svelte?example';
+  import TextareaResizeExample from '$lib/components/docs/examples/textarea-resize-example.svelte';
+  import textareaResizeExampleSource from '$lib/components/docs/examples/textarea-resize-example.svelte?example';
+  import TextareaStatesExample from '$lib/components/docs/examples/textarea-states-example.svelte';
+  import textareaStatesExampleSource from '$lib/components/docs/examples/textarea-states-example.svelte?example';
+  import TextareaValidationExample from '$lib/components/docs/examples/textarea-validation-example.svelte';
+  import textareaValidationExampleSource from '$lib/components/docs/examples/textarea-validation-example.svelte?example';
+  import TextareaExample from '$lib/components/docs/examples/textarea-example.svelte';
+  import textareaExampleSource from '$lib/components/docs/examples/textarea-example.svelte?example';
 </script>
+
 # Textarea
 
-Textarea collects longer free-form content using the same label, validation, optional-state, sizing, and support-message conventions as Input. Use `resize="auto"` for content that should grow with its value and `showCount` with `maxlength` when limits matter.
+## Default
 
-<DocsExample title="Textarea" source={textareaExampleSource} htmlSource={textareaExampleHtmlSource}><TextareaExample /></DocsExample>
+Name the multiline field with `label`.
+
+<DocsExample title="Default" source={textareaDefaultExampleSource}><TextareaDefaultExample /></DocsExample>
+
+## Sizes
+
+Set `size` to change the spacing and text size inside the field.
+
+<DocsExample title="Sizes" source={textareaSizesExampleSource}><TextareaSizesExample /></DocsExample>
+
+## Resize modes
+
+Use `resize` to allow a vertical handle, fix the height, or grow the field as text is entered.
+
+<DocsExample title="Resize modes" source={textareaResizeExampleSource}><TextareaResizeExample /></DocsExample>
+
+## Field states
+
+Use `optional` for a note the user can skip and `disabled` when editing is unavailable.
+
+<DocsExample title="Field states" source={textareaStatesExampleSource}><TextareaStatesExample /></DocsExample>
+
+## Validation messages
+
+Use `errorPlacement` to choose where an error appears, or `reserveMessageSpace` to keep the field height stable before validation.
+
+<DocsExample title="Validation messages" source={textareaValidationExampleSource}><TextareaValidationExample /></DocsExample>
+
+## Limit a project summary
+
+Combine `showCount` and `maxlength` to display the character count as the user writes.
+
+<DocsExample title="Limit a project summary" source={textareaExampleSource}><TextareaExample /></DocsExample>

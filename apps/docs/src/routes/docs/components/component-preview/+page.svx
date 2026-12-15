@@ -1,0 +1,36 @@
+---
+title: Component Preview
+group: Components
+groupOrder: 4
+icon: panels-top-left
+---
+
+<script>
+  import { DocsExample } from '$lib/components/docs';
+  import ComponentPreviewDefaultExample from '$lib/components/docs/examples/component-preview-default-example.svelte';
+  import componentPreviewDefaultExampleSource from '$lib/components/docs/examples/component-preview-default-example.svelte?example';
+  import Example from './example.svelte';
+  import exampleSource from './example.svelte?example';
+  import ComponentPreviewContentlessExample from '$lib/components/docs/examples/component-preview-contentless-example.svelte';
+  import componentPreviewContentlessExampleSource from '$lib/components/docs/examples/component-preview-contentless-example.svelte?example';
+</script>
+
+# Component Preview
+
+## Default
+
+Pass the demo through the default `children` snippet or slot.
+
+<DocsExample title="Default" source={componentPreviewDefaultExampleSource} contentless><ComponentPreviewDefaultExample /></DocsExample>
+
+## Embedded frame
+
+Set `embedded` when the surrounding example provides its own border.
+
+<DocsExample title="Embedded frame" source={exampleSource} contentless><Example /></DocsExample>
+
+## Edge-to-edge preview
+
+Set `contentless` when the showcased surface supplies its own spacing.
+
+<DocsExample title="Edge-to-edge preview" source={componentPreviewContentlessExampleSource} contentless><ComponentPreviewContentlessExample /></DocsExample>

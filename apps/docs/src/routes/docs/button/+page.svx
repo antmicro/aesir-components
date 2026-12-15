@@ -7,31 +7,79 @@ icon: rectangle-horizontal
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import ButtonExample from '$lib/components/docs/examples/button-example.svelte';
-	import buttonExampleSource from '$lib/components/docs/examples/button-example.svelte?example';
-	import buttonExampleHtmlSource from '$lib/components/docs/examples/button-example.html?example';
-	import ButtonOptionsExample from '$lib/components/docs/examples/button-options-example.svelte';
-	import buttonOptionsExampleSource from '$lib/components/docs/examples/button-options-example.svelte?example';
-	import buttonOptionsExampleHtmlSource from '$lib/components/docs/examples/button-options-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import ButtonDefaultExample from '$lib/components/docs/examples/button-default-example.svelte';
+  import buttonDefaultExampleSource from '$lib/components/docs/examples/button-default-example.svelte?example';
+  import buttonDefaultExampleHtmlSource from '$lib/components/docs/examples/button-default-example.html?example';
+  import ButtonExample from '$lib/components/docs/examples/button-example.svelte';
+  import buttonExampleSource from '$lib/components/docs/examples/button-example.svelte?example';
+  import buttonExampleHtmlSource from '$lib/components/docs/examples/button-example.html?example';
+  import ButtonSizesExample from '$lib/components/docs/examples/button-sizes-example.svelte';
+  import buttonSizesExampleSource from '$lib/components/docs/examples/button-sizes-example.svelte?example';
+  import buttonSizesExampleHtmlSource from '$lib/components/docs/examples/button-sizes-example.html?example';
+  import ButtonOptionsExample from '$lib/components/docs/examples/button-options-example.svelte';
+  import buttonOptionsExampleSource from '$lib/components/docs/examples/button-options-example.svelte?example';
+  import buttonOptionsExampleHtmlSource from '$lib/components/docs/examples/button-options-example.html?example';
+  import ButtonDisabledExample from '$lib/components/docs/examples/button-disabled-example.svelte';
+  import buttonDisabledExampleSource from '$lib/components/docs/examples/button-disabled-example.svelte?example';
+  import buttonDisabledExampleHtmlSource from '$lib/components/docs/examples/button-disabled-example.html?example';
+  import ButtonLinkExample from '$lib/components/docs/examples/button-link-example.svelte';
+  import buttonLinkExampleSource from '$lib/components/docs/examples/button-link-example.svelte?example';
+  import buttonLinkExampleHtmlSource from '$lib/components/docs/examples/button-link-example.html?example';
+  import ButtonFormExample from '$lib/components/docs/examples/button-form-example.svelte';
+  import buttonFormExampleSource from '$lib/components/docs/examples/button-form-example.svelte?example';
+  import buttonFormExampleHtmlSource from '$lib/components/docs/examples/button-form-example.html?example';
+  import PublishDraftExample from '$lib/components/docs/examples/publish-draft-example.svelte';
+  import publishDraftExampleSource from '$lib/components/docs/examples/publish-draft-example.svelte?example';
+  import publishDraftExampleHtmlSource from '$lib/components/docs/examples/publish-draft-example.html?example';
 </script>
 
 # Button
 
-A token-driven action component that renders a button or link.
+## Default
+
+Place the button label in the default `children` snippet or slot.
+
+<DocsExample title="Default" contentStyle="min-height: var(--ds-spacing-40)" source={buttonDefaultExampleSource} htmlSource={buttonDefaultExampleHtmlSource}><ButtonDefaultExample /></DocsExample>
 
 ## Variants
 
-Select visual emphasis with `variant`. The viewer shows the same source used by the preview.
+Use `variant` to distinguish the primary action, secondary actions, and destructive actions.
 
-<DocsExample title="Button" source={buttonExampleSource} htmlSource={buttonExampleHtmlSource}>
-	<ButtonExample />
-</DocsExample>
+<DocsExample title="Variants" source={buttonExampleSource} htmlSource={buttonExampleHtmlSource}><ButtonExample /></DocsExample>
 
-## Options
+## Sizes
 
-Buttons support three text sizes, square icon sizes, named radii, and full-width layout. Supplying `href` renders a link with the same visual API.
+Set `size` to match the space available for text and icon actions.
 
-<DocsExample title="Button options" source={buttonOptionsExampleSource} htmlSource={buttonOptionsExampleHtmlSource}>
-	<ButtonOptionsExample />
-</DocsExample>
+<DocsExample title="Sizes" source={buttonSizesExampleSource} htmlSource={buttonSizesExampleHtmlSource}><ButtonSizesExample /></DocsExample>
+
+## Width and shape
+
+Use `width` for alignment and `radius` when the surrounding shape calls for an override.
+
+<DocsExample title="Width and shape" source={buttonOptionsExampleSource} htmlSource={buttonOptionsExampleHtmlSource}><ButtonOptionsExample /></DocsExample>
+
+## Disabled
+
+Set `disabled` when an action is temporarily unavailable.
+
+<DocsExample title="Disabled" source={buttonDisabledExampleSource} htmlSource={buttonDisabledExampleHtmlSource}><ButtonDisabledExample /></DocsExample>
+
+## Link with an icon
+
+Set `href` to navigate and include the icon alongside the visible label.
+
+<DocsExample title="Link with an icon" source={buttonLinkExampleSource} htmlSource={buttonLinkExampleHtmlSource}><ButtonLinkExample /></DocsExample>
+
+## Form actions
+
+Use `type` to submit or reset a form and connect the form actions explicitly in Custom Elements.
+
+<DocsExample title="Form actions" source={buttonFormExampleSource} htmlSource={buttonFormExampleHtmlSource}><ButtonFormExample /></DocsExample>
+
+## Publish a draft
+
+Set `disabled` and update the label while the publish request is pending.
+
+<DocsExample title="Publish a draft" source={publishDraftExampleSource} htmlSource={publishDraftExampleHtmlSource}><PublishDraftExample /></DocsExample>

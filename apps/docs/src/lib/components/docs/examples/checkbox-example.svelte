@@ -1,18 +1,16 @@
 <script>
   import { AesirCheckbox } from '@aesir/svelte';
-
-  let updates = $state(true);
 </script>
 
-<div class="checkbox-example">
-  <AesirCheckbox bind:checked={updates} label="Product updates" description="Receive release notes and maintenance notices." />
-  <AesirCheckbox label="Usage reports" description="A weekly summary of workspace activity." />
-  <AesirCheckbox checked disabled label="Required policy" />
+<div class="fields">
+  <AesirCheckbox label="All reports" checked />
+  <AesirCheckbox label="Some reports" indeterminate />
 </div>
 
 <style>
-  .checkbox-example {
+  .fields {
     display: grid;
+    width: min(100%, var(--ds-sizing-sm));
     gap: var(--ds-spacing-4);
   }
 </style>

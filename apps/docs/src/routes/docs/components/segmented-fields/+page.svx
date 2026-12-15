@@ -9,14 +9,54 @@ platforms: svelte
 
 <script>
   import { DocsExample } from '$lib/components/docs';
+  import SegmentedFieldsDefaultExample from '$lib/components/docs/examples/segmented-fields-default-example.svelte';
+  import segmentedFieldsDefaultExampleSource from '$lib/components/docs/examples/segmented-fields-default-example.svelte?example';
+  import SegmentedFieldsKindsExample from '$lib/components/docs/examples/segmented-fields-kinds-example.svelte';
+  import segmentedFieldsKindsExampleSource from '$lib/components/docs/examples/segmented-fields-kinds-example.svelte?example';
+  import SegmentedFieldsStatesExample from '$lib/components/docs/examples/segmented-fields-states-example.svelte';
+  import segmentedFieldsStatesExampleSource from '$lib/components/docs/examples/segmented-fields-states-example.svelte?example';
+  import SegmentedSingleStatesExample from '$lib/components/docs/examples/segmented-single-states-example.svelte';
+  import segmentedSingleStatesSource from '$lib/components/docs/examples/segmented-single-states-example.svelte?example';
   import SegmentedFieldsExample from '$lib/components/docs/examples/segmented-fields-example.svelte';
-  import source from '$lib/components/docs/examples/segmented-fields-example.svelte?example';
+  import segmentedFieldsExampleSource from '$lib/components/docs/examples/segmented-fields-example.svelte?example';
+  import SegmentedLocalizedExample from '$lib/components/docs/examples/segmented-localized-example.svelte';
+  import segmentedLocalizedExampleSource from '$lib/components/docs/examples/segmented-localized-example.svelte?example';
 </script>
 
 # Segmented Date and Time Fields
 
-Date and time fields support direct keyboard entry. Use Tab to move between segments and arrow keys to adjust each value. Date segments follow `locale`; `min`, `max`, and `readonly` are available. The range variants submit `name.start` and `name.end` in forms.
+## Default
 
-Currently available for Svelte only.
+Set `kind="date"` and use the arrow keys to adjust individual segments.
 
-<DocsExample title="Date and time fields" {source}><SegmentedFieldsExample /></DocsExample>
+<DocsExample title="Default" source={segmentedFieldsDefaultExampleSource}><SegmentedFieldsDefaultExample /></DocsExample>
+
+## Date and time
+
+Change `kind` to choose between calendar segments and a time of day.
+
+<DocsExample title="Date and time" source={segmentedFieldsKindsExampleSource}><SegmentedFieldsKindsExample /></DocsExample>
+
+## Field states
+
+Use `required`, `readonly`, or `disabled` to distinguish an empty appointment time from a locked one.
+
+<DocsExample title="Field states" source={segmentedFieldsStatesExampleSource}><SegmentedFieldsStatesExample /></DocsExample>
+
+## Date and time field states
+
+Set `required` for the visit date, `readonly` for a confirmed arrival, or `disabled` until a return time can be booked.
+
+<DocsExample title="Date and time field states" source={segmentedSingleStatesSource}><SegmentedSingleStatesExample /></DocsExample>
+
+## Scheduling ranges
+
+Use `name` on a range to submit both endpoints as separate form entries.
+
+<DocsExample title="Scheduling ranges" source={segmentedFieldsExampleSource}><SegmentedFieldsExample /></DocsExample>
+
+## Local date entry
+
+Use `locale` to order date segments and `min` and `max` to restrict the permitted range.
+
+<DocsExample title="Local date entry" source={segmentedLocalizedExampleSource}><SegmentedLocalizedExample /></DocsExample>

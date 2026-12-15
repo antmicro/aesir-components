@@ -1,0 +1,21 @@
+<fieldset class="file-selection" id="export-selection">
+  <legend>Exports</legend>
+  <aesir-checkbox label="Select all" indeterminate></aesir-checkbox>
+  <aesir-checkbox label="Reports" checked></aesir-checkbox>
+  <aesir-checkbox label="Invoices"></aesir-checkbox>
+</fieldset>
+<script>
+  const group = document.querySelector('#export-selection');
+  const [all, reports, invoices] = group.querySelectorAll('aesir-checkbox');
+  group.addEventListener('input', (event) => {
+    const { checked } = event.composedPath()[0];
+    if (event.target === all) {
+      reports.checked = checked;
+      invoices.checked = checked;
+    }
+    const reportsChecked = event.target === reports ? checked : reports.checked;
+    const invoicesChecked = event.target === invoices ? checked : invoices.checked;
+    all.checked = reportsChecked && invoicesChecked;
+    all.indeterminate = reportsChecked !== invoicesChecked;
+  });
+</script>

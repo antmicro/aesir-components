@@ -1,13 +1,10 @@
-<aesir-code-window
-  label="Updated greeting function"
-  filename="greeting.js"
-  code="export function greet(name) {
-  return 'Hi, ' + name;
-  return 'Hello, ' + name + '!';
-}"
-  highlighted-lines="1"
-  removed-lines="2"
-  added-lines="3"
->
+<aesir-code-window id="build-log" filename="build.log" label="Build output" code="Build passed">
   <aesir-icon slot="file-icon" name="file"></aesir-icon>
+  <aesir-toggle id="verbose-output" size="sm" slot="controls">Verbose output</aesir-toggle>
 </aesir-code-window>
+<script>
+  const log = document.getElementById('build-log');
+  document.getElementById('verbose-output').addEventListener('pressed-change', ({ detail }) => {
+    log.code = detail.pressed ? 'Dependencies installed\nSources compiled\nBuild passed' : 'Build passed';
+  });
+</script>

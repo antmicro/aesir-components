@@ -1,4 +1,11 @@
-<aesir-drawer open label="Project settings" has-header>
-  <h2 slot="header">Project settings</h2>
-  <p>Drawer content</p>
+<aesir-button id="open-settings-drawer">Open drawer</aesir-button>
+<aesir-drawer id="settings-drawer" label="Project settings" has-header has-footer>
+  <strong slot="header">Project settings</strong>
+  <div class="drawer-content"><p>Use a drawer for contextual work that should preserve the current page behind it.</p></div>
+  <aesir-button id="finish-settings" slot="footer" width="full">Done</aesir-button>
 </aesir-drawer>
+<script>
+  const panel = document.querySelector('#settings-drawer');
+  document.querySelector('#open-settings-drawer').addEventListener('click', () => (panel.open = true));
+  document.querySelector('#finish-settings').addEventListener('click', () => (panel.open = false));
+</script>

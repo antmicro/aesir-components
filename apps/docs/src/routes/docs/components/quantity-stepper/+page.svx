@@ -7,16 +7,39 @@ icon: plus
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import QuantityStepperExample from '$lib/components/docs/examples/quantity-stepper-example.svelte';
-	import quantityStepperExampleSource from '$lib/components/docs/examples/quantity-stepper-example.svelte?example';
-	import quantityStepperExampleHtmlSource from '$lib/components/docs/examples/quantity-stepper-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import QuantityStepperDefaultExample from '$lib/components/docs/examples/quantity-stepper-default-example.svelte';
+  import quantityStepperDefaultExampleSource from '$lib/components/docs/examples/quantity-stepper-default-example.svelte?example';
+  import QuantityStepperBoundsExample from '$lib/components/docs/examples/quantity-stepper-bounds-example.svelte';
+  import quantityStepperBoundsExampleSource from '$lib/components/docs/examples/quantity-stepper-bounds-example.svelte?example';
+  import QuantityStepperDisabledExample from '$lib/components/docs/examples/quantity-stepper-disabled-example.svelte';
+  import quantityStepperDisabledExampleSource from '$lib/components/docs/examples/quantity-stepper-disabled-example.svelte?example';
+  import QuantityStepperExample from '$lib/components/docs/examples/quantity-stepper-example.svelte';
+  import quantityStepperExampleSource from '$lib/components/docs/examples/quantity-stepper-example.svelte?example';
 </script>
 
 # Quantity stepper
 
-Quantity Stepper joins decrease, number input, and increase actions into one bounded control. Users can press either action, type a value, or use native keyboard controls. Buttons become unavailable automatically at `min` and `max`.
+## Default
 
-Use it for small, discrete quantities such as cart items or seats. Use a regular number input when the range is large or direct entry is the primary interaction.
+Use `AesirQuantityStepper` or `aesir-quantity-stepper` to change the quantity one unit at a time.
 
-<DocsExample title="Quantity Stepper" source={quantityStepperExampleSource} htmlSource={quantityStepperExampleHtmlSource}><QuantityStepperExample /></DocsExample>
+<DocsExample title="Default" source={quantityStepperDefaultExampleSource}><QuantityStepperDefaultExample /></DocsExample>
+
+## Pack sizes
+
+Combine `min`, `max`, and `step` to order seats in packs of five.
+
+<DocsExample title="Pack sizes" source={quantityStepperBoundsExampleSource}><QuantityStepperBoundsExample /></DocsExample>
+
+## Locked quantity
+
+Set `disabled` to prevent changes once an order has shipped.
+
+<DocsExample title="Locked quantity" source={quantityStepperDisabledExampleSource}><QuantityStepperDisabledExample /></DocsExample>
+
+## Show the cart quantity
+
+Read `value` in Svelte or the `change` event in HTML to keep the cart count in sync.
+
+<DocsExample title="Show the cart quantity" source={quantityStepperExampleSource}><QuantityStepperExample /></DocsExample>

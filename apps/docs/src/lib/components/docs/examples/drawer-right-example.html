@@ -1,0 +1,6 @@
+<aesir-button id="open-drawer-right">View details</aesir-button>
+<aesir-drawer id="drawer-right" side="right" label="Project details">Private repository · 4 members</aesir-drawer>
+<script>
+  const panel = document.querySelector('#drawer-right');
+  document.querySelector('#open-drawer-right').addEventListener('click', () => (panel.open = true));
+</script>

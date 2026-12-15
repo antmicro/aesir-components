@@ -1,0 +1,5 @@
+<aesir-chart id="error-samples" type="line" label="Errors per minute" time-zone="UTC" dots style="width: 100%"></aesir-chart>
+<script>
+  const start = Date.UTC(2026, 8, 1, 10);
+  document.querySelector('#error-samples').data = [2, 0, 3, null, 2, 1, 0].map((value, minute) => ({ timestamp: start + minute * 60_000, value }));
+</script>

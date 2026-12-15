@@ -48,12 +48,12 @@ describe('component API platform views', () => {
     expect(descriptions.filter(Boolean).filter((description) => /\bSvelte\b/i.test(description))).toEqual([]);
   });
 
-  test('maps Svelte prop names, snippets, callbacks, and bindings to Custom Elements terminology', () => {
+  test('documents only properties actually forwarded by the accordion element', () => {
     const htmlRows = componentApiForPlatform('/docs/components/accordion/', 'html').flatMap((group) => group.rows);
     expect(htmlRows.find((entry) => entry.name === 'heading-level')).toBeTruthy();
-    expect(htmlRows.find((entry) => entry.name === 'item-content slot')?.type).toBe('slot');
+    expect(htmlRows.find((entry) => entry.name === 'item-content slot')).toBeUndefined();
     expect(htmlRows.find((entry) => entry.name === 'value')?.name).toBe('value');
-    expect(htmlRows.find((entry) => entry.name === 'value-change')?.type).toBe('CustomEvent');
+    expect(htmlRows.find((entry) => entry.name === 'value-change')).toBeUndefined();
   });
 
   test('uses the explicit Custom Elements contract when its API differs from Svelte', () => {

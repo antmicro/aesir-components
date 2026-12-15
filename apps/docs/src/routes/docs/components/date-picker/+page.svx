@@ -5,12 +5,49 @@ groupOrder: 4
 order: 9
 icon: Calendar
 ---
+
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import Example from '$lib/components/docs/examples/date-picker-example.svelte';
-	import source from '$lib/components/docs/examples/date-picker-example.svelte?example';
-	import htmlSource from '$lib/components/docs/examples/date-picker-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import DatePickerDefaultExample from '$lib/components/docs/examples/date-picker-default-example.svelte';
+  import datePickerDefaultExampleSource from '$lib/components/docs/examples/date-picker-default-example.svelte?example';
+  import DatePickerBoundsExample from '$lib/components/docs/examples/date-picker-bounds-example.svelte';
+  import datePickerBoundsExampleSource from '$lib/components/docs/examples/date-picker-bounds-example.svelte?example';
+  import DatePickerDisabledExample from '$lib/components/docs/examples/date-picker-disabled-example.svelte';
+  import datePickerDisabledExampleSource from '$lib/components/docs/examples/date-picker-disabled-example.svelte?example';
+  import DatePickerOpenExample from '$lib/components/docs/examples/date-picker-open-example.svelte';
+  import datePickerOpenExampleSource from '$lib/components/docs/examples/date-picker-open-example.svelte?example';
+  import DatePickerExample from '$lib/components/docs/examples/date-picker-example.svelte';
+  import datePickerExampleSource from '$lib/components/docs/examples/date-picker-example.svelte?example';
 </script>
+
 # Date picker
-Date Picker selects one calendar date. The locale also determines the first weekday; `weekStartsOn` can override it. Arrow keys move by day or week, Home/End move within a week, and Page Up/Down move by month (Shift: year). Use `min`, `max`, or `isDateUnavailable` to restrict choices. Values use the stable `YYYY-MM-DD` format.
-<DocsExample title="Date picker" {source} {htmlSource}><Example /></DocsExample>
+
+## Default
+
+Add a visible `label` to a single date field.
+
+<DocsExample title="Default" source={datePickerDefaultExampleSource}><DatePickerDefaultExample /></DocsExample>
+
+## Booking window
+
+Use `min` and `max` to offer only the dates within the booking period.
+
+<DocsExample title="Booking window" source={datePickerBoundsExampleSource}><DatePickerBoundsExample /></DocsExample>
+
+## Confirmed date
+
+Set `disabled` when a confirmed booking can no longer be changed.
+
+<DocsExample title="Confirmed date" source={datePickerDisabledExampleSource}><DatePickerDisabledExample /></DocsExample>
+
+## Open calendar from an action
+
+Set `open` from a button when the workflow starts outside the field.
+
+<DocsExample title="Open calendar from an action" source={datePickerOpenExampleSource}><DatePickerOpenExample /></DocsExample>
+
+## Track a release date
+
+Read the ISO date from `value` in Svelte or from the Custom Element’s `select` event.
+
+<DocsExample title="Track a release date" source={datePickerExampleSource}><DatePickerExample /></DocsExample>

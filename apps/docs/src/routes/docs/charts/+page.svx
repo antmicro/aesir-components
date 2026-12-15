@@ -13,30 +13,17 @@ icon: chart-no-axes-combined
 
 # Charts
 
-`AesirChart` draws every chart type from an array of plain objects.
+## Default
+
+Set `x` and `y` to the fields that identify the category and its value.
+
+<ChartExample name="bar/basic" title="Default" />
+
+## Chart types
+
+Use `type` to choose a plot, then open a chart below for its options.
 
 <ChartGallery />
-
-## Installation
-
-```svelte
-<script>
-  import { AesirChart } from '@aesir/svelte';
-</script>
-
-<AesirChart type="bar" label="Visitors" x="month" y="visitors" data={[{ month: 'Jan', visitors: 148 }, { month: 'Feb', visitors: 216 }]} />
-```
-
-The complete `@aesir/html` bundle registers `<aesir-chart>`. For a modular import, load the core stylesheet and the chart module.
-
-```js
-import '@aesir/html/core.css';
-import '@aesir/html/components/aesir-chart';
-```
-
-```html
-<aesir-chart type="bar" label="Visitors" x="month" y="visitors" data='[{"month":"Jan","visitors":148},{"month":"Feb","visitors":216}]'></aesir-chart>
-```
 
 ## Data
 
@@ -47,16 +34,20 @@ import '@aesir/html/components/aesir-chart';
 - Click a legend entry to hide or show its series.
 - In HTML, pass `data` and `series` as JSON attributes or assign arrays to the properties.
 
-## Loading, empty, and error states
+## Loading
 
-Set `loading` while data is on its way. The plot shows a skeleton shaped for the chart type, with a soft highlight that moves across it. The skeleton stays still when reduced motion is enabled.
+Set `loading` while the first samples are being fetched.
 
 <ChartExample name="bar/loading" title="Loading" />
 
-Charts with no samples show “No data”. Line, area, and line sparkline charts use a faint trace during loading and when empty. A time chart with an explicit range keeps its axes visible when the range is empty.
+## Empty data
+
+Pass an empty `data` array after a successful request with no samples.
 
 <ChartExample name="line/empty" title="No data" />
 
-Set `error` to show a message in a pill over the empty plot. `loading` takes precedence over `error`, and both take precedence over the "No data" state.
+## Unavailable metrics
+
+Set `error` when the request fails; clear loading to display the message.
 
 <ChartExample name="line/error" title="Error" />

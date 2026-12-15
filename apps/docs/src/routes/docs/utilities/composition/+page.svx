@@ -38,18 +38,7 @@ icon: combine
     }
   ];
 
-  const portalColumns = [
-    { key: 'name', label: 'Prop', width: 'var(--ds-spacing-32)', code: true },
-    { key: 'type', label: 'Type', width: 'var(--ds-sizing-sm)', code: true },
-    { key: 'default', label: 'Default', width: 'var(--ds-spacing-40)', code: true },
-    { key: 'description', label: 'Description' }
-  ];
 
-  const portalRows = [
-    { name: 'to', type: 'string | Element | ShadowRoot', default: 'body / current ShadowRoot', description: 'Portal destination.' },
-    { name: 'disabled', type: 'boolean', default: 'false', description: 'Keeps content in its original DOM position.' },
-    { name: 'children', type: 'Snippet', default: '—', description: 'Content moved with the portal.' }
-  ];
 </script>
 
 # Composition
@@ -337,27 +326,7 @@ Custom Elements do not expose Svelte snippets.
 
 ## Portal
 
-`AesirPortal` is a composition utility for moving floating content outside a clipping or stacking context. It targets the document body by default and automatically uses the current shadow root when rendered inside one. Set `to` to a selector, element, or shadow root, or set `disabled` to leave the content in place.
-
-```svelte
-<script>
-  import { AesirPortal } from '@aesir/svelte';
-</script>
-
-<AesirPortal to="#overlay-root">
-  <div>Rendered in the shared overlay root</div>
-</AesirPortal>
-```
-
-```html
-<aesir-portal to="#overlay-root">
-  <div>Rendered in the shared overlay root</div>
-</aesir-portal>
-```
-
-### Portal API
-
-<DocsTable columns={portalColumns} rows={portalRows} minWidth="var(--ds-sizing-2xl)" />
+Use [Portal](/docs/components/portal/) to render content outside its original container.
 
 ## API reference
 

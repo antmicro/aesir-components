@@ -39,3 +39,5 @@ Start with [Installation](/docs/installation/). See [Theming](/docs/theming/) fo
 - Documentation previews backed by the same component source shown in each code example.
 
 Explore [foundations](/docs/colors/) for the shared scales and [components](/docs/button/) for examples and APIs.
+
+Download the [component manifest](/exports/component-manifest.json) for structured API and usage data, or read [llms.txt](/llms.txt) for a text guide to choosing components.

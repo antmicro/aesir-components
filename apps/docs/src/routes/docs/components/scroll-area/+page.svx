@@ -7,14 +7,31 @@ icon: panel-top
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import ScrollAreaExample from '$lib/components/docs/examples/scroll-area-example.svelte';
-	import scrollAreaExampleSource from '$lib/components/docs/examples/scroll-area-example.svelte?example';
-	import scrollAreaExampleHtmlSource from '$lib/components/docs/examples/scroll-area-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import ScrollAreaDefaultExample from '$lib/components/docs/examples/scroll-area-default-example.svelte';
+  import scrollAreaDefaultExampleSource from '$lib/components/docs/examples/scroll-area-default-example.svelte?example';
+  import ScrollAreaAxesExample from '$lib/components/docs/examples/scroll-area-axes-example.svelte';
+  import scrollAreaAxesExampleSource from '$lib/components/docs/examples/scroll-area-axes-example.svelte?example';
+  import ScrollAreaTracksExample from '$lib/components/docs/examples/scroll-area-tracks-example.svelte';
+  import scrollAreaTracksExampleSource from '$lib/components/docs/examples/scroll-area-tracks-example.svelte?example';
 </script>
 
 # Scroll area
 
-Scroll area keeps native wheel, touch, and keyboard scrolling while offering custom tracks and draggable thumbs. Set its height in the surrounding layout. Use `type="hover"` (default), `scroll`, `auto`, or `always` to control visibility; `scrollbarSize`, `scrollbarClass`, and `thumbClass` customize the tracks. Bind `viewportRef` only when you need direct access to the scrolling element.
+## Default
 
-<DocsExample title="Scroll area" source={scrollAreaExampleSource} htmlSource={scrollAreaExampleHtmlSource}><ScrollAreaExample /></DocsExample>
+Constrain the height around the default vertical `orientation` to make long content scroll.
+
+<DocsExample title="Default" source={scrollAreaDefaultExampleSource}><ScrollAreaDefaultExample /></DocsExample>
+
+## Scroll direction
+
+Set `orientation` to allow a horizontal track or scrolling along both axes.
+
+<DocsExample title="Scroll direction" source={scrollAreaAxesExampleSource}><ScrollAreaAxesExample /></DocsExample>
+
+## Scrollbar visibility
+
+Svelte only: use `type` to show the track on hover, while scrolling, on overflow, or at all times.
+
+<DocsExample title="Scrollbar visibility" source={scrollAreaTracksExampleSource}><ScrollAreaTracksExample /></DocsExample>

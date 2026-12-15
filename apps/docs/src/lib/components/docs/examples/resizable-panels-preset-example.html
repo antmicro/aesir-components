@@ -1,0 +1,20 @@
+<aesir-button id="switch-layout">Switch layout</aesir-button>
+<output id="files-width">Files: 35%</output>
+<div style="width: 100%; height: var(--ds-spacing-40)">
+  <aesir-resizable-panels style="display: block; height: 100%" id="workspace-panes" size="35" animate>
+    <span slot="first">Files</span>
+    <span slot="second">Preview</span>
+  </aesir-resizable-panels>
+</div>
+<script type="module">
+  const panes = document.getElementById('workspace-panes');
+  const output = document.getElementById('files-width');
+  const showWidth = (size) => {
+    output.textContent = `Files: ${Math.round(size)}%`;
+  };
+  panes.addEventListener('sizechange', ({ detail }) => showWidth(detail.size));
+  document.getElementById('switch-layout').addEventListener('click', () => {
+    panes.size = Number(panes.size) === 35 ? 65 : 35;
+    showWidth(panes.size);
+  });
+</script>

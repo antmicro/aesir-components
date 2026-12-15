@@ -7,14 +7,39 @@ icon: toggle-right
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import SwitchExample from '$lib/components/docs/examples/switch-example.svelte';
-	import switchExampleSource from '$lib/components/docs/examples/switch-example.svelte?example';
-	import switchExampleHtmlSource from '$lib/components/docs/examples/switch-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import SwitchDefaultExample from '$lib/components/docs/examples/switch-default-example.svelte';
+  import switchDefaultExampleSource from '$lib/components/docs/examples/switch-default-example.svelte?example';
+  import SwitchExample from '$lib/components/docs/examples/switch-example.svelte';
+  import switchExampleSource from '$lib/components/docs/examples/switch-example.svelte?example';
+  import PauseAlertsExample from '$lib/components/docs/examples/pause-alerts-example.svelte';
+  import pauseAlertsExampleSource from '$lib/components/docs/examples/pause-alerts-example.svelte?example';
+  import SwitchRequiredExample from '$lib/components/docs/examples/switch-required-example.svelte';
+  import switchRequiredExampleSource from '$lib/components/docs/examples/switch-required-example.svelte?example';
 </script>
 
 # Switch
 
-Switch toggles a setting immediately. It uses a native checkbox with `role="switch"`, so checked and disabled states remain accessible.
+## Default
 
-<DocsExample title="Switch" source={switchExampleSource} htmlSource={switchExampleHtmlSource}><SwitchExample /></DocsExample>
+Use `label` to describe the setting that will be enabled.
+
+<DocsExample title="Default" source={switchDefaultExampleSource}><SwitchDefaultExample /></DocsExample>
+
+## Read-only and disabled
+
+Use `readonly` for a setting managed by policy, or `disabled` when a setting is unavailable.
+
+<DocsExample title="Read-only and disabled" source={switchExampleSource}><SwitchExample /></DocsExample>
+
+## Apply a setting immediately
+
+Bind `checked` or handle `checkedchange` to apply the setting without a Save action.
+
+<DocsExample title="Apply a setting immediately" source={pauseAlertsExampleSource}><PauseAlertsExample /></DocsExample>
+
+## Require a setting
+
+Set `required` when a setting must be on before the user can continue.
+
+<DocsExample title="Require a setting" source={switchRequiredExampleSource}><SwitchRequiredExample /></DocsExample>

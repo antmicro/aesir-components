@@ -29,7 +29,7 @@
   const getItems = (content) => {
     const used = [];
     return [...content.querySelectorAll('h2, h3')]
-      .filter((heading) => !heading.closest('[data-docs-toc-ignore], .docs-example, .code-example'))
+      .filter((heading) => !heading.closest('[data-docs-panel][hidden], [inert], [data-docs-toc-ignore], .docs-example, .code-example'))
       .map((heading) => {
         const label = heading.textContent?.trim();
         if (!label) return null;
@@ -77,8 +77,10 @@
     afterNavigate(() => collectHeadings());
     const content = document.querySelector('[data-docs-content]');
     if (content) {
-      mutationObserver = new MutationObserver(() => collectHeadings());
-      mutationObserver.observe(content, { childList: true, subtree: true });
+      mutationObserver = new MutationObserver((changes) => {
+        if (changes.some(({ type, target }) => type === 'childList' || target.matches('[data-docs-panel]') || target.closest('[data-usage-details]'))) collectHeadings();
+      });
+      mutationObserver.observe(content, { childList: true, subtree: true, attributeFilter: ['hidden', 'inert'] });
     }
     return () => {
       observer?.disconnect();

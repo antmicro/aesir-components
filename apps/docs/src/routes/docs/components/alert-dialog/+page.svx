@@ -9,16 +9,30 @@ platforms: svelte
 
 <script>
   import { DocsExample } from '$lib/components/docs';
+  import AlertDialogDefaultExample from '$lib/components/docs/examples/alert-dialog-default-example.svelte';
+  import AlertDialogDefaultExampleSource from '$lib/components/docs/examples/alert-dialog-default-example.svelte?example';
   import AlertDialogExample from '$lib/components/docs/examples/alert-dialog-example.svelte';
-  import source from '$lib/components/docs/examples/alert-dialog-example.svelte?example';
+  import AlertDialogExampleSource from '$lib/components/docs/examples/alert-dialog-example.svelte?example';
+  import RetryDeletionExample from '$lib/components/docs/examples/retry-deletion-example.svelte';
+  import RetryDeletionExampleSource from '$lib/components/docs/examples/retry-deletion-example.svelte?example';
 </script>
 
 # Alert Dialog
 
-Use Alert Dialog for decisions that require explicit confirmation. It focuses Cancel first, traps keyboard focus, restores focus to the trigger, and cannot be dismissed by clicking the backdrop or pressing Escape.
+## Default
 
-Currently available for Svelte only.
+Bind `open` and provide a `title` that states the decision.
 
-`onconfirm` may return a promise. While it runs, both actions are disabled; rejection keeps the dialog open and shows `errorText` so the user can retry.
+<DocsExample title="Default" source={AlertDialogDefaultExampleSource}><AlertDialogDefaultExample /></DocsExample>
 
-<DocsExample title="Confirm deletion" {source}><AlertDialogExample /></DocsExample>
+## Destructive confirmation
+
+Set `destructive` and use a specific `confirmLabel` for a permanent action.
+
+<DocsExample title="Destructive confirmation" source={AlertDialogExampleSource}><AlertDialogExample /></DocsExample>
+
+## Retry a failed confirmation
+
+Return a promise from `onconfirm` and set `errorText` to explain a failed attempt.
+
+<DocsExample title="Retry a failed confirmation" source={RetryDeletionExampleSource}><RetryDeletionExample /></DocsExample>

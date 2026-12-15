@@ -7,14 +7,47 @@ icon: Check
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import CheckboxExample from '$lib/components/docs/examples/checkbox-example.svelte';
-	import checkboxExampleSource from '$lib/components/docs/examples/checkbox-example.svelte?example';
-	import checkboxExampleHtmlSource from '$lib/components/docs/examples/checkbox-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import CheckboxDefaultExample from '$lib/components/docs/examples/checkbox-default-example.svelte';
+  import checkboxDefaultExampleSource from '$lib/components/docs/examples/checkbox-default-example.svelte?example';
+  import CheckboxExample from '$lib/components/docs/examples/checkbox-example.svelte';
+  import checkboxExampleSource from '$lib/components/docs/examples/checkbox-example.svelte?example';
+  import CheckboxAvailabilityExample from '$lib/components/docs/examples/checkbox-availability-example.svelte';
+  import checkboxAvailabilityExampleSource from '$lib/components/docs/examples/checkbox-availability-example.svelte?example';
+  import SelectAllExample from '$lib/components/docs/examples/select-all-example.svelte';
+  import selectAllExampleSource from '$lib/components/docs/examples/select-all-example.svelte?example';
+  import CheckboxConsentExample from '$lib/components/docs/examples/checkbox-consent-example.svelte';
+  import checkboxConsentExampleSource from '$lib/components/docs/examples/checkbox-consent-example.svelte?example';
 </script>
 
 # Checkbox
 
-Checkboxes allow multiple independent selections. `checked` is bindable and the underlying native input preserves form and keyboard behavior.
+## Default
 
-<DocsExample title="Checkbox" source={checkboxExampleSource} htmlSource={checkboxExampleHtmlSource}><CheckboxExample /></DocsExample>
+Use `label` to name an independent choice.
+
+<DocsExample title="Default" source={checkboxDefaultExampleSource}><CheckboxDefaultExample /></DocsExample>
+
+## Selection states
+
+Use `checked` for complete selection and `indeterminate` for partial selection.
+
+<DocsExample title="Selection states" source={checkboxExampleSource}><CheckboxExample /></DocsExample>
+
+## Read-only and disabled
+
+Use `readonly` for a fixed choice and `disabled` for an unavailable option.
+
+<DocsExample title="Read-only and disabled" source={checkboxAvailabilityExampleSource}><CheckboxAvailabilityExample /></DocsExample>
+
+## Select a group
+
+Set `indeterminate` on the parent checkbox when only some items are checked.
+
+<DocsExample title="Select a group" source={selectAllExampleSource}><SelectAllExample /></DocsExample>
+
+## Require consent
+
+Set `required` for consent; when using a Custom Element, check its `checked` value when the enclosing form is submitted.
+
+<DocsExample title="Require consent" source={checkboxConsentExampleSource}><CheckboxConsentExample /></DocsExample>

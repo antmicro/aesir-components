@@ -1,31 +1,13 @@
-<div class="annotation-examples">
-  <aesir-annotation
-    id="comment-river-reference"
-    kind="comment"
-    author-name="John Doe"
-    avatar-src="https://avatars.jakerunzer.com/John%20Doe"
-    avatar-fallback="JD"
-    time="12 min ago"
-    text="Could we keep the river reference here?"
-    editable
-  ></aesir-annotation>
-
-  <aesir-annotation
-    id="suggestion-semoliki-spelling"
-    kind="suggestion"
-    author-name="Jane Smith"
-    avatar-src="https://avatars.jakerunzer.com/Jane%20Smith"
-    avatar-fallback="JS"
-    time="5 min ago"
-    diff='[{"type":"del","text":"devious Semikoli"},{"type":"ins","text":"devious semicolons"}]'
-  ></aesir-annotation>
-</div>
-
+<p>
+  Release action:
+  <span id="release-title">Send draft</span>
+</p>
+<aesir-annotation id="rename-action" kind="suggestion" author-name="Jane Smith" diff='[{"type":"del","text":"Send"},{"type":"ins","text":"Publish"}]'></aesir-annotation>
 <script>
-  document.querySelectorAll('aesir-annotation').forEach((annotation) => {
-    annotation.addEventListener('activate', ({ detail }) => {
-      annotation.active = detail.active;
-    });
-    annotation.addEventListener('accept', () => saveSuggestion(annotation.id));
+  const suggestion = document.getElementById('rename-action');
+  suggestion.addEventListener('accept', () => {
+    document.getElementById('release-title').textContent = 'Publish draft';
+    suggestion.remove();
   });
+  suggestion.addEventListener('reject', () => suggestion.remove());
 </script>

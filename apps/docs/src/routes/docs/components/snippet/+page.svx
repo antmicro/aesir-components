@@ -8,13 +8,30 @@ icon: copy
 
 <script>
   import { DocsExample } from '$lib/components/docs';
-  import Example from '$lib/components/docs/examples/snippet-example.svelte';
-  import source from '$lib/components/docs/examples/snippet-example.svelte?example';
-  import htmlSource from '$lib/components/docs/examples/snippet-example.html?example';
+  import SnippetDefaultExample from '$lib/components/docs/examples/snippet-default-example.svelte';
+  import snippetDefaultExampleSource from '$lib/components/docs/examples/snippet-default-example.svelte?example';
+  import SnippetCommandExample from '$lib/components/docs/examples/snippet-command-example.svelte';
+  import snippetCommandExampleSource from '$lib/components/docs/examples/snippet-command-example.svelte?example';
+  import SnippetExample from '$lib/components/docs/examples/snippet-example.svelte';
+  import snippetExampleSource from '$lib/components/docs/examples/snippet-example.svelte?example';
 </script>
 
 # Snippet
 
-Use Snippet for a single command or value that people will copy. The optional prompt is visual only; it is not included in the copied text. Tabs can switch between commands such as npm and pnpm. For multi-line code, use [Code Window](/docs/components/code-window).
+## Default
 
-<DocsExample title="Snippet" {source} {htmlSource}><Example /></DocsExample>
+Pass the exact text to copy in `text`.
+
+<DocsExample title="Default" source={snippetDefaultExampleSource}><SnippetDefaultExample /></DocsExample>
+
+## Shell command
+
+Set `prompt` for a shell command; the prompt is excluded from the copied value.
+
+<DocsExample title="Shell command" source={snippetCommandExampleSource}><SnippetCommandExample /></DocsExample>
+
+## Switch package managers
+
+Update `text` when a reader changes the package manager.
+
+<DocsExample title="Switch package managers" source={snippetExampleSource}><SnippetExample /></DocsExample>

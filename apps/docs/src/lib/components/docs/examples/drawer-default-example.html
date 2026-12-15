@@ -1,0 +1,6 @@
+<aesir-button id="open-drawer-default">View activity</aesir-button>
+<aesir-drawer id="drawer-default" label="Build activity">Last build passed.</aesir-drawer>
+<script>
+  const panel = document.querySelector('#drawer-default');
+  document.querySelector('#open-drawer-default').addEventListener('click', () => (panel.open = true));
+</script>

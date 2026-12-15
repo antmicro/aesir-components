@@ -1,19 +1,16 @@
 <script>
   import { AesirSwitch } from '@aesir/svelte';
-
-  let alerts = $state(true);
 </script>
 
-<div class="switch-example">
-  <AesirSwitch bind:checked={alerts} label="Incident alerts" description="Notify the team when a service becomes unavailable." />
-  <AesirSwitch label="Weekly digest" description="Send a summary every Monday." />
-  <AesirSwitch checked disabled label="Security notifications" />
+<div class="fields">
+  <AesirSwitch label="Security notifications" checked readonly />
+  <AesirSwitch label="SMS alerts" disabled description="Add a phone number to enable SMS alerts." />
 </div>
 
 <style>
-  .switch-example {
+  .fields {
     display: grid;
-    width: min(100%, var(--ds-sizing-md));
-    gap: var(--ds-spacing-5);
+    width: min(100%, var(--ds-sizing-sm));
+    gap: var(--ds-spacing-4);
   }
 </style>

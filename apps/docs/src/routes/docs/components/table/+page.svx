@@ -7,36 +7,63 @@ icon: table-2
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import TableExample from '$lib/components/docs/examples/table-example.svelte';
-	import tableExampleSource from '$lib/components/docs/examples/table-example.svelte?example';
-	import tableExampleHtmlSource from '$lib/components/docs/examples/table-example.html?example';
-	import TableSectionsExample from '$lib/components/docs/examples/table-sections-example.svelte';
-	import tableSectionsSource from '$lib/components/docs/examples/table-sections-example.svelte?example';
-	import tableSectionsHtmlSource from '$lib/components/docs/examples/table-sections-example.html?example';
-	import TableDensityExample from '$lib/components/docs/examples/table-density-example.svelte';
-	import tableDensitySource from '$lib/components/docs/examples/table-density-example.svelte?example';
-	import tableDensityHtmlSource from '$lib/components/docs/examples/table-density-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import TableDefaultExample from '$lib/components/docs/examples/table-default-example.svelte';
+  import tableDefaultExampleSource from '$lib/components/docs/examples/table-default-example.svelte?example';
+  import TableVariantsExample from '$lib/components/docs/examples/table-variants-example.svelte';
+  import tableVariantsExampleSource from '$lib/components/docs/examples/table-variants-example.svelte?example';
+  import TableDensityOptionsExample from '$lib/components/docs/examples/table-density-options-example.svelte';
+  import tableDensityOptionsExampleSource from '$lib/components/docs/examples/table-density-options-example.svelte?example';
+  import TableDetailsExample from '$lib/components/docs/examples/table-details-example.svelte';
+  import tableDetailsExampleSource from '$lib/components/docs/examples/table-details-example.svelte?example';
+  import TableSelectionExample from '$lib/components/docs/examples/table-selection-example.svelte';
+  import tableSelectionExampleSource from '$lib/components/docs/examples/table-selection-example.svelte?example';
+  import TableSortExample from '$lib/components/docs/examples/table-sort-example.svelte';
+  import tableSortExampleSource from '$lib/components/docs/examples/table-sort-example.svelte?example';
+  import TableSectionsExample from '$lib/components/docs/examples/table-sections-example.svelte';
+  import tableSectionsExampleSource from '$lib/components/docs/examples/table-sections-example.svelte?example';
 </script>
 
 # Table
 
-Use Table to display structured data. Columns can provide alignment, width, custom cells, and sorting. Choose `density="compact"` when space is limited.
+## Default
 
-Bind `selected` for row selection. The header checkbox selects only the rows passed to the table, so provide a stable `rowKey` or `getRowKey` when paginating. Sorting is controlled: bind `sortKey` and `sortDirection`, then reorder or fetch the rows yourself.
+Pass `columns` and `rows` with matching keys to render a table.
 
-Use `copyable` for a row copy action, or `rowActions` for custom actions. For an interactive example, see [Data table](/docs/patterns/data-table).
+<DocsExample title="Default" source={tableDefaultExampleSource}><TableDefaultExample /></DocsExample>
 
-<DocsExample title="Table" source={tableExampleSource} htmlSource={tableExampleHtmlSource}><TableExample /></DocsExample>
+## Variants
 
-## Density
+Choose `variant` for standard rows, stripes, or a minimal key/value layout.
 
-Choose a size for header and body rows. `default` = `lg`; `compact` = `sm`.
+<DocsExample title="Variants" source={tableVariantsExampleSource}><TableVariantsExample /></DocsExample>
 
-<DocsExample title="Table density" source={tableDensitySource} htmlSource={tableDensityHtmlSource}><TableDensityExample /></DocsExample>
+## Row density
 
-## Sections
+Set `density` to change row height; `default` matches `lg`, and `compact` matches `sm`.
 
-Pass `sections` instead of `rows` to group records in one table. Each section has a `label`, optional stable `id`, and `rows` or nested `sections`. All groups share the same column widths.
+<DocsExample title="Row density" source={tableDensityOptionsExampleSource}><TableDensityOptionsExample /></DocsExample>
 
-<DocsExample title="Table sections" source={tableSectionsSource} htmlSource={tableSectionsHtmlSource}><TableSectionsExample /></DocsExample>
+## Copy a setting
+
+Omit the header with `showHeader={false}` or `hide-header`; set `copyable` and `copyColumn` to copy a value.
+
+<DocsExample title="Copy a setting" source={tableDetailsExampleSource}><TableDetailsExample /></DocsExample>
+
+## Select rows
+
+Use `selectable` with a stable `rowKey` and set `layout="fixed"` for predictable column widths.
+
+<DocsExample title="Select rows" source={tableSelectionExampleSource}><TableSelectionExample /></DocsExample>
+
+## Sort rows
+
+Handle `sortDirection` or the HTML `sortchange` event to reorder the data when a column header is activated.
+
+<DocsExample title="Sort rows" source={tableSortExampleSource}><TableSortExample /></DocsExample>
+
+## Grouped records
+
+Pass `sections` instead of rows to display related records under a shared heading.
+
+<DocsExample title="Grouped records" source={tableSectionsExampleSource}><TableSectionsExample /></DocsExample>

@@ -9,14 +9,54 @@ platforms: svelte
 
 <script>
   import { DocsExample } from '$lib/components/docs';
+  import SelectDefaultExample from '$lib/components/docs/examples/select-default-example.svelte';
+  import selectDefaultExampleSource from '$lib/components/docs/examples/select-default-example.svelte?example';
+  import SelectStatesExample from '$lib/components/docs/examples/select-states-example.svelte';
+  import selectStatesExampleSource from '$lib/components/docs/examples/select-states-example.svelte?example';
   import SelectExample from '$lib/components/docs/examples/select-example.svelte';
-  import source from '$lib/components/docs/examples/select-example.svelte?example';
+  import selectExampleSource from '$lib/components/docs/examples/select-example.svelte?example';
+  import SelectMultipleExample from '$lib/components/docs/examples/select-multiple-example.svelte';
+  import selectMultipleExampleSource from '$lib/components/docs/examples/select-multiple-example.svelte?example';
+  import SelectControlExample from '$lib/components/docs/examples/select-control-example.svelte';
+  import selectControlExampleSource from '$lib/components/docs/examples/select-control-example.svelte?example';
+  import ChooseOwnerExample from '$lib/components/docs/examples/choose-owner-example.svelte';
+  import chooseOwnerExampleSource from '$lib/components/docs/examples/choose-owner-example.svelte?example';
 </script>
 
 # Select
 
-Select keeps a chosen value in a form while presenting a custom, grouped listbox. It supports keyboard navigation, typeahead, single or multiple selection, required validation, and form reset. Use Native Select when the browser's own menu is preferable.
+## Default
 
-Currently available for Svelte only.
+Pass `label` and `options` for a single choice.
 
-<DocsExample title="Grouped Select" {source}><SelectExample /></DocsExample>
+<DocsExample title="Default" contentStyle="min-height: var(--ds-spacing-40)" source={selectDefaultExampleSource}><SelectDefaultExample /></DocsExample>
+
+## Required and disabled
+
+Use `required` for mandatory fields, `disabled` for unavailable fields, and `loop` to control wrapping during keyboard navigation.
+
+<DocsExample title="Required and disabled" source={selectStatesExampleSource}><SelectStatesExample /></DocsExample>
+
+## Grouped options
+
+Group `options` by their shared label so related choices are easy to scan.
+
+<DocsExample title="Grouped options" source={selectExampleSource}><SelectExample /></DocsExample>
+
+## Multiple selection
+
+Set `multiple` and bind `values` when users can choose several items.
+
+<DocsExample title="Multiple selection" source={selectMultipleExampleSource}><SelectMultipleExample /></DocsExample>
+
+## Controlled selection
+
+Bind `value` to read or clear the selection and `open` to observe whether the listbox is visible.
+
+<DocsExample title="Controlled selection" source={selectControlExampleSource}><SelectControlExample /></DocsExample>
+
+## Choose an owner
+
+Use `placeholder` for an unset value and mark unavailable options `disabled`.
+
+<DocsExample title="Choose an owner" source={chooseOwnerExampleSource}><ChooseOwnerExample /></DocsExample>

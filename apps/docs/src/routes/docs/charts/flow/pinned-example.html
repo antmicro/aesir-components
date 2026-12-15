@@ -1,0 +1,14 @@
+<aesir-chart
+  id="build-status"
+  type="flow"
+  label="Build status"
+  selected="Build 12"
+  data='[{"label":"Mon","series":"Open","id":"Build 12"},{"label":"Tue","series":"Done","id":"Build 12"},{"label":"Mon","series":"Open","id":"Build 13"},{"label":"Tue","series":"Open","id":"Build 13"}]'
+></aesir-chart>
+<p>Pinned: <span id="pinned-build">Build 12</span></p>
+
+<script>
+  document.querySelector('#build-status').addEventListener('change', ({ detail }) => {
+    document.querySelector('#pinned-build').textContent = detail.selected ?? 'None';
+  });
+</script>

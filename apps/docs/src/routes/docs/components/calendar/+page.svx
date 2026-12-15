@@ -7,15 +7,38 @@ icon: calendar-range
 
 <script>
   import { DocsExample } from '$lib/components/docs';
-  import Example from '$lib/components/docs/examples/calendar-example.svelte';
-  import source from '$lib/components/docs/examples/calendar-example.svelte?example';
-  import htmlSource from '$lib/components/docs/examples/calendar-example.html?example';
+  import CalendarDefaultExample from '$lib/components/docs/examples/calendar-default-example.svelte';
+  import calendarDefaultExampleSource from '$lib/components/docs/examples/calendar-default-example.svelte?example';
+  import CalendarBoundsExample from '$lib/components/docs/examples/calendar-bounds-example.svelte';
+  import calendarBoundsExampleSource from '$lib/components/docs/examples/calendar-bounds-example.svelte?example';
+  import CalendarDisabledExample from '$lib/components/docs/examples/calendar-disabled-example.svelte';
+  import calendarDisabledExampleSource from '$lib/components/docs/examples/calendar-disabled-example.svelte?example';
+  import CalendarExample from '$lib/components/docs/examples/calendar-example.svelte';
+  import calendarExampleSource from '$lib/components/docs/examples/calendar-example.svelte?example';
 </script>
 
 # Calendar
 
-Calendar lets users pick a day or a range on one calendar. Single mode stores the same date in `start` and `end`. In range mode, select a start date and hover another day or move with the arrow keys to preview the range. Select a second date to confirm it. Select the same day twice for a one-day range.
+## Default
 
-Use arrow keys to move between dates, Home and End to move within a week, and Page Up and Page Down to move between months. Use Shift with Page Up or Page Down to change years.
+Give the calendar a `label` for the date the user is choosing.
 
-<DocsExample title="Calendar" {source} {htmlSource}><Example /></DocsExample>
+<DocsExample title="Default" source={calendarDefaultExampleSource}><CalendarDefaultExample /></DocsExample>
+
+## Selectable dates
+
+Use `min` and `max` to restrict the available days and `weekStartsOn` to start the week on Monday.
+
+<DocsExample title="Selectable dates" source={calendarBoundsExampleSource}><CalendarBoundsExample /></DocsExample>
+
+## Locked schedule
+
+Set `disabled` to show the selected date without allowing changes.
+
+<DocsExample title="Locked schedule" source={calendarDisabledExampleSource}><CalendarDisabledExample /></DocsExample>
+
+## Choose a range
+
+Set `mode="range"` to select the start and end of an availability window.
+
+<DocsExample title="Choose a range" source={calendarExampleSource}><CalendarExample /></DocsExample>

@@ -4,12 +4,41 @@ group: Components
 groupOrder: 4
 icon: ListChecks
 ---
+
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import Example from '$lib/components/docs/examples/stepper-example.svelte';
-	import source from '$lib/components/docs/examples/stepper-example.svelte?example';
-	import htmlSource from '$lib/components/docs/examples/stepper-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import StepperDefaultExample from '$lib/components/docs/examples/stepper-default-example.svelte';
+  import stepperDefaultExampleSource from '$lib/components/docs/examples/stepper-default-example.svelte?example';
+  import StepperLinearExample from '$lib/components/docs/examples/stepper-linear-example.svelte';
+  import stepperLinearExampleSource from '$lib/components/docs/examples/stepper-linear-example.svelte?example';
+  import StepperVerticalExample from '$lib/components/docs/examples/stepper-vertical-example.svelte';
+  import stepperVerticalExampleSource from '$lib/components/docs/examples/stepper-vertical-example.svelte?example';
+  import StepperExample from '$lib/components/docs/examples/stepper-example.svelte';
+  import stepperExampleSource from '$lib/components/docs/examples/stepper-example.svelte?example';
 </script>
+
 # Stepper
-Stepper communicates progress through a multi-step workflow. Use `linear` when future steps must remain unavailable until the current step is complete.
-<DocsExample title="Stepper" {source} {htmlSource}><Example /></DocsExample>
+
+## Default
+
+Pass the workflow stages in `items`; each needs a stable value and a visible label.
+
+<DocsExample title="Default" source={stepperDefaultExampleSource}><StepperDefaultExample /></DocsExample>
+
+## Linear workflow
+
+Set `linear` and `value` to allow revisiting completed steps without skipping ahead.
+
+<DocsExample title="Linear workflow" source={stepperLinearExampleSource}><StepperLinearExample /></DocsExample>
+
+## Vertical steps
+
+Use `orientation="vertical"` in a side panel and disable `showStatus` to hide the extra badges.
+
+<DocsExample title="Vertical steps" source={stepperVerticalExampleSource}><StepperVerticalExample /></DocsExample>
+
+## Advance through a review
+
+Update `value` when the current step is complete; `linear` keeps later steps disabled until then.
+
+<DocsExample title="Advance through a review" source={stepperExampleSource}><StepperExample /></DocsExample>

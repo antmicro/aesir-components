@@ -5,32 +5,57 @@ groupOrder: 4
 order: 16
 icon: PanelsTopLeft
 ---
+
 <script>
-import Sandbox from '$lib/components/docs/navbar-sandbox.svelte';
+  import { DocsExample } from '$lib/components/docs';
+  import NavbarDefaultExample from '$lib/components/docs/examples/navbar-default-example.svelte';
+  import NavbarDefaultExampleSource from '$lib/components/docs/examples/navbar-default-example.svelte?example';
+  import NavbarFloatingExample from '$lib/components/docs/examples/navbar-floating-example.svelte';
+  import NavbarFloatingExampleSource from '$lib/components/docs/examples/navbar-floating-example.svelte?example';
+  import NavbarBrandExample from '$lib/components/docs/examples/navbar-brand-example.svelte';
+  import NavbarBrandExampleSource from '$lib/components/docs/examples/navbar-brand-example.svelte?example';
+  import NavbarHoverExample from '$lib/components/docs/examples/navbar-hover-example.svelte';
+  import NavbarHoverExampleSource from '$lib/components/docs/examples/navbar-hover-example.svelte?example';
+  import NavbarMobileExample from '$lib/components/docs/examples/navbar-mobile-example.svelte';
+  import NavbarMobileExampleSource from '$lib/components/docs/examples/navbar-mobile-example.svelte?example';
+  import NavbarSearchExample from '$lib/components/docs/examples/navbar-search-example.svelte';
+  import NavbarSearchExampleSource from '$lib/components/docs/examples/navbar-search-example.svelte?example';
 </script>
 
 # Navbar
 
-Three layouts. Switch between desktop, mobile, and code in each preview.
+## Default
 
-## Developer portal
+Set `brand` and `items` to provide a home link and top-level destinations.
 
-Three links, search, merge requests, and account menu. Account actions are demo-only.
+<DocsExample title="Default" source={NavbarDefaultExampleSource}><NavbarDefaultExample /></DocsExample>
 
-<Sandbox variant="developer" title="Developer portal" />
+## Floating navigation
 
-## Mega menu · two rows
+Set `variant="floating"` and `align="center"` to inset the bar and center its links.
 
-Full-width panels, featured content, and secondary navigation.
+<DocsExample title="Floating navigation" source={NavbarFloatingExampleSource} openHref="/examples/navbar/floating/" openLabel="Open floating navigation example"><NavbarFloatingExample /></DocsExample>
 
-<Sandbox variant="marketing" title="Mega menu / two rows" />
+## Centered brand
 
-## Floating · compact
+Use `layout="full"` and `brandPosition="center"` for a full-width header with a centered identity.
 
-Inset navbar with compact dropdowns.
+<DocsExample title="Centered brand" source={NavbarBrandExampleSource}><NavbarBrandExample /></DocsExample>
 
-<Sandbox variant="floating" title="Floating / compact" />
+## Hover menus
 
-## Usage
+Use `menuTrigger="hover"` with nested items to open a desktop menu after the pointer settles.
 
-Set `menu: 'mega'` for a stable full-width panel and `menuTrigger="hover"` for hover activation. Use `menuOpenDelay` and `menuCloseDelay` to tune hover intent. On desktop, Left and Right move between navigation entries, Home and End jump to the edges, and Down opens a focused menu. Use `onsearch`, `avatar.items`, `utilities`, and `secondary` for search, account menus, icon buttons, and a second row.
+<DocsExample title="Hover menus" source={NavbarHoverExampleSource} openHref="/examples/navbar/marketing/" openLabel="Open two-row mega menu example"><NavbarHoverExample /></DocsExample>
+
+## Mobile menu state
+
+Bind `mobileOpen` or change the reflected `mobile-open` property to close an open mobile menu.
+
+<DocsExample title="Mobile menu state" source={NavbarMobileExampleSource}><NavbarMobileExample /></DocsExample>
+
+## Search the workspace
+
+Use `onsearch` in Svelte or enable `search` and handle its event in HTML to open the command menu.
+
+<DocsExample title="Search the workspace" source={NavbarSearchExampleSource} openHref="/examples/navbar/developer/" openLabel="Open developer portal example"><NavbarSearchExample /></DocsExample>

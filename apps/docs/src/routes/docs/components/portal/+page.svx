@@ -1,0 +1,29 @@
+---
+title: Portal
+group: Utilities
+groupOrder: 7
+order: 2
+icon: layers-2
+---
+
+<script>
+  import { DocsExample } from '$lib/components/docs';
+  import PortalTargetExample from '$lib/components/docs/examples/portal-target-example.svelte';
+  import PortalTargetExampleSource from '$lib/components/docs/examples/portal-target-example.svelte?example';
+  import PortalInlineExample from '$lib/components/docs/examples/portal-inline-example.svelte';
+  import PortalInlineExampleSource from '$lib/components/docs/examples/portal-inline-example.svelte?example';
+</script>
+
+# Portal
+
+## Choose a destination
+
+Use `to` in Svelte; in HTML, move the portal element into the destination to keep its slotted text visible.
+
+<DocsExample title="Choose a destination" source={PortalTargetExampleSource}><PortalTargetExample /></DocsExample>
+
+## Keep content in place
+
+Set `disabled` to render the same content beside its owner.
+
+<DocsExample title="Keep content in place" source={PortalInlineExampleSource}><PortalInlineExample /></DocsExample>

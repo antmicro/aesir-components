@@ -4,12 +4,57 @@ group: Components
 groupOrder: 4
 icon: Tags
 ---
+
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import Example from '$lib/components/docs/examples/tag-input-example.svelte';
-	import source from '$lib/components/docs/examples/tag-input-example.svelte?example';
-	import htmlSource from '$lib/components/docs/examples/tag-input-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import TagInputDefaultExample from '$lib/components/docs/examples/tag-input-default-example.svelte';
+  import tagInputDefaultExampleSource from '$lib/components/docs/examples/tag-input-default-example.svelte?example';
+  import TagInputCustomExample from '$lib/components/docs/examples/tag-input-custom-example.svelte';
+  import tagInputCustomExampleSource from '$lib/components/docs/examples/tag-input-custom-example.svelte?example';
+  import TagInputDisabledExample from '$lib/components/docs/examples/tag-input-disabled-example.svelte';
+  import tagInputDisabledExampleSource from '$lib/components/docs/examples/tag-input-disabled-example.svelte?example';
+  import TagInputMultipleExample from '$lib/components/docs/examples/tag-input-multiple-example.svelte';
+  import tagInputMultipleExampleSource from '$lib/components/docs/examples/tag-input-multiple-example.svelte?example';
+  import TagInputOpenExample from '$lib/components/docs/examples/tag-input-open-example.svelte';
+  import tagInputOpenExampleSource from '$lib/components/docs/examples/tag-input-open-example.svelte?example';
+  import TagInputExample from '$lib/components/docs/examples/tag-input-example.svelte';
+  import tagInputExampleSource from '$lib/components/docs/examples/tag-input-example.svelte?example';
 </script>
+
 # Tag input
-Tag Input selects several searchable values. Set `name` inside a form to submit one value per selected tag. Use Arrow keys and Enter in the suggestion list, Backspace on an empty query to remove the final value, and Escape to close suggestions. Selecting a value closes the popup by default; use `closeOnSelect={false}` for rapid multi-selection workflows.
-<DocsExample title="Tag input" {source} {htmlSource}><Example /></DocsExample>
+
+## Default
+
+Pass a list of suggestions in `options` and name the collection with `label`.
+
+<DocsExample title="Default" source={tagInputDefaultExampleSource}><TagInputDefaultExample /></DocsExample>
+
+## Allow custom tags
+
+Set `allowCustom` and `max` to accept up to three tags, including names outside the suggested list.
+
+<DocsExample title="Allow custom tags" source={tagInputCustomExampleSource}><TagInputCustomExample /></DocsExample>
+
+## Locked selection
+
+Pass selected tags in `value` and set `disabled` when the collection cannot change.
+
+<DocsExample title="Locked selection" source={tagInputDisabledExampleSource}><TagInputDisabledExample /></DocsExample>
+
+## Keep suggestions open
+
+Turn off `closeOnSelect` so users can choose several teams in one visit to the list.
+
+<DocsExample title="Keep suggestions open" source={tagInputMultipleExampleSource}><TagInputMultipleExample /></DocsExample>
+
+## Open suggestions from an action
+
+Set `open` from a button when the workflow starts outside the field.
+
+<DocsExample title="Open suggestions from an action" source={tagInputOpenExampleSource}><TagInputOpenExample /></DocsExample>
+
+## Track project tags
+
+Read the selected array from `value` or the element’s `change` event to display the current tags.
+
+<DocsExample title="Track project tags" source={tagInputExampleSource}><TagInputExample /></DocsExample>

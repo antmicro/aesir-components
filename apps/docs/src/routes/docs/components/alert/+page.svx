@@ -7,20 +7,43 @@ icon: TriangleAlert
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import AlertExample from '$lib/components/docs/examples/alert-example.svelte';
-	import alertExampleSource from '$lib/components/docs/examples/alert-example.svelte?example';
-	import alertExampleHtmlSource from '$lib/components/docs/examples/alert-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import AlertDefaultExample from '$lib/components/docs/examples/alert-default-example.svelte';
+  import alertDefaultExampleSource from '$lib/components/docs/examples/alert-default-example.svelte?example';
+  import alertDefaultExampleHtmlSource from '$lib/components/docs/examples/alert-default-example.html?example';
+  import AlertExample from '$lib/components/docs/examples/alert-example.svelte';
+  import alertExampleSource from '$lib/components/docs/examples/alert-example.svelte?example';
+  import alertExampleHtmlSource from '$lib/components/docs/examples/alert-example.html?example';
+  import AlertContentExample from '$lib/components/docs/examples/alert-content-example.svelte';
+  import alertContentExampleSource from '$lib/components/docs/examples/alert-content-example.svelte?example';
+  import alertContentExampleHtmlSource from '$lib/components/docs/examples/alert-content-example.html?example';
+  import InlineRetryExample from '$lib/components/docs/examples/inline-retry-example.svelte';
+  import inlineRetryExampleSource from '$lib/components/docs/examples/inline-retry-example.svelte?example';
+  import inlineRetryExampleHtmlSource from '$lib/components/docs/examples/inline-retry-example.html?example';
 </script>
 
 # Alert
 
-Alerts communicate a short, contextual state through one component and a small set of props.
+## Default
 
-Destructive alerts use the assertive `alert` role; other variants use the polite `status` role. Titles render as neutral text by default. Set `titleElement="h3"` only when the title belongs in the page heading hierarchy.
+Set `title` in Svelte or `alert-title` in HTML to name the condition.
 
-Use the optional `action` snippet for a compact button or link. Keep the action short and directly related to the message.
+<DocsExample title="Default" contentStyle="min-height: var(--ds-spacing-40)" source={alertDefaultExampleSource} htmlSource={alertDefaultExampleHtmlSource}><AlertDefaultExample /></DocsExample>
 
-<DocsExample title="Alert" source={alertExampleSource} htmlSource={alertExampleHtmlSource}>
-	<AlertExample />
-</DocsExample>
+## Variants
+
+Set `variant` to match the severity or outcome.
+
+<DocsExample title="Variants" source={alertExampleSource} htmlSource={alertExampleHtmlSource}><AlertExample /></DocsExample>
+
+## Icon and description
+
+Pair `icon` and `description` with a brief heading.
+
+<DocsExample title="Icon and description" source={alertContentExampleSource} htmlSource={alertContentExampleHtmlSource}><AlertContentExample /></DocsExample>
+
+## Retry a failed request
+
+Use the `action` snippet or slot to retry where the failure occurred.
+
+<DocsExample title="Retry a failed request" source={inlineRetryExampleSource} htmlSource={inlineRetryExampleHtmlSource}><InlineRetryExample /></DocsExample>

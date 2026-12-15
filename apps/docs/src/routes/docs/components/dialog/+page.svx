@@ -7,14 +7,31 @@ icon: Layers2
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import DialogExample from '$lib/components/docs/examples/dialog-example.svelte';
-	import dialogExampleSource from '$lib/components/docs/examples/dialog-example.svelte?example';
-	import dialogExampleHtmlSource from '$lib/components/docs/examples/dialog-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import DialogDefaultExample from '$lib/components/docs/examples/dialog-default-example.svelte';
+  import DialogDefaultExampleSource from '$lib/components/docs/examples/dialog-default-example.svelte?example';
+  import DialogDismissalExample from '$lib/components/docs/examples/dialog-dismissal-example.svelte';
+  import DialogDismissalExampleSource from '$lib/components/docs/examples/dialog-dismissal-example.svelte?example';
+  import SaveDialogDraftExample from '$lib/components/docs/examples/save-dialog-draft-example.svelte';
+  import SaveDialogDraftExampleSource from '$lib/components/docs/examples/save-dialog-draft-example.svelte?example';
 </script>
 
 # Dialog
 
-Dialog places a focused task above the application. It traps keyboard focus, closes on Escape or backdrop click, locks page scrolling, and restores focus after closing.
+## Default
 
-<DocsExample title="Dialog" source={dialogExampleSource} htmlSource={dialogExampleHtmlSource}><DialogExample /></DocsExample>
+Use `title` to name the dialog and `open` to show it from a button.
+
+<DocsExample title="Default" source={DialogDefaultExampleSource}><DialogDefaultExample /></DocsExample>
+
+## Explicit dismissal
+
+Svelte only: disable `closeOnEscape`, `closeOnBackdrop`, and `showClose` when the dialog provides its own dismissal action.
+
+<DocsExample title="Explicit dismissal" source={DialogDismissalExampleSource}><DialogDismissalExample /></DocsExample>
+
+## Save or discard a draft
+
+Use the `footer` snippet, or `has-footer` with footer slots in HTML, to offer Cancel and Save for a local draft.
+
+<DocsExample title="Save or discard a draft" source={SaveDialogDraftExampleSource}><SaveDialogDraftExample /></DocsExample>

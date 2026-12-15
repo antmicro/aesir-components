@@ -7,50 +7,63 @@ icon: ChevronDown
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import CollapsibleBillingExample from '$lib/components/docs/examples/collapsible-billing-example.svelte';
-	import collapsibleBillingExampleSource from '$lib/components/docs/examples/collapsible-billing-example.svelte?example';
-	import collapsibleBillingExampleHtmlSource from '$lib/components/docs/examples/collapsible-billing-example.html?example';
-	import CollapsibleExample from '$lib/components/docs/examples/collapsible-example.svelte';
-	import collapsibleExampleSource from '$lib/components/docs/examples/collapsible-example.svelte?example';
-	import collapsibleExampleHtmlSource from '$lib/components/docs/examples/collapsible-example.html?example';
-	import CollapsibleFaqExample from '$lib/components/docs/examples/collapsible-faq-example.svelte';
-	import collapsibleFaqExampleSource from '$lib/components/docs/examples/collapsible-faq-example.svelte?example';
-	import collapsibleFaqExampleHtmlSource from '$lib/components/docs/examples/collapsible-faq-example.html?example';
-	import CollapsibleGhostExample from '$lib/components/docs/examples/collapsible-ghost-example.svelte';
-	import collapsibleGhostExampleSource from '$lib/components/docs/examples/collapsible-ghost-example.svelte?example';
-	import collapsibleGhostExampleHtmlSource from '$lib/components/docs/examples/collapsible-ghost-example.html?example';
-	import CollapsibleSettingsExample from '$lib/components/docs/examples/collapsible-settings-example.svelte';
-	import collapsibleSettingsExampleSource from '$lib/components/docs/examples/collapsible-settings-example.svelte?example';
-	import collapsibleSettingsExampleHtmlSource from '$lib/components/docs/examples/collapsible-settings-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import CollapsibleDefaultExample from '$lib/components/docs/examples/collapsible-default-example.svelte';
+  import CollapsibleDefaultExampleSource from '$lib/components/docs/examples/collapsible-default-example.svelte?example';
+  import CollapsibleDisabledExample from '$lib/components/docs/examples/collapsible-disabled-example.svelte';
+  import CollapsibleDisabledExampleSource from '$lib/components/docs/examples/collapsible-disabled-example.svelte?example';
+  import CollapsibleGhostExample from '$lib/components/docs/examples/collapsible-ghost-example.svelte';
+  import CollapsibleGhostExampleSource from '$lib/components/docs/examples/collapsible-ghost-example.svelte?example';
+  import CollapsibleBillingExample from '$lib/components/docs/examples/collapsible-billing-example.svelte';
+  import CollapsibleBillingExampleSource from '$lib/components/docs/examples/collapsible-billing-example.svelte?example';
+  import CollapsibleExample from '$lib/components/docs/examples/collapsible-example.svelte';
+  import CollapsibleExampleSource from '$lib/components/docs/examples/collapsible-example.svelte?example';
+  import CollapsibleSettingsExample from '$lib/components/docs/examples/collapsible-settings-example.svelte';
+  import CollapsibleSettingsExampleSource from '$lib/components/docs/examples/collapsible-settings-example.svelte?example';
+  import CollapsibleFaqExample from '$lib/components/docs/examples/collapsible-faq-example.svelte';
+  import CollapsibleFaqExampleSource from '$lib/components/docs/examples/collapsible-faq-example.svelte?example';
 </script>
 
 # Collapsible
 
-Collapsible progressively reveals supporting content without navigating away from the current context. Use it for optional details, advanced settings, and compact secondary information - not for content users must see to complete a task.
+## Default
 
-Bind `open` when another part of the interface needs to observe or control the state.
+Supply a `title` and put optional details inside the disclosure.
 
-## Build details
+<DocsExample title="Default" source={CollapsibleDefaultExampleSource}><CollapsibleDefaultExample /></DocsExample>
 
-<DocsExample title="Build details collapsible example" source={collapsibleExampleSource} htmlSource={collapsibleExampleHtmlSource}><CollapsibleExample /></DocsExample>
+## Disabled
 
-## Pipeline alerts
+Set `disabled` while the requested log is not yet available.
 
-<DocsExample title="Pipeline alert settings collapsible example" source={collapsibleSettingsExampleSource} htmlSource={collapsibleSettingsExampleHtmlSource}><CollapsibleSettingsExample /></DocsExample>
+<DocsExample title="Disabled" source={CollapsibleDisabledExampleSource}><CollapsibleDisabledExample /></DocsExample>
 
-## FAQ
+## Borderless disclosure
 
-<DocsExample title="FAQ collapsible example" source={collapsibleFaqExampleSource} htmlSource={collapsibleFaqExampleHtmlSource}><CollapsibleFaqExample /></DocsExample>
+Set `variant="ghost"` when release notes already sit inside a bordered panel.
+
+<DocsExample title="Borderless disclosure" source={CollapsibleGhostExampleSource}><CollapsibleGhostExample /></DocsExample>
 
 ## Bottom trigger
 
-Use `triggerPosition="bottom"` when the summary is already visible and the disclosure action belongs after the details.
+Set `triggerPosition="bottom"` to place the disclosure control after usage details.
 
-<DocsExample title="Infrastructure usage collapsible with bottom trigger example" source={collapsibleBillingExampleSource} htmlSource={collapsibleBillingExampleHtmlSource}><CollapsibleBillingExample /></DocsExample>
+<DocsExample title="Bottom trigger" source={CollapsibleBillingExampleSource}><CollapsibleBillingExample /></DocsExample>
 
-## Ghost variant
+## Build details
 
-Use `variant="ghost"` for a borderless, transparent disclosure placed over a surface that already provides its own boundary or tint. The trigger keeps its hover and focus treatments.
+Use `indicator="plus-minus"` and the trigger content to summarize the build status.
 
-<DocsExample title="Release notes collapsible with ghost variant example" source={collapsibleGhostExampleSource} htmlSource={collapsibleGhostExampleHtmlSource}><CollapsibleGhostExample /></DocsExample>
+<DocsExample title="Build details" source={CollapsibleExampleSource}><CollapsibleExample /></DocsExample>
+
+## Pipeline alerts
+
+Set `open` to show the notification checkboxes before the user collapses the section.
+
+<DocsExample title="Pipeline alerts" source={CollapsibleSettingsExampleSource}><CollapsibleSettingsExample /></DocsExample>
+
+## FAQ
+
+Supply the question as `title` and put the answer inside the disclosure.
+
+<DocsExample title="FAQ" source={CollapsibleFaqExampleSource}><CollapsibleFaqExample /></DocsExample>

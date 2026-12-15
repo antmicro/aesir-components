@@ -1,0 +1,10 @@
+<aesir-alert id="projects-load-error" variant="destructive" alert-title="Projects could not load" description="The request timed out." has-action>
+  <aesir-button slot="action" id="retry-projects" size="sm" variant="outline">Retry</aesir-button>
+</aesir-alert>
+<aesir-alert id="projects-loaded" role="status" variant="success" alert-title="Projects loaded" description="The workspace is up to date." hidden></aesir-alert>
+<script>
+  document.querySelector('#retry-projects').addEventListener('click', () => {
+    document.querySelector('#projects-load-error').hidden = true;
+    document.querySelector('#projects-loaded').hidden = false;
+  });
+</script>

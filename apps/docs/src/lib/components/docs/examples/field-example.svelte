@@ -1,23 +1,26 @@
 <script>
-  import { AesirField, AesirNativeSelect } from '@aesir/svelte';
-  let role = $state('');
-  const roles = [
-    { label: 'Viewer', value: 'viewer' },
-    { label: 'Editor', value: 'editor' },
-    { label: 'Admin', value: 'admin' }
-  ];
+  import { AesirField } from '@aesir/svelte';
 </script>
 
-<div class="example">
+<div class="role-field">
   <AesirField label="Role" description="Controls access to this workspace." required>
-    {#snippet children({ controlId, describedBy, invalid, required })}
-      <AesirNativeSelect id={controlId} aria-describedby={describedBy} aria-invalid={invalid || undefined} {required} bind:value={role} options={roles} placeholder="Select a role" />
+    {#snippet children({ controlId, describedBy, required })}
+      <select id={controlId} aria-describedby={describedBy} {required}>
+        <option value="" disabled selected>Select a role</option>
+        <option value="viewer">Viewer</option>
+        <option value="editor">Editor</option>
+        <option value="admin">Admin</option>
+      </select>
     {/snippet}
   </AesirField>
 </div>
 
 <style>
-  .example {
+  .role-field {
     width: min(100%, var(--ds-sizing-md));
+  }
+  .role-field select {
+    width: 100%;
+    min-height: var(--ds-spacing-10);
   }
 </style>

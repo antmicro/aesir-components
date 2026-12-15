@@ -88,7 +88,7 @@
   .sidebar-example {
     display: flex;
     width: 100%;
-    height: calc(100dvh - var(--ds-spacing-16));
+    height: 100dvh;
     min-height: 0;
     overflow: hidden;
     border: var(--ds-spacing-px) solid var(--ds-border);
@@ -161,24 +161,21 @@
   }
 
   .sidebar-example[data-mode='mobile'] {
-    display: block;
-    height: calc(100dvh - var(--ds-spacing-16));
-    min-height: 0;
+    flex-direction: column;
     border: 0;
   }
 
-  .sidebar-example[data-mode='mobile'] .sidebar-example__content {
+  .sidebar-example[data-mode='mobile'] .content-header {
     display: none;
   }
 
   @media (max-width: 1023px) {
     .sidebar-example:not([data-mode='desktop']) {
-      height: calc(100dvh - var(--ds-spacing-16));
-      min-height: 0;
+      flex-direction: column;
       border: 0;
     }
 
-    .sidebar-example:not([data-mode='desktop']) .sidebar-example__content {
+    .sidebar-example:not([data-mode='desktop']) .content-header {
       display: none;
     }
   }

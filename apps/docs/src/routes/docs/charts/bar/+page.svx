@@ -11,13 +11,15 @@ icon: chart-column
 
 # Bar
 
-Compare values across categories.
+## Default
+
+Set `type="bar"` to compare visitor counts across categories.
 
 <ChartExample name="bar" title="Bar chart" />
 
 ## Stacked
 
-Negative values stack below zero.
+Set `seriesLayout="stack"` to stack positive and negative values on either side of zero.
 
 <ChartExample name="bar/stacked" title="Stacked" />
 
@@ -35,7 +37,7 @@ Use `seriesLayout="stackExpand"` to compare shares.
 
 ## Long-format data
 
-Rows with the same x value and series are summed.
+Set `seriesKey` to identify a category when each row contains one series value.
 
 <ChartExample name="bar/series-key" title="Long-format data" />
 
@@ -47,7 +49,7 @@ Rows with the same x value and series are summed.
 
 ## Negative values
 
-Bars below zero turn red.
+Pass negative `y` values to draw bars below zero.
 
 <ChartExample name="bar/negative" title="Negative values" />
 

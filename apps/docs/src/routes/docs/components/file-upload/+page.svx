@@ -5,12 +5,49 @@ groupOrder: 4
 order: 12
 icon: Upload
 ---
+
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import Example from '$lib/components/docs/examples/file-upload-example.svelte';
-	import source from '$lib/components/docs/examples/file-upload-example.svelte?example';
-	import htmlSource from '$lib/components/docs/examples/file-upload-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import FileUploadDefaultExample from '$lib/components/docs/examples/file-upload-default-example.svelte';
+  import fileUploadDefaultExampleSource from '$lib/components/docs/examples/file-upload-default-example.svelte?example';
+  import FileUploadDisabledExample from '$lib/components/docs/examples/file-upload-disabled-example.svelte';
+  import fileUploadDisabledExampleSource from '$lib/components/docs/examples/file-upload-disabled-example.svelte?example';
+  import FileUploadSummaryExample from '$lib/components/docs/examples/file-upload-summary-example.svelte';
+  import fileUploadSummaryExampleSource from '$lib/components/docs/examples/file-upload-summary-example.svelte?example';
+  import AttachReportsExample from '$lib/components/docs/examples/attach-reports-example.svelte';
+  import attachReportsExampleSource from '$lib/components/docs/examples/attach-reports-example.svelte?example';
+  import FileUploadExample from '$lib/components/docs/examples/file-upload-example.svelte';
+  import fileUploadExampleSource from '$lib/components/docs/examples/file-upload-example.svelte?example';
 </script>
+
 # File upload
-File Upload accepts files from the native picker or drag and drop. Use `accept`, `maxSize`, and `maxFiles` as client-side guidance, and always repeat validation on the server.
-<DocsExample title="File upload" {source} {htmlSource}><Example /></DocsExample>
+
+## Default
+
+Use `AesirFileUpload` or `aesir-file-upload` with its built-in single-file picker.
+
+<DocsExample title="Default" source={fileUploadDefaultExampleSource}><FileUploadDefaultExample /></DocsExample>
+
+## Unavailable uploads
+
+Set `disabled` and use `description` to explain when uploads will be enabled.
+
+<DocsExample title="Unavailable uploads" source={fileUploadDisabledExampleSource}><FileUploadDisabledExample /></DocsExample>
+
+## Show a custom file summary
+
+Turn off `showList` and handle `select` to show the selected filename beside the picker.
+
+<DocsExample title="Show a custom file summary" source={fileUploadSummaryExampleSource}><FileUploadSummaryExample /></DocsExample>
+
+## Limit report attachments
+
+Use `accept`, `multiple`, `maxFiles`, and `maxSize` to allow up to three PDFs of 5 MB each.
+
+<DocsExample title="Limit report attachments" source={attachReportsExampleSource}><AttachReportsExample /></DocsExample>
+
+## Handle a rejected file
+
+Handle `onreject` or the `reject` event to explain why an attachment could not be added.
+
+<DocsExample title="Handle a rejected file" source={fileUploadExampleSource}><FileUploadExample /></DocsExample>

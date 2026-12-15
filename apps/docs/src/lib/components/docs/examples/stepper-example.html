@@ -1,4 +1,19 @@
 <aesir-stepper
-  value="members"
-  items='[{"value":"details","label":"Details","description":"Project information","status":"completed"},{"value":"members","label":"Members","description":"Invite collaborators"},{"value":"review","label":"Review","description":"Confirm settings"}]'
+  id="release-review"
+  value="details"
+  label="Release review"
+  linear
+  items='[{"value":"details","label":"Details"},{"value":"members","label":"Members"},{"value":"review","label":"Review"}]'
 ></aesir-stepper>
+<aesir-button id="next-review-step">Continue</aesir-button>
+<script>
+  const steps = document.getElementById('release-review');
+  const next = document.getElementById('next-review-step');
+  next.addEventListener('click', () => {
+    steps.value = steps.value === 'details' ? 'members' : 'review';
+    next.disabled = steps.value === 'review';
+  });
+  steps.addEventListener('change', () => {
+    next.disabled = steps.value === 'review';
+  });
+</script>

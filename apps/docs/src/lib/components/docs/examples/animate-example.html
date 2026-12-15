@@ -1,0 +1,26 @@
+<div class="animate-example">
+  <aesir-button id="replay-reveal" variant="outline" size="sm">Replay animation</aesir-button>
+  <div class="animate-example__grid">
+    <aesir-animate animation="fade-up" delay="0">
+      <aesir-card card-title="API" description="All endpoints are responding normally." has-header-action><aesir-badge slot="header-action" variant="success">Operational</aesir-badge></aesir-card>
+    </aesir-animate>
+    <aesir-animate animation="fade-up" delay="50">
+      <aesir-card card-title="Dashboard" description="No incidents reported in the last 24 hours." has-header-action>
+        <aesir-badge slot="header-action" variant="success">Operational</aesir-badge>
+      </aesir-card>
+    </aesir-animate>
+    <aesir-animate animation="fade-up" delay="100">
+      <aesir-card card-title="Webhooks" description="Delivery latency remains below 100 ms." has-header-action>
+        <aesir-badge slot="header-action" variant="success">Operational</aesir-badge>
+      </aesir-card>
+    </aesir-animate>
+  </div>
+</div>
+
+<script>
+  const replay = document.querySelector('#replay-reveal');
+  replay.addEventListener('click', () => {
+    const cards = replay.nextElementSibling;
+    cards.replaceWith(cards.cloneNode(true));
+  });
+</script>

@@ -1,10 +1,7 @@
 <script>
   import { page } from '$app/state';
   import { AesirButton, AesirIconSwap } from '@aesir/svelte';
-  import { mode, toggleMode } from 'mode-watcher';
   import InternalLink from '$lib/components/internal-link.svelte';
-  import AccentPicker from '$lib/components/accent-picker.svelte';
-  import ThemePicker from '$lib/components/theme-picker.svelte';
   import { isCurrentPath } from '$lib/docs/path-state.js';
   import { portal } from '$lib/actions/portal.js';
   import { lockDocumentOverlay, trapFocus } from '@aesir/svelte/utilities/overlay';
@@ -56,23 +53,6 @@
             </div>
           {/each}
         </nav>
-        <section class="mobile-menu__settings" aria-labelledby="mobile-menu-settings">
-          <p id="mobile-menu-settings" class="mobile-menu__heading">Settings</p>
-          <div class="mobile-menu__setting">
-            <span>Theme</span>
-            <ThemePicker />
-          </div>
-          <div class="mobile-menu__setting">
-            <span>Accent</span>
-            <AccentPicker />
-          </div>
-          <div class="mobile-menu__setting">
-            <span>Appearance</span>
-            <AesirButton variant="outline" size="icon" onclick={toggleMode} aria-label={`Use ${mode.current === 'dark' ? 'light' : 'dark'} mode`}>
-              <AesirIconSwap name="sun" activeName="moon" active={mode.current === 'dark'} />
-            </AesirButton>
-          </div>
-        </section>
       </div>
     </div>
   {/if}
@@ -134,25 +114,6 @@
 
   .mobile-menu__nav {
     gap: var(--ds-spacing-4);
-  }
-
-  .mobile-menu__settings {
-    display: grid;
-    gap: var(--ds-spacing-2);
-    margin-top: var(--ds-spacing-8);
-    padding-top: var(--ds-spacing-4);
-    border-top: var(--ds-spacing-px) solid var(--ds-border);
-  }
-
-  .mobile-menu__setting {
-    display: flex;
-    min-height: var(--ds-spacing-10);
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--ds-spacing-4);
-    padding-inline: var(--ds-spacing-2);
-    color: var(--ds-foreground);
-    font-size: var(--ds-font-size-sm);
   }
 
   .mobile-menu__section {

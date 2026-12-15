@@ -14,6 +14,6 @@ icon: message-square-more
 
 # Team chat
 
-A chat workspace built with Aesir: channel navigation, direct messages, search, reactions, saved messages, inline replies, message forwarding, and scheduled sending.
+A team messaging workspace with channels and direct messages in the sidebar and the active conversation alongside them.
 
 <DocsExample title="Team chat" {source} openHref="/examples/team-chat" height="42rem"><TeamChat /></DocsExample>

@@ -11,7 +11,9 @@ icon: radar
 
 # Radar
 
-Compare series across three or more dimensions on a shared scale.
+## Default
+
+Set `type="radar"` to overlay profiles on the same radial axes.
 
 <ChartExample name="radar" title="Radar chart" height={360} />
 

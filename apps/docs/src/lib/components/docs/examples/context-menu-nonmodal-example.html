@@ -1,0 +1,8 @@
+<aesir-context-menu id="note-actions" modal="false" label="Note actions" items='[{"label":"Rename","value":"rename"}]'><div class="surface">Right-click project notes</div></aesir-context-menu>
+<p id="note-menu-state">Menu closed</p>
+<script>
+  const menu = document.querySelector('#note-actions');
+  new MutationObserver(() => {
+    document.querySelector('#note-menu-state').textContent = menu.open ? 'Menu open' : 'Menu closed';
+  }).observe(menu, { attributes: true, attributeFilter: ['open'] });
+</script>

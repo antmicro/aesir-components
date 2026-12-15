@@ -9,8 +9,12 @@ can be downloaded from the static site. The copied directories are not tracked.
 - `figma/` - DTCG collections for Figma and Tokens Studio workflows.
 - `penpot/` - global and dark token sets with Penpot theme metadata.
 - `component-manifest.json` - every Aesir component with its Svelte and Custom
-  Elements imports, props, events, slots, allowed values, and the `--ds-*`
-  tokens its styles use, read from component sources and the API tables.
-  Run `npm run manifest` to regenerate it.
+  Elements imports, API, `--ds-*` tokens, usage guidance, and examples where available.
+- `components/` - Markdown versions of component pages with structured guidance,
+  examples, API tables, and accessibility notes.
+- `component-source/` - plain-text Svelte and Custom Element source linked from the component pages.
 
-Do not edit these files by hand. Run `npm run tokens:design-tools` to regenerate them.
+`npm run manifest` regenerates these component exports and the root `llms.txt` guidance file.
+Component pages link to the Penpot token export by default. To link to a design library, set `AESIR_PENPOT_SHARE_URL` to a public view link from `design.penpot.app` when building the docs.
+
+Run `npm run tokens:design-tools` to regenerate the token files.

@@ -1,14 +1,12 @@
 <script>
   import { page } from '$app/state';
-  import { AesirButton, AesirIcon, AesirIconSwap, AesirKbd } from '@aesir/svelte';
+  import { AesirButton, AesirIcon, AesirKbd } from '@aesir/svelte';
   import InternalLink from '$lib/components/internal-link.svelte';
   import { normalizePathname } from '$lib/utils.js';
-  import { mode, toggleMode } from 'mode-watcher';
   import Search from '@lucide/svelte/icons/search';
   import LogoLight from '$lib/assets/common/antmicro-white--color.svelte';
   import LogoDark from '$lib/assets/common/antmicro-white--logo.svelte';
-  import AccentPicker from '$lib/components/accent-picker.svelte';
-  import ThemePicker from '$lib/components/theme-picker.svelte';
+  import DocsSettings from '$lib/components/docs-settings.svelte';
   import MobileMenu from '$lib/components/nav/mobile-menu.svelte';
 
   const isDocsRoute = $derived(normalizePathname(page.url.pathname).startsWith('/docs'));
@@ -39,14 +37,7 @@
           <AesirKbd class="docs-search-trigger__shortcut" meta small>K</AesirKbd>
         </AesirButton>
       {/if}
-      <div class="site-header__preferences">
-        <ThemePicker />
-        <AccentPicker />
-        <AesirButton variant="outline" size="icon" onclick={toggleMode}>
-          <AesirIconSwap name="sun" activeName="moon" active={mode.current === 'dark'} />
-          <span class="site-header__sr-only">Toggle theme</span>
-        </AesirButton>
-      </div>
+      <DocsSettings />
       <div class="site-header__mobile-menu">
         <MobileMenu />
       </div>
@@ -113,23 +104,8 @@
     gap: var(--ds-spacing-3);
   }
 
-  .site-header__sr-only {
-    position: absolute;
-    width: var(--ds-spacing-px);
-    height: var(--ds-spacing-px);
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
   .site-header__mobile-menu {
     display: block;
-  }
-
-  .site-header__preferences {
-    display: none;
-    align-items: center;
-    gap: var(--ds-spacing-3);
   }
 
   :global(.docs-search-trigger) {
@@ -179,10 +155,6 @@
   }
 
   @media (min-width: 64rem) {
-    .site-header__preferences {
-      display: inline-flex;
-    }
-
     .site-header__mobile-menu {
       display: none;
     }

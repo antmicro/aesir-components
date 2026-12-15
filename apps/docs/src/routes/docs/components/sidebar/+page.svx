@@ -7,38 +7,62 @@ icon: panel-left
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import SidebarSandbox from '$lib/components/docs/sidebar-sandbox.svelte';
-	import SidebarExample from '$lib/components/docs/examples/sidebar-example.svelte';
-	import sidebarExampleSource from '$lib/components/docs/examples/sidebar-example.svelte?example';
-	import sidebarExampleHtmlSource from '$lib/components/docs/examples/sidebar-example.html?example';
-	import SidebarDocumentationExample from '$lib/components/docs/examples/sidebar-documentation-example.svelte';
-	import sidebarDocumentationSource from '$lib/components/docs/examples/sidebar-documentation-example.svelte?example';
-	import sidebarDocumentationHtmlSource from '$lib/components/docs/examples/sidebar-documentation-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import SidebarSandbox from '$lib/components/docs/sidebar-sandbox.svelte';
+  import SidebarBranchesExample from '$lib/components/docs/examples/sidebar-branches-example.svelte';
+  import SidebarBranchesExampleSource from '$lib/components/docs/examples/sidebar-branches-example.svelte?example';
+  import SidebarAppExampleSource from '$lib/components/docs/examples/sidebar-app-example.svelte?example';
+  import SidebarExternalExample from '$lib/components/docs/examples/sidebar-external-example.svelte';
+  import SidebarExternalExampleSource from '$lib/components/docs/examples/sidebar-external-example.svelte?example';
+  import SidebarMobileExample from '$lib/components/docs/examples/sidebar-mobile-example.svelte';
+  import SidebarMobileExampleSource from '$lib/components/docs/examples/sidebar-mobile-example.svelte?example';
+  import SidebarTitleExample from '$lib/components/docs/examples/sidebar-title-example.svelte';
+  import SidebarTitleExampleSource from '$lib/components/docs/examples/sidebar-title-example.svelte?example';
+  import SidebarExample from '$lib/components/docs/examples/sidebar-example.svelte';
+  import SidebarExampleSource from '$lib/components/docs/examples/sidebar-example.svelte?example';
+  import sidebarDocumentationSource from '$lib/components/docs/examples/sidebar-documentation-example.svelte?example';
 </script>
 
 # Sidebar
 
-Responsive navigation with a sticky desktop rail and an accessible mobile drawer. Supports nested items, icons, badges and active-page tracking.
-
 ## App sidebar
 
-Use `variant="app"` for compact application navigation with expandable branches. Enable `resizable` and `collapsible` to let users adjust or hide the rail.
+Use `variant="app"` and `sections` to navigate a workspace, resize its rail and collapse it from the content header.
 
-<SidebarSandbox />
+<SidebarSandbox title="App sidebar" source={SidebarAppExampleSource} route="/examples/sidebar/app/" />
 
 ## Documentation tree
 
-Use `branchBehavior="navigate"` to navigate and expand a parent in one click, with `treeLines` to connect nested items. The separate caret button expands or collapses a branch without navigating or closing the mobile drawer. Set `value` from the active route to reveal its branch automatically.
+Use `branchBehavior="navigate"` and `treeLines` to browse nested pages while the breadcrumb follows the current selection.
 
-<DocsExample title="Documentation tree usage example" source={sidebarDocumentationSource} htmlSource={sidebarDocumentationHtmlSource}><SidebarDocumentationExample /></DocsExample>
+<SidebarSandbox title="Documentation tree" source={sidebarDocumentationSource} route="/examples/sidebar/docs/" />
 
-## Classic sidebar
+## Split navigation and expansion
 
-Use the optional `itemActions(item)` snippet for separate row actions such as adding a project chat or opening a rename/remove menu. Actions appear on row hover or keyboard focus and remain visible on touch devices. Keep chat state and action handlers in the consumer.
+Use `branchBehavior="split"` for separate link and disclosure actions, and `treeLines` to show the hierarchy.
 
-Set `variant="classic"` for a project or chat list. Use `--aesir-sidebar-item-padding` or `--aesir-sidebar-mobile-item-padding` to adjust item spacing.
+<DocsExample title="Split navigation and expansion" contentStyle="min-height: 0" source={SidebarBranchesExampleSource}><SidebarBranchesExample /></DocsExample>
 
-Use the `itemLeading(item)` snippet to render custom leading content, such as an avatar with a presence indicator. It replaces the default icon or status dot in both the desktop rail and mobile drawer; item selection, badges, and keyboard behavior remain unchanged. Render the item's icon inside the snippet for entries that do not need custom content.
+## External collapse control
 
-<DocsExample title="Sidebar usage example" source={sidebarExampleSource} htmlSource={sidebarExampleHtmlSource}><SidebarExample /></DocsExample>
+Set `collapseTrigger="external"` and toggle `collapsed` from your own button.
+
+<DocsExample title="External collapse control" contentStyle="min-height: 0" source={SidebarExternalExampleSource}><SidebarExternalExample /></DocsExample>
+
+## Mobile navigation
+
+Use `mode="mobile"` for a drawer; `mobileTrigger="floating"` places its opener in the corner.
+
+<DocsExample title="Mobile navigation" source={SidebarMobileExampleSource}><SidebarMobileExample /></DocsExample>
+
+## Visible title
+
+Svelte only: use `showTitle` to display the sidebar title in its header.
+
+<DocsExample title="Visible title" contentStyle="min-height: 0" source={SidebarTitleExampleSource}><SidebarTitleExample /></DocsExample>
+
+## Machine list
+
+Use `bind:value` to show details about the selected machine.
+
+<DocsExample title="Machine list" source={SidebarExampleSource}><SidebarExample /></DocsExample>

@@ -7,20 +7,52 @@ icon: panels-top-left
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import TabsExample from '$lib/components/docs/examples/tabs-example.svelte';
-	import tabsExampleSource from '$lib/components/docs/examples/tabs-example.svelte?example';
-	import tabsExampleHtmlSource from '$lib/components/docs/examples/tabs-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import TabsDefaultExample from '$lib/components/docs/examples/tabs-default-example.svelte';
+  import tabsDefaultExampleSource from '$lib/components/docs/examples/tabs-default-example.svelte?example';
+  import tabsDefaultExampleHtmlSource from '$lib/components/docs/examples/tabs-default-example.html?example';
+  import TabsExample from '$lib/components/docs/examples/tabs-example.svelte';
+  import tabsExampleSource from '$lib/components/docs/examples/tabs-example.svelte?example';
+  import tabsExampleHtmlSource from '$lib/components/docs/examples/tabs-example.html?example';
+  import TabsLayoutExample from '$lib/components/docs/examples/tabs-layout-example.svelte';
+  import tabsLayoutExampleSource from '$lib/components/docs/examples/tabs-layout-example.svelte?example';
+  import tabsLayoutExampleHtmlSource from '$lib/components/docs/examples/tabs-layout-example.html?example';
+  import TabsStatesExample from '$lib/components/docs/examples/tabs-states-example.svelte';
+  import tabsStatesExampleSource from '$lib/components/docs/examples/tabs-states-example.svelte?example';
+  import tabsStatesExampleHtmlSource from '$lib/components/docs/examples/tabs-states-example.html?example';
+  import WorkspacePanelsExample from '$lib/components/docs/examples/workspace-panels-example.svelte';
+  import workspacePanelsExampleSource from '$lib/components/docs/examples/workspace-panels-example.svelte?example';
+  import workspacePanelsExampleHtmlSource from '$lib/components/docs/examples/workspace-panels-example.html?example';
 </script>
 
 # Tabs
 
-Tabs switch between related views on the same page. Bind `value` to control the active tab; otherwise the first enabled tab opens.
+## Default
 
-Use `size="sm"` for smaller tabs, `variant="line"` for navigation, and `width="full"` to share the available width. Give the tab list a concise `label` for screen readers.
+Use `items` with a stable value, label, and short panel content.
 
-Use `variant="badge"` for separate, fully rounded tabs on a transparent list. Badge tabs support both sizes, `width="full"`, and `orientation="vertical"`. The `border` prop only affects the default and line variants.
+<DocsExample title="Default" contentStyle="min-height: var(--ds-spacing-40)" source={tabsDefaultExampleSource} htmlSource={tabsDefaultExampleHtmlSource}><TabsDefaultExample /></DocsExample>
 
-When using `<aesir-tabs>` with external panels, listen for `change` and read the selected tab from `event.detail.value`. The event fires when the user changes tabs with the mouse or keyboard. Set `value` to change the selection from JavaScript.
+## Variants
 
-<DocsExample title="Tabs" source={tabsExampleSource} htmlSource={tabsExampleHtmlSource}><TabsExample /></DocsExample>
+Set `variant` to change the tab treatment and add `border` for a continuous separator.
+
+<DocsExample title="Variants" source={tabsExampleSource} htmlSource={tabsExampleHtmlSource}><TabsExample /></DocsExample>
+
+## Size and layout
+
+Use `size`, `width`, and `orientation` to fit the surrounding view.
+
+<DocsExample title="Size and layout" source={tabsLayoutExampleSource} htmlSource={tabsLayoutExampleHtmlSource}><TabsLayoutExample /></DocsExample>
+
+## Activation and disabled states
+
+Use `activationMode` to choose when focus activates a tab, `loop` to control wrapping, and `disabled` to prevent interaction.
+
+<DocsExample title="Activation and disabled states" source={tabsStatesExampleSource} htmlSource={tabsStatesExampleHtmlSource}><TabsStatesExample /></DocsExample>
+
+## Control a workspace view
+
+Bind `value` in Svelte, or read the HTML `change` event when the user selects a tab.
+
+<DocsExample title="Control a workspace view" source={workspacePanelsExampleSource} htmlSource={workspacePanelsExampleHtmlSource}><WorkspacePanelsExample /></DocsExample>

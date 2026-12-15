@@ -1,9 +1,10 @@
-<script lang="ts">
-  import { AesirButton, AesirIconSwap } from '@aesir/svelte';
+<script>
+  import { AesirToggle, AesirIconSwap } from '@aesir/svelte';
 
-  let copied = $state(false);
+  let saved = $state(false);
 </script>
 
-<AesirButton variant="outline" size="icon-sm" aria-label={copied ? 'Copied' : 'Copy'} onclick={() => (copied = !copied)}>
-  <AesirIconSwap name="copy" activeName="check" active={copied} />
-</AesirButton>
+<AesirToggle variant="outline" bind:pressed={saved}>
+  <AesirIconSwap name="star" activeName="check" active={saved} />
+  Bookmark project
+</AesirToggle>

@@ -1,0 +1,7 @@
+<aesir-button id="choose-autocomplete-box-options">Choose city</aesir-button>
+<aesir-autocomplete-box id="autocomplete-box-options" label="City" options='["Athens","Berlin","Warsaw"]'></aesir-autocomplete-box>
+<script type="module">
+  document.querySelector('#choose-autocomplete-box-options').addEventListener('click', () => {
+    document.querySelector('#autocomplete-box-options').open = true;
+  });
+</script>

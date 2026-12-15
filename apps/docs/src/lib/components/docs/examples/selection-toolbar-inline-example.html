@@ -1,0 +1,16 @@
+<aesir-button id="toggle-actions">Toggle selection actions</aesir-button>
+<aesir-selection-toolbar id="inline-actions" position="inline" visible count="2">
+  <aesir-button slot="actions" id="archive-files" variant="ghost">Archive</aesir-button>
+</aesir-selection-toolbar>
+<script>
+  const toolbar = document.getElementById('inline-actions');
+  document.getElementById('toggle-actions').addEventListener('click', () => {
+    toolbar.visible = !toolbar.visible;
+  });
+  document.getElementById('archive-files').addEventListener('click', () => {
+    toolbar.visible = false;
+  });
+  toolbar.addEventListener('clear', () => {
+    toolbar.visible = false;
+  });
+</script>

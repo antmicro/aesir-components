@@ -2,66 +2,21 @@
   import { AesirTabs } from '@aesir/svelte';
 
   const tabs = [
-    { value: 'overview', label: 'Overview', content: 'Current availability is 99.99% across all production services.' },
-    { value: 'deployments', label: 'Deployments', content: 'The latest deployment completed successfully 18 minutes ago.' },
-    { value: 'settings', label: 'Settings', content: 'Configure regions, alerts, and maintenance windows.' }
+    { value: 'activity', label: 'Activity', content: 'No recent changes.' },
+    { value: 'deployments', label: 'Deployments', content: 'Release 2.4 is live.' }
   ];
-
-  const badgeTabs = [
-    { value: 'requirements', label: 'Requirements', content: 'Review the requirements extracted from this document.' },
-    { value: 'text', label: 'Text', content: 'Read the source text alongside its requirements.' }
-  ];
-
-  let defaultTab = $state('overview');
-  let smallTab = $state('overview');
-  let fullTab = $state('overview');
-  let lineTab = $state('overview');
-  let badgeTab = $state('requirements');
 </script>
 
-<div class="tabs-example">
-  <section>
-    <p>Default</p>
-    <AesirTabs bind:value={defaultTab} items={tabs} label="Workspace views" />
-  </section>
-
-  <section>
-    <p>Small</p>
-    <AesirTabs bind:value={smallTab} items={tabs} label="Compact workspace views" size="sm" />
-  </section>
-
-  <section>
-    <p>Full width</p>
-    <AesirTabs bind:value={fullTab} items={tabs} label="Full-width workspace views" width="full" border />
-  </section>
-
-  <section>
-    <p>Line</p>
-    <AesirTabs bind:value={lineTab} items={tabs} label="Workspace views, line style" variant="line" border />
-  </section>
-
-  <section>
-    <p>Badge</p>
-    <AesirTabs bind:value={badgeTab} items={badgeTabs} label="Document views" variant="badge" size="sm" />
-  </section>
+<div class="example-stack">
+  <AesirTabs items={tabs} variant="default" label="Default tabs" />
+  <AesirTabs items={tabs} variant="line" border label="Line tabs" />
+  <AesirTabs items={tabs} variant="badge" label="Badge tabs" />
 </div>
 
 <style>
-  .tabs-example,
-  .tabs-example section {
+  .example-stack {
     display: grid;
-    gap: var(--ds-spacing-4);
-    width: 100%;
-  }
-
-  .tabs-example {
-    gap: var(--ds-spacing-8);
-  }
-
-  .tabs-example p {
-    margin: 0;
-    color: var(--ds-foreground-muted);
-    font-size: var(--ds-font-size-sm);
-    font-weight: var(--ds-font-weight-medium);
+    width: min(100%, var(--ds-sizing-xl));
+    gap: var(--ds-spacing-3);
   }
 </style>

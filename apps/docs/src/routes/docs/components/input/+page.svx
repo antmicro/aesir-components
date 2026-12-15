@@ -7,25 +7,87 @@ icon: Form
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import InputExample from '$lib/components/docs/examples/input-example.svelte';
-	import inputExampleSource from '$lib/components/docs/examples/input-example.svelte?example';
-	import inputExampleHtmlSource from '$lib/components/docs/examples/input-example.html?example';
-	import TimeInputExample from '$lib/components/docs/examples/time-input-example.svelte';
-	import timeInputExampleSource from '$lib/components/docs/examples/time-input-example.svelte?example';
-	import timeInputExampleHtmlSource from '$lib/components/docs/examples/time-input-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import InputDefaultExample from '$lib/components/docs/examples/input-default-example.svelte';
+  import inputDefaultExampleSource from '$lib/components/docs/examples/input-default-example.svelte?example';
+  import InputSizesExample from '$lib/components/docs/examples/input-sizes-example.svelte';
+  import inputSizesExampleSource from '$lib/components/docs/examples/input-sizes-example.svelte?example';
+  import InputStatesExample from '$lib/components/docs/examples/input-states-example.svelte';
+  import inputStatesExampleSource from '$lib/components/docs/examples/input-states-example.svelte?example';
+  import InputReadonlyExample from '$lib/components/docs/examples/input-readonly-example.svelte';
+  import inputReadonlyExampleSource from '$lib/components/docs/examples/input-readonly-example.svelte?example';
+  import InputErrorsExample from '$lib/components/docs/examples/input-errors-example.svelte';
+  import inputErrorsExampleSource from '$lib/components/docs/examples/input-errors-example.svelte?example';
+  import InputAdornmentsExample from '$lib/components/docs/examples/input-adornments-example.svelte';
+  import inputAdornmentsExampleSource from '$lib/components/docs/examples/input-adornments-example.svelte?example';
+  import InputConditionalContentExample from '$lib/components/docs/examples/input-conditional-content-example.svelte';
+  import inputConditionalContentExampleSource from '$lib/components/docs/examples/input-conditional-content-example.svelte?example';
+  import InputExample from '$lib/components/docs/examples/input-example.svelte';
+  import inputExampleSource from '$lib/components/docs/examples/input-example.svelte?example';
+  import TimeInputExample from '$lib/components/docs/examples/time-input-example.svelte';
+  import timeInputExampleSource from '$lib/components/docs/examples/time-input-example.svelte?example';
+  import InputRepositoryExample from '$lib/components/docs/examples/input-repository-example.svelte';
+  import inputRepositoryExampleSource from '$lib/components/docs/examples/input-repository-example.svelte?example';
 </script>
 
 # Input
 
-Input collects short text and numeric values with consistent labels, validation, supporting text, icons, and disabled states. Number inputs include minus and plus controls while preserving native spinbutton behavior.
+## Default
 
-Keep validation logic in the form and pass `error` only after the value should be considered invalid. See the API table for sizing, message placement, custom snippets, and layout options.
+Use `label` to name a short text field.
 
-<DocsExample title="Input usage example" source={inputExampleSource} htmlSource={inputExampleHtmlSource}><InputExample /></DocsExample>
+<DocsExample title="Default" source={inputDefaultExampleSource}><InputDefaultExample /></DocsExample>
 
-## Time input
+## Sizes
 
-Use the native `time` input for locale-aware time entry and platform picker behavior. Set `step` in seconds when the workflow uses fixed intervals.
+Set `size` to match the density of the form.
 
-<DocsExample title="Time input example" source={timeInputExampleSource} htmlSource={timeInputExampleHtmlSource}><TimeInputExample /></DocsExample>
+<DocsExample title="Sizes" source={inputSizesExampleSource}><InputSizesExample /></DocsExample>
+
+## Field states
+
+Mark fields with `optional` or `required`, and use `disabled` when editing is unavailable.
+
+<DocsExample title="Field states" source={inputStatesExampleSource}><InputStatesExample /></DocsExample>
+
+## Read-only value
+
+Svelte only: `readonly` keeps a fixed value selectable; the element does not expose this prop.
+
+<DocsExample title="Read-only value" source={inputReadonlyExampleSource}><InputReadonlyExample /></DocsExample>
+
+## Validation messages
+
+Use `errorPlacement` to place an error under the input or beside its label, and `reserveMessageSpace` to keep the form aligned.
+
+<DocsExample title="Validation messages" source={inputErrorsExampleSource}><InputErrorsExample /></DocsExample>
+
+## Prefix and suffix
+
+Use the `leading` and `trailing` snippets or slots to show a unit beside the entered amount.
+
+<DocsExample title="Prefix and suffix" source={inputAdornmentsExampleSource}><InputAdornmentsExample /></DocsExample>
+
+## Conditional prefix and suffix
+
+Use `leadingVisible` and `trailingVisible` in Svelte, or add and remove named slot content in HTML, to switch units together.
+
+<DocsExample title="Conditional prefix and suffix" source={inputConditionalContentExampleSource}><InputConditionalContentExample /></DocsExample>
+
+## Bounded number
+
+Use `type="number"` with `min`, `max`, and `step` to edit the replica count.
+
+<DocsExample title="Bounded number" source={inputExampleSource}><InputExample /></DocsExample>
+
+## Time intervals
+
+Use `type="time"` and set `step` in seconds to choose a start time at 15-minute intervals.
+
+<DocsExample title="Time intervals" source={timeInputExampleSource}><TimeInputExample /></DocsExample>
+
+## Validate a repository URL
+
+Derive `error` from the entered value so the message clears when the URL is corrected.
+
+<DocsExample title="Validate a repository URL" source={inputRepositoryExampleSource}><InputRepositoryExample /></DocsExample>

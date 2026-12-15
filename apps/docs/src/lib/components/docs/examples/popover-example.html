@@ -1,5 +1,29 @@
-<aesir-popover placement="bottom" align="center">
-  <aesir-button slot="trigger" variant="outline">Resize</aesir-button>
-  <h3>Resize image</h3>
-  <p>Resize your photos easily.</p>
-</aesir-popover>
+<div class="popover-trigger-row">
+  <aesir-popover id="display-options" align="center" open-on-hover>
+    <aesir-button variant="outline">Display options</aesir-button>
+    <div class="popover-example" slot="content">
+      <header>
+        <span class="popover-example__icon" aria-hidden="true"><aesir-icon name="sliders-horizontal"></aesir-icon></span>
+        <span>
+          <strong>Display options</strong>
+          <small>Choose what appears in the status overview.</small>
+        </span>
+      </header>
+      <aesir-separator class="popover-example__separator"></aesir-separator>
+      <div class="popover-example__controls">
+        <aesir-checkbox checked label="Latency"></aesir-checkbox>
+        <aesir-checkbox checked label="Availability"></aesir-checkbox>
+        <aesir-checkbox label="Region"></aesir-checkbox>
+      </div>
+      <footer>
+        <aesir-button id="cancel-display" variant="ghost" size="sm">Cancel</aesir-button>
+        <aesir-button id="apply-display" size="sm">Apply</aesir-button>
+      </footer>
+    </div>
+  </aesir-popover>
+</div>
+<script>
+  const panel = document.querySelector('#display-options');
+  document.querySelector('#cancel-display').addEventListener('click', () => (panel.open = false));
+  document.querySelector('#apply-display').addEventListener('click', () => (panel.open = false));
+</script>

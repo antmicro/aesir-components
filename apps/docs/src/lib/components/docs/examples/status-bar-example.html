@@ -1,20 +1,13 @@
-<aesir-status-bar id="api-status" label="API" status="operational" start-label="90 days ago"></aesir-status-bar>
-<script>
+<aesir-status-bar id="api-status" label="API" status="operational" interval="86400000" total="90" default-status="operational"></aesir-status-bar>
+<script type="module">
+  await customElements.whenDefined('aesir-status-bar');
+  const bar = document.getElementById('api-status');
   const day = 24 * 60 * 60 * 1000;
   const start = Date.UTC(2026, 4, 1);
-  const incidents = new Map([
-    [10, { status: 'degraded', description: 'Elevated API latency for 38 minutes.' }],
-    [32, { status: 'maintenance', description: 'Scheduled database maintenance.' }],
-    [61, { status: 'outage', description: 'API requests failed for 12 minutes.' }]
-  ]);
-  document.querySelector('#api-status').items = Array.from({ length: 90 }, (_, index) => {
-    const date = new Date(start + index * day);
-    const incident = incidents.get(index);
-    return {
-      id: date.toISOString(),
-      label: new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date),
-      status: incident?.status ?? 'operational',
-      description: incident?.description
-    };
-  });
+  bar.startDate = start + 90 * day;
+  bar.items = [
+    { start: start + 10 * day, status: 'degraded', label: 'Elevated API latency for 38 minutes.' },
+    { start: start + 32 * day, status: 'maintenance', label: 'Scheduled database maintenance.' },
+    { start: start + 61 * day, status: 'outage', label: 'API requests failed for 12 minutes.' }
+  ];
 </script>

@@ -1,0 +1,8 @@
+<aesir-slider id="replica-count" label="Replicas" min="1" max="10" value="4" show-value></aesir-slider>
+<output id="capacity">32 GB total</output>
+<script>
+  const slider = document.querySelector('#replica-count');
+  slider.addEventListener('input', () => {
+    document.querySelector('#capacity').textContent = slider.value * 8 + ' GB total';
+  });
+</script>

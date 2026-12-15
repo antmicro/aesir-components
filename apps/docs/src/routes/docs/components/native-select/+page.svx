@@ -7,20 +7,39 @@ icon: list-filter
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import NativeSelectExample from '$lib/components/docs/examples/native-select-example.svelte';
-	import nativeSelectExampleSource from '$lib/components/docs/examples/native-select-example.svelte?example';
-	import nativeSelectExampleHtmlSource from '$lib/components/docs/examples/native-select-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import NativeSelectDefaultExample from '$lib/components/docs/examples/native-select-default-example.svelte';
+  import nativeSelectDefaultExampleSource from '$lib/components/docs/examples/native-select-default-example.svelte?example';
+  import NativeSelectStatesExample from '$lib/components/docs/examples/native-select-states-example.svelte';
+  import nativeSelectStatesExampleSource from '$lib/components/docs/examples/native-select-states-example.svelte?example';
+  import NativeSelectExample from '$lib/components/docs/examples/native-select-example.svelte';
+  import nativeSelectExampleSource from '$lib/components/docs/examples/native-select-example.svelte?example';
+  import NativeSelectMultipleExample from '$lib/components/docs/examples/native-select-multiple-example.svelte';
+  import nativeSelectMultipleExampleSource from '$lib/components/docs/examples/native-select-multiple-example.svelte?example';
 </script>
 
 # Native Select
 
-Native Select presents a compact list of choices while retaining browser default behavior.
+## Default
 
-Options can be grouped using `{ label, options: [...] }` entries. Grouping retains native keyboard and form behavior.
+Pass value and label pairs in `options` for the native picker.
 
-Set `multiple` and bind `values` for multi-select. This uses a native listbox, so the form submits one entry per selected option.
+<DocsExample title="Default" source={nativeSelectDefaultExampleSource}><NativeSelectDefaultExample /></DocsExample>
 
-Use `optional` to identify fields that are not required.
+## Form states
 
-<DocsExample title="Native Select" source={nativeSelectExampleSource} htmlSource={nativeSelectExampleHtmlSource}><NativeSelectExample /></DocsExample>
+Use `optional`, `required`, or `disabled` to express whether a choice can be skipped or changed.
+
+<DocsExample title="Form states" source={nativeSelectStatesExampleSource}><NativeSelectStatesExample /></DocsExample>
+
+## Grouped regions
+
+Nest `options` under a group label to organize regions by continent.
+
+<DocsExample title="Grouped regions" source={nativeSelectExampleSource}><NativeSelectExample /></DocsExample>
+
+## Choose several regions
+
+Svelte only: bind `values` with `multiple` for a native listbox; the Custom Element supports one selected value.
+
+<DocsExample title="Choose several regions" source={nativeSelectMultipleExampleSource}><NativeSelectMultipleExample /></DocsExample>

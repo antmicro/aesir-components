@@ -1,0 +1,22 @@
+<div class="example-stack">
+  <aesir-tabs
+    id="workspace-tabs"
+    items='[{"value":"activity","label":"Activity","content":"No recent changes."},{"value":"deployments","label":"Deployments","content":"Release 2.4 is live."}]'
+    label="Workspace views"
+    value="activity"
+  ></aesir-tabs>
+  <aesir-button id="show-deployments" variant="outline">Show deployments</aesir-button>
+  <output id="workspace-view">Activity selected</output>
+</div>
+
+<script>
+  const tabs = document.querySelector('#workspace-tabs');
+  const current = document.querySelector('#workspace-view');
+  tabs.addEventListener('change', (event) => {
+    current.value = event.detail.value === 'activity' ? 'Activity selected' : 'Deployments selected';
+  });
+  document.querySelector('#show-deployments').onclick = () => {
+    tabs.value = 'deployments';
+    current.value = 'Deployments selected';
+  };
+</script>

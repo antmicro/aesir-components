@@ -1,0 +1,14 @@
+<div class="workspace">
+  <aesir-button size="sm" id="browse-projects">Browse projects</aesir-button>
+  <aesir-sidebar
+    items='[{"id":"workspace","label":"Workspace","href":"#overview","items":[{"id":"projects","label":"Projects","icon":"folder","href":"#usage"}]},{"id":"account","label":"Account","href":"#api"}]'
+    label="Workspace"
+    mode="mobile"
+    mobile-trigger="floating"
+    id="project-navigation"
+  ></aesir-sidebar>
+</div>
+<script>
+  const sidebar = document.querySelector('#project-navigation');
+  document.querySelector('#browse-projects').addEventListener('click', () => (sidebar.open = true));
+</script>

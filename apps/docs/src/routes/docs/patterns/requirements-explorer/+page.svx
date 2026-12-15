@@ -12,6 +12,6 @@ icon: ListTree
 
 # Requirements explorer
 
-A compact, tree-like planning view for nested requirements and linked issues. It combines search, status filtering, sorting, collapsible groups, inline status changes, issue links, and a keyboard-accessible context menu.
+A planning interface that groups requirements by hierarchy and shows their status and linked issues.
 
 <DocsExample title="Requirements explorer" {source} openHref="/examples/requirements-explorer" height="34rem"><Example /></DocsExample>

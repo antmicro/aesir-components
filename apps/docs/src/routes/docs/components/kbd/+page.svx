@@ -6,18 +6,31 @@ icon: keyboard
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import Example from '$lib/components/docs/examples/kbd-example.svelte';
-	import source from '$lib/components/docs/examples/kbd-example.svelte?example';
-	import htmlSource from '$lib/components/docs/examples/kbd-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import KbdDefaultExample from '$lib/components/docs/examples/kbd-default-example.svelte';
+  import kbdDefaultExampleSource from '$lib/components/docs/examples/kbd-default-example.svelte?example';
+  import KbdModifiersExample from '$lib/components/docs/examples/kbd-modifiers-example.svelte';
+  import kbdModifiersExampleSource from '$lib/components/docs/examples/kbd-modifiers-example.svelte?example';
+  import KbdCompactExample from '$lib/components/docs/examples/kbd-compact-example.svelte';
+  import kbdCompactExampleSource from '$lib/components/docs/examples/kbd-compact-example.svelte?example';
 </script>
 
 # Kbd
 
-Kbd displays a keyboard shortcut. It is a visual hint, not an interactive control, so place it inside prose, menu items, or a button suffix.
+## Default
 
-<DocsExample title="Keyboard shortcuts" {source} {htmlSource}><Example /></DocsExample>
+Place one key name in the default `children` snippet or slot.
 
-Pass modifiers with `meta`, `shift`, `alt`, and `ctrl`. `meta` renders Command on Apple platforms and Control on Windows and Linux. Keep the child to one key, digit, or named key such as `K`, `7`, `Enter`, or `Esc`; use `small` in dense menus and tables.
+<DocsExample title="Default" source={kbdDefaultExampleSource}><KbdDefaultExample /></DocsExample>
 
-In long-form copy that must remain readable as plain text, write the shortcut directly. Keep punctuation and words such as “or” outside Kbd.
+## Modifier keys
+
+Combine `meta`, `shift`, `alt`, and `ctrl` with the key that completes the shortcut.
+
+<DocsExample title="Modifier keys" source={kbdModifiersExampleSource}><KbdModifiersExample /></DocsExample>
+
+## Compact hint
+
+Set `small` for shortcut hints in menus and dense toolbars.
+
+<DocsExample title="Compact hint" source={kbdCompactExampleSource}><KbdCompactExample /></DocsExample>

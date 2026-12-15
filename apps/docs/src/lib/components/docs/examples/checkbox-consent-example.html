@@ -1,0 +1,15 @@
+<form class="consent-form" id="consent-form">
+  <aesir-checkbox label="I agree to the terms" required></aesir-checkbox>
+  <aesir-button>Continue</aesir-button>
+  <output hidden></output>
+</form>
+<script>
+  const form = document.querySelector('#consent-form');
+  form.querySelector('aesir-button').addEventListener('click', () => form.requestSubmit());
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const output = form.querySelector('output');
+    output.textContent = form.querySelector('aesir-checkbox').checked ? 'Consent recorded.' : 'Agree to the terms to continue.';
+    output.hidden = false;
+  });
+</script>

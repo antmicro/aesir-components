@@ -1,0 +1,6 @@
+<aesir-button id="open-dialog-default">View release</aesir-button>
+<aesir-dialog id="dialog-default" dialog-title="Release details">Version 2.4 is ready to deploy.</aesir-dialog>
+<script>
+  const panel = document.querySelector('#dialog-default');
+  document.querySelector('#open-dialog-default').addEventListener('click', () => (panel.open = true));
+</script>

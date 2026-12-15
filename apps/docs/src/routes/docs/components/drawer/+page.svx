@@ -7,14 +7,31 @@ icon: panel-left
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import DrawerExample from '$lib/components/docs/examples/drawer-example.svelte';
-	import drawerExampleSource from '$lib/components/docs/examples/drawer-example.svelte?example';
-	import drawerExampleHtmlSource from '$lib/components/docs/examples/drawer-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import DrawerDefaultExample from '$lib/components/docs/examples/drawer-default-example.svelte';
+  import DrawerDefaultExampleSource from '$lib/components/docs/examples/drawer-default-example.svelte?example';
+  import DrawerRightExample from '$lib/components/docs/examples/drawer-right-example.svelte';
+  import DrawerRightExampleSource from '$lib/components/docs/examples/drawer-right-example.svelte?example';
+  import DrawerExample from '$lib/components/docs/examples/drawer-example.svelte';
+  import DrawerExampleSource from '$lib/components/docs/examples/drawer-example.svelte?example';
 </script>
 
 # Drawer
 
-Use Drawer for tasks that need more space without leaving the page. It traps focus, closes on Escape or backdrop click, and restores focus when closed. Set `side` to choose which edge it opens from.
+## Default
 
-<DocsExample title="Drawer" source={drawerExampleSource} htmlSource={drawerExampleHtmlSource}><DrawerExample /></DocsExample>
+Bind `open` to show the drawer and set `label` to name the panel.
+
+<DocsExample title="Default" source={DrawerDefaultExampleSource}><DrawerDefaultExample /></DocsExample>
+
+## Right edge
+
+Set `side="right"` for a details panel that enters from the opposite edge.
+
+<DocsExample title="Right edge" source={DrawerRightExampleSource}><DrawerRightExample /></DocsExample>
+
+## Header and footer
+
+Use `header` and `footer` snippets, or enable `has-header` and `has-footer` for the corresponding HTML slots.
+
+<DocsExample title="Header and footer" source={DrawerExampleSource}><DrawerExample /></DocsExample>

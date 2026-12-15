@@ -7,32 +7,31 @@ icon: chevrons-right
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import BreadcrumbExample from '$lib/components/docs/examples/breadcrumb-example.svelte';
-	import breadcrumbExampleSource from '$lib/components/docs/examples/breadcrumb-example.svelte?example';
-	import breadcrumbExampleHtmlSource from '$lib/components/docs/examples/breadcrumb-example.html?example';
-	import BreadcrumbDropdownExample from '$lib/components/docs/examples/breadcrumb-dropdown-example.svelte';
-	import breadcrumbDropdownExampleSource from '$lib/components/docs/examples/breadcrumb-dropdown-example.svelte?example';
-	import breadcrumbDropdownExampleHtmlSource from '$lib/components/docs/examples/breadcrumb-dropdown-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import BreadcrumbExample from '$lib/components/docs/examples/breadcrumb-example.svelte';
+  import BreadcrumbExampleSource from '$lib/components/docs/examples/breadcrumb-example.svelte?example';
+  import BreadcrumbSeparatorExample from '$lib/components/docs/examples/breadcrumb-separator-example.svelte';
+  import BreadcrumbSeparatorExampleSource from '$lib/components/docs/examples/breadcrumb-separator-example.svelte?example';
+  import BreadcrumbDropdownExample from '$lib/components/docs/examples/breadcrumb-dropdown-example.svelte';
+  import BreadcrumbDropdownExampleSource from '$lib/components/docs/examples/breadcrumb-dropdown-example.svelte?example';
 </script>
 
 # Breadcrumb
 
-Breadcrumbs show the current location in a hierarchy. Pass an ordered `items` array; the final item is rendered as the current page, while earlier items with an `href` are links.
+## Default
 
-<DocsExample title="Breadcrumb" source={breadcrumbExampleSource} htmlSource={breadcrumbExampleHtmlSource}><BreadcrumbExample /></DocsExample>
+Pass ancestor links and the current page in `items`; the last entry is not a link.
+
+<DocsExample title="Default" source={BreadcrumbExampleSource}><BreadcrumbExample /></DocsExample>
+
+## Custom separator
+
+Set `separator` to a registered icon for the boundary between levels.
+
+<DocsExample title="Custom separator" source={BreadcrumbSeparatorExampleSource}><BreadcrumbSeparatorExample /></DocsExample>
 
 ## Collapsed levels
 
-Set `dropdown: true` with an `items` array on any ancestor to fold related levels into a menu and keep the trail short. The trigger shows the item label with a trailing chevron.
+Set `dropdown: true` on an ancestor and supply its choices in `items`.
 
-<DocsExample title="Breadcrumb with a collapsed level" source={breadcrumbDropdownExampleSource} htmlSource={breadcrumbDropdownExampleHtmlSource}><BreadcrumbDropdownExample /></DocsExample>
-
-## Item schema
-
-- `label` identifies an item; `title` is accepted as an alias.
-- `id` provides a stable key for the item.
-- `href` makes ancestors links; the final item always renders as the current page.
-- `dropdown` with a non-empty `items` array renders the item as a menu trigger with a trailing chevron.
-- Nested `items` share the [Dropdown](/docs/components/dropdown) item schema, including group labels, separators, submenus, and `href` links.
-- `onselect` runs after a menu entry is selected; entries with `href` also navigate.
+<DocsExample title="Collapsed levels" source={BreadcrumbDropdownExampleSource}><BreadcrumbDropdownExample /></DocsExample>

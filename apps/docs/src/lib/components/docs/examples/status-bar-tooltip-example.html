@@ -1,0 +1,12 @@
+<aesir-status-bar id="build-history-tooltip" label="Build API" tooltip-placement="bottom"></aesir-status-bar>
+
+<script type="module">
+  await customElements.whenDefined('aesir-status-bar');
+  document.getElementById('build-history-tooltip').items = Array.from({ length: 90 }, (_, index) => {
+    const daysAgo = 89 - index;
+    return {
+      label: daysAgo === 0 ? 'Today' : daysAgo === 1 ? 'Yesterday' : `${daysAgo} days ago`,
+      status: daysAgo === 8 || daysAgo === 24 ? 'degraded' : 'operational'
+    };
+  });
+</script>

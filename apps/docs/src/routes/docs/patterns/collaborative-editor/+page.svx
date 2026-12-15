@@ -12,6 +12,6 @@ icon: edit
 
 # Collaborative editor
 
-Combine document editing, comments, presence, and revision controls in one workspace.
+A shared document editor with comments and revision history.
 
 <CollaborativeEditorSandbox />

@@ -10,6 +10,7 @@ const docsRoot = join(repositoryRoot, 'apps/docs/src/routes/docs');
 const staticRoot = join(repositoryRoot, 'apps/docs/static');
 const routesRoot = join(repositoryRoot, 'apps/docs/src/routes');
 const iconRegistry = readFileSync(join(repositoryRoot, 'packages/aesir-svelte/src/icons/registry.js'), 'utf8');
+const generatedExports = new Set(['/exports/component-manifest.json', '/llms.txt']);
 
 const walk = (directory) =>
   readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -62,6 +63,7 @@ test('internal markdown links resolve to a docs route or static file', () => {
     const links = [...source.matchAll(/\]\((\/[^)\s#]+)(?:#[^)]+)?\)/g)].map((match) => decodeURI(match[1]));
 
     for (const href of links) {
+      if (generatedExports.has(href)) continue;
       const target = href.startsWith('/docs/') ? join(repositoryRoot, 'apps/docs/src/routes', href, '+page.svx') : join(staticRoot, href);
       assert.ok(existsSync(target), `${pageName(path)} links to missing ${href}`);
     }

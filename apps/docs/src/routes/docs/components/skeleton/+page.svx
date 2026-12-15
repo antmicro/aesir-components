@@ -4,12 +4,41 @@ group: Components
 groupOrder: 4
 icon: PanelsTopLeft
 ---
+
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import Example from '$lib/components/docs/examples/skeleton-example.svelte';
-	import source from '$lib/components/docs/examples/skeleton-example.svelte?example';
-	import htmlSource from '$lib/components/docs/examples/skeleton-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import SkeletonDefaultExample from '$lib/components/docs/examples/skeleton-default-example.svelte';
+  import skeletonDefaultExampleSource from '$lib/components/docs/examples/skeleton-default-example.svelte?example';
+  import SkeletonRadiiExample from '$lib/components/docs/examples/skeleton-radii-example.svelte';
+  import skeletonRadiiExampleSource from '$lib/components/docs/examples/skeleton-radii-example.svelte?example';
+  import SkeletonStaticExample from '$lib/components/docs/examples/skeleton-static-example.svelte';
+  import skeletonStaticExampleSource from '$lib/components/docs/examples/skeleton-static-example.svelte?example';
+  import SkeletonExample from '$lib/components/docs/examples/skeleton-example.svelte';
+  import skeletonExampleSource from '$lib/components/docs/examples/skeleton-example.svelte?example';
 </script>
+
 # Skeleton
-Skeleton preserves layout while content is loading. Match the final content's dimensions and disable animation for static placeholders.
-<DocsExample title="Skeleton" {source} htmlSource={htmlSource}><Example /></DocsExample>
+
+## Default
+
+Match `width` to the space reserved for the pending content.
+
+<DocsExample title="Default" source={skeletonDefaultExampleSource}><SkeletonDefaultExample /></DocsExample>
+
+## Corner radius
+
+Choose `radius` to match the corners of the final element.
+
+<DocsExample title="Corner radius" source={skeletonRadiiExampleSource}><SkeletonRadiiExample /></DocsExample>
+
+## Static placeholder
+
+Set `animated` to false for a placeholder that does not pulse.
+
+<DocsExample title="Static placeholder" source={skeletonStaticExampleSource}><SkeletonStaticExample /></DocsExample>
+
+## Loading a profile
+
+Combine `width`, `height`, and `radius` to reserve space for an avatar and two lines of text.
+
+<DocsExample title="Loading a profile" source={skeletonExampleSource}><SkeletonExample /></DocsExample>

@@ -4,12 +4,25 @@ group: Components
 groupOrder: 4
 icon: ListChecks
 ---
+
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import Example from '$lib/components/docs/examples/selection-toolbar-example.svelte';
-	import source from '$lib/components/docs/examples/selection-toolbar-example.svelte?example';
-	import htmlSource from '$lib/components/docs/examples/selection-toolbar-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import SelectionToolbarDefaultExample from '$lib/components/docs/examples/selection-toolbar-default-example.svelte';
+  import selectionToolbarDefaultExampleSource from '$lib/components/docs/examples/selection-toolbar-default-example.svelte?example';
+  import SelectionToolbarInlineExample from '$lib/components/docs/examples/selection-toolbar-inline-example.svelte';
+  import selectionToolbarInlineExampleSource from '$lib/components/docs/examples/selection-toolbar-inline-example.svelte?example';
 </script>
+
 # Selection toolbar
-Selection Toolbar presents contextual bulk actions after one or more records are selected. It is fixed above the viewport edge by default and can be positioned inside a bounded relative container with `position="absolute"`.
-<DocsExample title="Selection toolbar" {source} {htmlSource}><Example /></DocsExample>
+
+## Default
+
+Set `count` when records are selected and handle `onclear` or the HTML `clear` event to remove the selection.
+
+<DocsExample title="Default" source={selectionToolbarDefaultExampleSource}><SelectionToolbarDefaultExample /></DocsExample>
+
+## Toolbar inside a panel
+
+Set `position="inline"` to keep actions in the panel; `visible` can override the automatic count-based display.
+
+<DocsExample title="Toolbar inside a panel" source={selectionToolbarInlineExampleSource}><SelectionToolbarInlineExample /></DocsExample>

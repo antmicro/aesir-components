@@ -1,0 +1,11 @@
+<aesir-popover modal="false" id="latest-release" content-label="Latest release">
+  <aesir-button variant="outline">Latest release</aesir-button>
+  <p slot="content">Last deployed 5 minutes ago.</p>
+</aesir-popover>
+<aesir-button id="dismiss-release" variant="ghost" disabled>Dismiss details</aesir-button>
+<script>
+  const popover = document.querySelector('#latest-release');
+  const dismiss = document.querySelector('#dismiss-release');
+  new MutationObserver(() => (dismiss.disabled = !popover.open)).observe(popover, { attributes: true, attributeFilter: ['open'] });
+  dismiss.addEventListener('click', () => (popover.open = false));
+</script>

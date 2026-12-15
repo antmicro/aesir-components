@@ -7,16 +7,39 @@ icon: panel-top-open
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import PopoverExample from '$lib/components/docs/examples/popover-example.svelte';
-	import popoverExampleSource from '$lib/components/docs/examples/popover-example.svelte?example';
-	import popoverExampleHtmlSource from '$lib/components/docs/examples/popover-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import PopoverDefaultExample from '$lib/components/docs/examples/popover-default-example.svelte';
+  import PopoverDefaultExampleSource from '$lib/components/docs/examples/popover-default-example.svelte?example';
+  import PopoverAlignmentExample from '$lib/components/docs/examples/popover-alignment-example.svelte';
+  import PopoverAlignmentExampleSource from '$lib/components/docs/examples/popover-alignment-example.svelte?example';
+  import PopoverNonmodalExample from '$lib/components/docs/examples/popover-nonmodal-example.svelte';
+  import PopoverNonmodalExampleSource from '$lib/components/docs/examples/popover-nonmodal-example.svelte?example';
+  import PopoverExample from '$lib/components/docs/examples/popover-example.svelte';
+  import PopoverExampleSource from '$lib/components/docs/examples/popover-example.svelte?example';
 </script>
 
 # Popover
 
-Popover displays contextual controls next to a trigger. It uses a portal, follows its trigger during scrolling, flips when space is constrained, and closes on Escape or outside interaction. Use `align="start"`, `align="center"`, or `align="end"` to position the panel along its trigger.
+## Default
 
-Set `openOnHover` to open from a mouse hover. `openDelay` and `closeDelay` control intent timing, while a grace area keeps the panel open as the pointer moves between the trigger and content. Clicking the trigger or interacting with the content pins the popover until an explicit dismissal.
+Render the opener in `trigger` and the panel body in `content`; in HTML, slot the panel body into `content`.
 
-<DocsExample title="Popover" source={popoverExampleSource} htmlSource={popoverExampleHtmlSource}><PopoverExample /></DocsExample>
+<DocsExample title="Default" source={PopoverDefaultExampleSource}><PopoverDefaultExample /></DocsExample>
+
+## Placement and alignment
+
+Use `placement` for the preferred edge and `align` for the horizontal anchor.
+
+<DocsExample title="Placement and alignment" source={PopoverAlignmentExampleSource}><PopoverAlignmentExample /></DocsExample>
+
+## Non-modal controls
+
+Set `modal` to false and use `open` to dismiss the panel from another control.
+
+<DocsExample title="Non-modal controls" source={PopoverNonmodalExampleSource}><PopoverNonmodalExample /></DocsExample>
+
+## Display options
+
+Set `openOnHover` for a pointer preview and put related display controls inside the panel.
+
+<DocsExample title="Display options" source={PopoverExampleSource}><PopoverExample /></DocsExample>

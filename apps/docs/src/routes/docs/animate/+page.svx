@@ -10,42 +10,34 @@ groupOrder: 2
 	import { AnimatePlayground, DocsExample } from '$lib/components/docs';
 	import AnimateExample from '$lib/components/docs/examples/animate-example.svelte';
 	import animateExampleSource from '$lib/components/docs/examples/animate-example.svelte?example';
+  import AnimateDefaultExample from '$lib/components/docs/examples/animate-default-example.svelte';
+  import AnimateDefaultExampleSource from '$lib/components/docs/examples/animate-default-example.svelte?example';
+  import AnimateRepeatExample from '$lib/components/docs/examples/animate-repeat-example.svelte';
+  import AnimateRepeatExampleSource from '$lib/components/docs/examples/animate-repeat-example.svelte?example';
 </script>
 
 # Animate
 
-Reveal content when it enters the viewport. The component only observes visibility; every visual transition lives in `animate.css` and works without an animation utility plugin.
+## Default
+
+Place content in the default slot or `children` snippet to reveal it on entry.
+
+<DocsExample title="Default" source={AnimateDefaultExampleSource}><AnimateDefaultExample /></DocsExample>
+
+## Repeat on entry
+
+Set `once={false}` in Svelte or `repeat` in HTML to replay the reveal on each entry.
+
+<DocsExample title="Repeat on entry" source={AnimateRepeatExampleSource}><AnimateRepeatExample /></DocsExample>
+
+## Stagger related cards
+
+Increase `delay` for each card to reveal a group in reading order.
+
+<DocsExample title="Stagger related cards" source={animateExampleSource}><AnimateExample /></DocsExample>
 
 ## Playground
 
-Build a custom animation, replay it immediately, and copy the generated component usage.
+Adjust `duration`, distance, and easing, then replay the result.
 
 <AnimatePlayground />
-
-## Usage example
-
-<DocsExample title="Animate" source={animateExampleSource}>
-	<div class="animate-example">
-		<AnimateExample />
-	</div>
-</DocsExample>
-
-## Variants
-
-Use `fade`, `fade-up`, `fade-down`, `fade-left`, `fade-right`, `zoom`, or `blur`. Numbers passed to `duration` and `delay` are treated as milliseconds; CSS time values such as `0.4s` work too.
-
-```svelte
-<AesirAnimate animation="zoom" duration={400} delay={100} easing="out">
-	<YourContent />
-</AesirAnimate>
-```
-
-Set `once={false}` to animate whenever the element re-enters the viewport. `threshold`, `rootMargin`, `distance`, `as`, `class`, and `style` can be adjusted without replacing the component's CSS classes.
-
-The reduced-motion media query disables movement and immediately reveals the content for users who prefer less motion.
-
-<style>
-	.animate-example {
-		width: 100%;
-	}
-</style>

@@ -4,18 +4,49 @@ group: Components
 groupOrder: 4
 icon: FolderTree
 ---
-<script>
-	import { DocsExample } from '$lib/components/docs';
-	import Example from '$lib/components/docs/examples/tree-view-example.svelte';
-	import source from '$lib/components/docs/examples/tree-view-example.svelte?example';
-	import htmlSource from '$lib/components/docs/examples/tree-view-example.html?example';
-	import SmallExample from '$lib/components/docs/examples/tree-view-small-example.svelte';
-	import smallSource from '$lib/components/docs/examples/tree-view-small-example.svelte?example';
-	import smallHtmlSource from '$lib/components/docs/examples/tree-view-small-example.html?example';
-</script>
-# Tree view
-Tree View presents hierarchical data such as files or project structure. By default, activating a branch toggles it and only leaf items are selectable. Arrow keys navigate visible items; Right expands or enters a branch, Left collapses or returns to its parent, and Home/End move to the boundaries.
-<DocsExample title="Tree view" {source} {htmlSource}><Example /></DocsExample>
 
-Use `size="sm"` for a denser tree in sidebars and file explorers without changing its selection or navigation behavior.
-<DocsExample title="Small tree view" source={smallSource} htmlSource={smallHtmlSource}><SmallExample /></DocsExample>
+<script>
+  import { DocsExample } from '$lib/components/docs';
+  import TreeViewDefaultExample from '$lib/components/docs/examples/tree-view-default-example.svelte';
+  import TreeViewDefaultExampleSource from '$lib/components/docs/examples/tree-view-default-example.svelte?example';
+  import TreeViewSmallExample from '$lib/components/docs/examples/tree-view-small-example.svelte';
+  import TreeViewSmallExampleSource from '$lib/components/docs/examples/tree-view-small-example.svelte?example';
+  import TreeViewBranchesExample from '$lib/components/docs/examples/tree-view-branches-example.svelte';
+  import TreeViewBranchesExampleSource from '$lib/components/docs/examples/tree-view-branches-example.svelte?example';
+  import TreeViewDisabledExample from '$lib/components/docs/examples/tree-view-disabled-example.svelte';
+  import TreeViewDisabledExampleSource from '$lib/components/docs/examples/tree-view-disabled-example.svelte?example';
+  import TreeViewExample from '$lib/components/docs/examples/tree-view-example.svelte';
+  import TreeViewExampleSource from '$lib/components/docs/examples/tree-view-example.svelte?example';
+</script>
+
+# Tree view
+
+## Default
+
+Provide nested `items` and a visible or accessible name for the tree.
+
+<DocsExample title="Default" source={TreeViewDefaultExampleSource}><TreeViewDefaultExample /></DocsExample>
+
+## Compact size
+
+Use `size="sm"` to fit a compact file explorer without changing keyboard navigation.
+
+<DocsExample title="Compact size" source={TreeViewSmallExampleSource}><TreeViewSmallExample /></DocsExample>
+
+## Select folders
+
+Use `selectBranches` to allow folder selection and set `lines` to false for an unruled tree.
+
+<DocsExample title="Select folders" source={TreeViewBranchesExampleSource}><TreeViewBranchesExample /></DocsExample>
+
+## Disabled tree
+
+Set `disabled` to keep the entries visible while preventing a new selection.
+
+<DocsExample title="Disabled tree" source={TreeViewDisabledExampleSource}><TreeViewDisabledExample /></DocsExample>
+
+## File selection
+
+Bind `value` and `expanded` to track the active file and open folders.
+
+<DocsExample title="File selection" source={TreeViewExampleSource}><TreeViewExample /></DocsExample>

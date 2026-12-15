@@ -7,14 +7,31 @@ icon: message-circle-question-mark
 ---
 
 <script>
-	import { DocsExample } from '$lib/components/docs';
-	import TooltipExample from '$lib/components/docs/examples/tooltip-example.svelte';
-	import tooltipExampleSource from '$lib/components/docs/examples/tooltip-example.svelte?example';
-	import tooltipExampleHtmlSource from '$lib/components/docs/examples/tooltip-example.html?example';
+  import { DocsExample } from '$lib/components/docs';
+  import TooltipDefaultExample from '$lib/components/docs/examples/tooltip-default-example.svelte';
+  import TooltipDefaultExampleSource from '$lib/components/docs/examples/tooltip-default-example.svelte?example';
+  import TooltipDisabledExample from '$lib/components/docs/examples/tooltip-disabled-example.svelte';
+  import TooltipDisabledExampleSource from '$lib/components/docs/examples/tooltip-disabled-example.svelte?example';
+  import TooltipExample from '$lib/components/docs/examples/tooltip-example.svelte';
+  import TooltipExampleSource from '$lib/components/docs/examples/tooltip-example.svelte?example';
 </script>
 
 # Tooltip
 
-Tooltip provides a short explanation on hover or keyboard focus. It is supplementary text and should never contain interactive controls.
+## Default
 
-<DocsExample title="Tooltip" source={tooltipExampleSource} htmlSource={tooltipExampleHtmlSource}><TooltipExample /></DocsExample>
+Provide the short explanation in `content` and forward the trigger props to a focusable control.
+
+<DocsExample title="Default" source={TooltipDefaultExampleSource}><TooltipDefaultExample /></DocsExample>
+
+## Disabled hint
+
+Set `disabled` to suppress the hint without disabling the trigger.
+
+<DocsExample title="Disabled hint" source={TooltipDisabledExampleSource}><TooltipDisabledExample /></DocsExample>
+
+## Placement
+
+Set `placement="bottom"` for help below a trigger, or keep the default top placement.
+
+<DocsExample title="Placement" source={TooltipExampleSource}><TooltipExample /></DocsExample>
